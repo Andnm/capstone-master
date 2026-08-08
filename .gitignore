@@ -21,6 +21,8 @@ yarn-error.log*
 
 data/
 uploaded_files/
+crawl_artifacts/
+/link_hotel_test.xlsx
 
 ROADMAP.md
 

@@ -12,17 +12,9 @@ CREATE TABLE hotels (
   hotel_link            TEXT NOT NULL,
   address               TEXT,
   city                  VARCHAR(100),
-  district              VARCHAR(100),
-  latitude              DECIMAL(10,7),
-  longitude             DECIMAL(10,7),
   review_score          DECIMAL(3,1),
   review_count          INT,
   amenities             JSON,
-  amenity_count         INT,
-  is_chain              BOOLEAN DEFAULT FALSE,
-  chain_name            VARCHAR(255),
-  distance_to_center    DECIMAL(6,2),
-  distance_to_beach     DECIMAL(6,2),
   attributes_updated_at TIMESTAMP NULL,
   created_at            TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_hotels_city (city),
@@ -34,12 +26,23 @@ CREATE TABLE crawl_runs (
   status            ENUM('queued','running','completed','failed') NOT NULL DEFAULT 'queued',
   trigger_type      ENUM('scheduled','manual') NOT NULL DEFAULT 'manual',
   source_file       VARCHAR(500),
+  source_original_filename VARCHAR(500),
+  source_file_sha256 CHAR(64),
+  source_file_size BIGINT,
+  save_artifacts    BOOLEAN NOT NULL DEFAULT FALSE,
+  crawl_context     JSON,
+  scraper_version   VARCHAR(50),
+  selector_version  VARCHAR(50),
+  git_commit        VARCHAR(64),
+  storage_timezone  VARCHAR(64) NOT NULL DEFAULT 'UTC',
+  retry_of_run_id   BIGINT,
   date_mode         ENUM('lead_time','explicit') NOT NULL DEFAULT 'lead_time',
   lead_time_buckets VARCHAR(100),
   checkin_dates     JSON,
   total             INT NOT NULL DEFAULT 0,
   processed         INT NOT NULL DEFAULT 0,
   success_count     INT NOT NULL DEFAULT 0,
+  partial_count     INT NOT NULL DEFAULT 0,
   error_count       INT NOT NULL DEFAULT 0,
   started_at        TIMESTAMP NULL,
   finished_at       TIMESTAMP NULL,
@@ -47,28 +50,121 @@ CREATE TABLE crawl_runs (
   created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_runs_status (status),
-  INDEX idx_runs_created (created_at DESC)
+  INDEX idx_runs_created (created_at DESC),
+  FOREIGN KEY (retry_of_run_id) REFERENCES crawl_runs(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE crawl_run_items (
   id              BIGINT AUTO_INCREMENT PRIMARY KEY,
   crawl_run_id    BIGINT NOT NULL,
+  source_hotel_link TEXT NOT NULL,
+  source_link_hash CHAR(64) NOT NULL,
   hotel_link      TEXT NOT NULL,
   hotel_name_hint VARCHAR(500),
+  market_hint     VARCHAR(100),
   hotel_name      VARCHAR(500),
   hotel_id        VARCHAR(255),
   checkin_date    DATE NOT NULL,
-  status          ENUM('success','sold_out','error') NOT NULL,
+  checkout_date   DATE NOT NULL,
+  status          ENUM('queued','running','success','partial','sold_out','error') NOT NULL DEFAULT 'queued',
+  attempt_count   INT NOT NULL DEFAULT 0,
+  claimed_at      DATETIME NULL,
+  heartbeat_at    DATETIME NULL,
+  finished_at     DATETIME NULL,
+  worker_id       VARCHAR(100),
+  last_error_code VARCHAR(50),
+  next_retry_at   DATETIME NULL,
+  dom_room_row_count  INT NOT NULL DEFAULT 0,
+  candidate_rate_count INT NOT NULL DEFAULT 0,
+  parsed_options_count INT NOT NULL DEFAULT 0,
+  rejected_options_count INT NOT NULL DEFAULT 0,
+  raw_options_count   INT NOT NULL DEFAULT 0,
+  saved_options_count INT NOT NULL DEFAULT 0,
+  parse_warning_count INT NOT NULL DEFAULT 0,
+  rejected_options JSON,
+  reference_match_status ENUM('calibrating','exact','alias','unavailable','ambiguous','not_applicable') NOT NULL DEFAULT 'calibrating',
+  driver_start_ms INT,
+  page_load_ms INT,
+  availability_wait_ms INT,
+  parse_ms INT,
+  db_write_ms INT,
+  item_total_ms INT,
+  artifact_html_path VARCHAR(1000),
+  screenshot_path VARCHAR(1000),
   error_message   TEXT,
   created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (crawl_run_id) REFERENCES crawl_runs(id) ON DELETE CASCADE,
-  INDEX idx_run_items_run (crawl_run_id)
+  INDEX idx_run_items_run (crawl_run_id),
+  INDEX idx_run_items_claim (status, next_retry_at, created_at),
+  INDEX idx_run_items_source (crawl_run_id, source_link_hash),
+  UNIQUE KEY uq_run_item (crawl_run_id, source_link_hash, checkin_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE crawler_workers (
+  worker_id       VARCHAR(100) PRIMARY KEY,
+  status          ENUM('online','stopping','offline') NOT NULL DEFAULT 'online',
+  started_at      DATETIME NOT NULL,
+  heartbeat_at    DATETIME NOT NULL,
+  current_item_id BIGINT,
+  scraper_version VARCHAR(50),
+  host_name       VARCHAR(255),
+  process_id      INT,
+  INDEX idx_worker_heartbeat (heartbeat_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE hotel_room_candidates (
+  hotel_id             VARCHAR(255) NOT NULL,
+  room_identity_key    CHAR(64) NOT NULL,
+  rate_plan_key        CHAR(64) NOT NULL,
+  room_type_anchor_raw VARCHAR(500) NOT NULL,
+  room_type_norm       VARCHAR(100),
+  max_occupancy        INT,
+  bed_config           VARCHAR(500),
+  room_area            VARCHAR(50),
+  breakfast_included   BOOLEAN,
+  free_cancellation    BOOLEAN,
+  observation_count    INT NOT NULL DEFAULT 0,
+  distinct_run_count   INT NOT NULL DEFAULT 0,
+  first_seen_at        DATETIME NOT NULL,
+  last_seen_at         DATETIME NOT NULL,
+  aliases              JSON,
+  PRIMARY KEY (hotel_id, room_identity_key, rate_plan_key),
+  FOREIGN KEY (hotel_id) REFERENCES hotels(hotel_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE hotel_reference_rooms (
+  id                   BIGINT AUTO_INCREMENT PRIMARY KEY,
+  hotel_id             VARCHAR(255) NOT NULL,
+  room_identity_key    CHAR(64) NOT NULL,
+  rate_plan_key        CHAR(64) NOT NULL,
+  room_type_anchor_raw VARCHAR(500) NOT NULL,
+  room_type_norm       VARCHAR(100),
+  max_occupancy        INT,
+  bed_config           VARCHAR(500),
+  room_area            VARCHAR(50),
+  breakfast_included   BOOLEAN,
+  free_cancellation    BOOLEAN,
+  selection_method     ENUM('auto','manual') NOT NULL DEFAULT 'auto',
+  status               ENUM('proposed','approved','retired') NOT NULL DEFAULT 'proposed',
+  coverage             DECIMAL(5,4) NOT NULL DEFAULT 0,
+  confidence_score     DECIMAL(5,4) NOT NULL DEFAULT 0,
+  observation_count    INT NOT NULL DEFAULT 0,
+  distinct_run_count   INT NOT NULL DEFAULT 0,
+  aliases              JSON,
+  active_from          DATETIME NULL,
+  active_to            DATETIME NULL,
+  created_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (hotel_id) REFERENCES hotels(hotel_id) ON DELETE CASCADE,
+  INDEX idx_reference_hotel_status (hotel_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE price_observations (
   record_id            BIGINT AUTO_INCREMENT PRIMARY KEY,
   hotel_id             VARCHAR(255) NOT NULL,
   crawl_run_id         BIGINT NOT NULL,
+  crawl_run_item_id    BIGINT NOT NULL,
   crawl_trigger        ENUM('scheduled','manual') NOT NULL DEFAULT 'manual',
 
   observed_at          DATETIME NOT NULL,
@@ -80,10 +176,19 @@ CREATE TABLE price_observations (
   price_per_night      DECIMAL(15,2),
   original_price       DECIMAL(15,2),
   discount_percent     DECIMAL(5,2),
+  taxes_fees           DECIMAL(15,2),
+  price_includes_tax   BOOLEAN,
 
   room_type_raw        TEXT,
   room_type_norm       VARCHAR(100),
+  room_option_index    INT NOT NULL,
+  room_option_key      CHAR(64) NOT NULL,
+  room_identity_key    CHAR(64),
+  rate_plan_key        CHAR(64),
   is_reference_room    BOOLEAN NOT NULL DEFAULT FALSE,
+  reference_definition_id BIGINT,
+  reference_match_status ENUM('calibrating','exact','alias','unavailable','ambiguous','not_reference','not_applicable') NOT NULL DEFAULT 'calibrating',
+  reference_match_score DECIMAL(5,4),
   max_occupancy        INT,
   bed_config           TEXT,
   room_area            VARCHAR(50),
@@ -101,10 +206,23 @@ CREATE TABLE price_observations (
 
   FOREIGN KEY (hotel_id) REFERENCES hotels(hotel_id) ON DELETE CASCADE,
   FOREIGN KEY (crawl_run_id) REFERENCES crawl_runs(id) ON DELETE CASCADE,
-  UNIQUE KEY uq_dedup (hotel_id, checkin_date, observed_at, room_type_norm),
+  FOREIGN KEY (crawl_run_item_id) REFERENCES crawl_run_items(id) ON DELETE CASCADE,
+  FOREIGN KEY (reference_definition_id) REFERENCES hotel_reference_rooms(id) ON DELETE SET NULL,
+  UNIQUE KEY uq_dedup (crawl_run_item_id, room_option_index),
   INDEX idx_po_hotel_checkin_observed (hotel_id, checkin_date, observed_at),
   INDEX idx_po_checkin_observed (checkin_date, observed_at),
   INDEX idx_po_reference_room (hotel_id, checkin_date, is_reference_room)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE file_cleanup_logs (
+  id             BIGINT AUTO_INCREMENT PRIMARY KEY,
+  cleanup_type   ENUM('upload','artifact') NOT NULL,
+  file_path      VARCHAR(1000) NOT NULL,
+  file_size      BIGINT NOT NULL DEFAULT 0,
+  action         ENUM('dry_run','deleted','skipped','error') NOT NULL,
+  reason         VARCHAR(500),
+  created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_cleanup_created (created_at DESC)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE competitive_sets (
@@ -132,7 +250,7 @@ CREATE TABLE vn_holidays (
   KEY idx_vn_holidays_type_date (event_type, holiday_date),
   CONSTRAINT chk_vn_holidays_scope_city CHECK (
     (scope = 'national' AND city IS NULL) OR
-    (scope = 'city' AND city IN ('Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'Nha Trang', 'Phú Quốc'))
+    (scope = 'city' AND city IS NOT NULL)
   )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
