@@ -784,10 +784,17 @@ def _extract_tax_info(pricing_row):
         return None, None
 
     normalized = re.sub(r'\s+', ' ', text).strip()
+    separately_added_tax = re.search(
+        r'\+\s*VND\s*[\d\.,]+[^\d]{0,30}(?:thuế và phí|thuế, phí|taxes and fees)',
+        normalized,
+        re.IGNORECASE,
+    )
     includes = None
     if re.search(r'đã bao gồm thuế và phí|includes taxes and fees', normalized, re.IGNORECASE):
         includes = True
     elif re.search(r'chưa bao gồm thuế và phí|excludes taxes and fees', normalized, re.IGNORECASE):
+        includes = False
+    elif separately_added_tax:
         includes = False
 
     amount = None
