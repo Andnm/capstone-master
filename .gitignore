@@ -23,6 +23,8 @@ data/
 uploaded_files/
 crawl_artifacts/
 /link_hotel_test.xlsx
+/link_hotel_data_expanded.xlsx
+/sampling_protocol_v*.xlsx
 
 ROADMAP.md
 
