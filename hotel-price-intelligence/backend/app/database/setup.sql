@@ -64,6 +64,7 @@ CREATE TABLE crawl_run_items (
   id              BIGINT AUTO_INCREMENT PRIMARY KEY,
   crawl_run_id    BIGINT NOT NULL,
   source_hotel_link TEXT NOT NULL,
+  requested_hotel_link TEXT NULL,
   source_link_hash CHAR(64) NOT NULL,
   hotel_link      TEXT NOT NULL,
   hotel_name_hint VARCHAR(500),
