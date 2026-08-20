@@ -48,6 +48,10 @@ class Settings(BaseSettings):
     PROXY_USERNAME: str = ""
     PROXY_PASSWORD: str = ""
 
+    AVAILABILITY_WAIT_TIMEOUT_SECONDS: float = 35.0
+    AVAILABILITY_WAIT_MINIMUM_SECONDS: float = 12.0
+    AVAILABILITY_WAIT_STABLE_ROUNDS: int = 6
+
     @property
     def cors_origins_list(self) -> List[str]:
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",")]
