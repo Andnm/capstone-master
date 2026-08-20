@@ -211,6 +211,7 @@ class CrawlWorker:
                 if item:
                     self._handle_item_outcome(self.process_item(item))
                     continue
+                self.queue.recover_stale_items()
                 time.sleep(settings.WORKER_POLL_SECONDS)
         except KeyboardInterrupt:
             pass
