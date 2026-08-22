@@ -1,5 +1,12 @@
 // Price, date and duration formatting for the scraper UI
 import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+const DISPLAY_TIMEZONE = "Asia/Ho_Chi_Minh";
 
 export function formatDate(value: string | Date | null | undefined): string {
   if (!value) return "—";
@@ -8,7 +15,7 @@ export function formatDate(value: string | Date | null | undefined): string {
 
 export function formatDateTime(value: string | Date | null | undefined): string {
   if (!value) return "—";
-  return dayjs(value).format("DD/MM/YYYY HH:mm");
+  return dayjs(value).tz(DISPLAY_TIMEZONE).format("DD/MM/YYYY HH:mm");
 }
 
 export function toISODate(date: Date): string {
