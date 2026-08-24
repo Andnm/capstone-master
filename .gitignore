@@ -21,8 +21,15 @@ yarn-error.log*
 
 data/
 uploaded_files/
+crawl_artifacts/
+/link_hotel_test.xlsx
+/link_hotel_data_expanded.xlsx
+/sampling_protocol_v*.xlsx
 
 ROADMAP.md
+hotel-price-intelligence/DEPLOYMENT.md
+hotel-price-intelligence/WAREHOUSE_EDA_ML_SPEC.md
+hotel-price-intelligence/DATA_MERGE_EDA_TRAINING_GUIDE.md
 
 graphify-out/
 
