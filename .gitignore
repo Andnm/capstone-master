@@ -26,10 +26,15 @@ crawl_artifacts/
 /link_hotel_data_expanded.xlsx
 /sampling_protocol_v*.xlsx
 
+_automation_tmp
+_automation_work
 ROADMAP.md
 hotel-price-intelligence/DEPLOYMENT.md
 hotel-price-intelligence/WAREHOUSE_EDA_ML_SPEC.md
 hotel-price-intelligence/DATA_MERGE_EDA_TRAINING_GUIDE.md
+outputs/vps-crawl-planner-*/.*.tmp*.inspect.ndjson
+.automation_inspect.*
+/outputs/automation-runtime/
 
 graphify-out/
 
