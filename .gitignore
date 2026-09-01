@@ -29,6 +29,7 @@ crawl_artifacts/
 _automation_tmp
 _automation_work
 ROADMAP.md
+LOCAL_DAILY_CRAWL_SETUP.md
 hotel-price-intelligence/DEPLOYMENT.md
 hotel-price-intelligence/WAREHOUSE_EDA_ML_SPEC.md
 hotel-price-intelligence/DATA_MERGE_EDA_TRAINING_GUIDE.md
