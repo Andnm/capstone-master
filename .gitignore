@@ -35,6 +35,7 @@ hotel-price-intelligence/DATA_MERGE_EDA_TRAINING_GUIDE.md
 outputs/vps-crawl-planner-*/.*.tmp*.inspect.ndjson
 .automation_inspect.*
 /outputs/automation-runtime/
+/outputs/aux-local-crawl-planner-20260901/previews
 
 graphify-out/
 
