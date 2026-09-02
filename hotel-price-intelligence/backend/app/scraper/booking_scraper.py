@@ -2,7 +2,9 @@
 import json
 import re
 import time
-from typing import Callable, Optional
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Callable, Dict, Optional
 
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -12,7 +14,7 @@ from app.scraper.driver import get_driver
 from app.scraper.artifacts import save_page_artifacts
 from app.scraper.errors import ErrorCode, ScrapeFailure, classify_exception, failure
 from app.scraper.parser import _nfc
-from app.scraper.url_utils import build_scrape_url
+from app.scraper.url_utils import build_scrape_url, clean_hotel_link, extract_hotel_slug
 
 _SOLD_OUT_PHRASES = [
     "không có phòng trống",
@@ -121,6 +123,113 @@ def _detect_block(driver) -> Optional[ScrapeFailure]:
     if any(marker in text for marker in ('access denied', 'request blocked', 'automated traffic')):
         return failure(ErrorCode.BLOCKED, 'Booking chặn request/automated traffic')
     return None
+
+
+@dataclass(frozen=True)
+class DeadLinkConfirmation:
+
+    verdict: str
+    evidence: Dict[str, Any] = field(default_factory=dict)
+    scrape_failure: Optional[ScrapeFailure] = None
+    not_bookable_message: Optional[str] = None
+
+
+def confirm_dead_link(
+    source_hotel_link: str,
+    first_requested_url: Optional[str],
+    first_final_url: Optional[str],
+    *,
+    heartbeat: Optional[Callable[[], None]] = None,
+) -> DeadLinkConfirmation:
+    canonical_url = clean_hotel_link(source_hotel_link)
+    source_slug = extract_hotel_slug(source_hotel_link)
+    evidence: Dict[str, Any] = {
+        "first_requested_url": first_requested_url,
+        "first_final_url": first_final_url,
+        "probe_requested_url": canonical_url,
+    }
+
+    def _finish(verdict, *, scrape_failure=None, not_bookable_message=None):
+        evidence["verdict"] = verdict
+        evidence["probe_finished_at_utc"] = datetime.now(timezone.utc).isoformat()
+        return DeadLinkConfirmation(
+            verdict, evidence, scrape_failure=scrape_failure, not_bookable_message=not_bookable_message
+        )
+
+    driver = None
+    try:
+        try:
+            driver = get_driver(is_headless=True)
+        except Exception as exc:
+            evidence["probe_error_code"] = ErrorCode.DRIVER_INIT.value
+            evidence["probe_message"] = str(exc)[:500]
+            return _finish("inconclusive", scrape_failure=failure(ErrorCode.DRIVER_INIT, str(exc)))
+
+        try:
+            driver.set_page_load_timeout(60)
+            if heartbeat:
+                heartbeat()
+            driver.get(canonical_url)
+            WebDriverWait(driver, 30).until(
+                EC.presence_of_element_located((By.TAG_NAME, 'body'))
+            )
+            time.sleep(2)
+            probe_final_url = driver.current_url or canonical_url
+        except Exception as exc:
+            try:
+                probe_final_url = driver.current_url
+            except Exception:
+                probe_final_url = None
+            evidence["probe_final_url"] = probe_final_url
+            classified = classify_exception(str(exc))
+            evidence["probe_error_code"] = classified.code.value
+            evidence["probe_message"] = str(exc)[:500]
+            return _finish("inconclusive", scrape_failure=classified)
+
+        evidence["probe_final_url"] = probe_final_url
+
+        try:
+            blocked = _detect_block(driver)
+        except Exception:
+            blocked = None
+        if blocked:
+            evidence["probe_error_code"] = blocked.code.value
+            evidence["probe_message"] = blocked.message
+            return _finish("inconclusive", scrape_failure=blocked)
+
+        if '/searchresults.' in probe_final_url:
+            return _finish("confirmed")
+
+        probe_slug = extract_hotel_slug(probe_final_url)
+        if probe_slug is not None and probe_slug != source_slug:
+            evidence["probe_error_code"] = "property_mismatch"
+            evidence["probe_message"] = f"Probe redirect sang property khac: {probe_slug} != {source_slug}"
+            return _finish("inconclusive")
+
+        if probe_slug is not None:
+            try:
+                not_bookable_msg = _not_bookable_message(driver)
+            except Exception:
+                not_bookable_msg = None
+            if not_bookable_msg:
+                return _finish("not_bookable", not_bookable_message=not_bookable_msg)
+            return _finish("not_confirmed")
+
+        evidence["probe_error_code"] = "unrecognized_landing_page"
+        return _finish("inconclusive")
+    except Exception as exc:
+        evidence["probe_error_code"] = "unexpected_probe_error"
+        evidence["probe_message"] = str(exc)[:500]
+        return _finish("inconclusive", scrape_failure=classify_exception(str(exc)))
+    finally:
+        if driver is not None:
+            try:
+                driver.quit()
+            except Exception:
+                try:
+                    driver.service.process.kill()
+                except Exception:
+                    pass
 
 
 def scrape_booking_hotel(
