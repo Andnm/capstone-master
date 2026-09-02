@@ -91,6 +91,7 @@ CREATE TABLE crawl_run_items (
   parse_warning_count INT NOT NULL DEFAULT 0,
   rejected_options JSON,
   reference_match_status ENUM('calibrating','exact','alias','unavailable','ambiguous','not_applicable') NOT NULL DEFAULT 'calibrating',
+  dead_link_confirmation JSON NULL,
   driver_start_ms INT,
   page_load_ms INT,
   availability_wait_ms INT,
@@ -123,6 +124,22 @@ CREATE TABLE crawler_workers (
   next_probe_at   DATETIME,
   network_failure_count INT NOT NULL DEFAULT 0,
   INDEX idx_worker_heartbeat (heartbeat_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE hotel_link_health (
+  source_link_hash            CHAR(64) PRIMARY KEY,
+  hotel_id                    VARCHAR(255) NULL,
+  source_hotel_link           TEXT NOT NULL,
+  consecutive_dead_link_days  INT NOT NULL DEFAULT 0,
+  dead_link_streak_started_on DATE NULL,
+  dead_link_last_confirmed_on DATE NULL,
+  dead_link_review_required   BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at                  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_link_health_review (dead_link_review_required),
+  CONSTRAINT chk_link_health_streak_nonneg CHECK (consecutive_dead_link_days >= 0),
+  CONSTRAINT chk_link_health_review_needs_streak CHECK (
+    dead_link_review_required = FALSE OR consecutive_dead_link_days >= 3
+  )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE hotel_room_candidates (
