@@ -37,6 +37,11 @@ outputs/vps-crawl-planner-*/.*.tmp*.inspect.ndjson
 .automation_inspect.*
 /outputs/automation-runtime/
 /outputs/aux-local-crawl-planner-20260901/previews
+.tmp_crawl_log.png
+.tmp_finalizer_inspect.mjs
+.tmp_finalizer_node/*
+.tmp_finalizer_rows.mjs
+ANOMALY_DETECTION_V2.md
 
 graphify-out/
 
