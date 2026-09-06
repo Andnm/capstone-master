@@ -28,6 +28,7 @@ crawl_artifacts/
 
 _automation_tmp
 _automation_work
+automation_runtime
 ROADMAP.md
 /LOCAL_DAILY_CRAWL_GUIDE.md
 hotel-price-intelligence/DEPLOYMENT.md
@@ -46,6 +47,7 @@ ANOMALY_DETECTION_V2.md
 graphify-out/
 
 tmp/
+/hotel-price-intelligence/backend/out*.txt
 
 .DS_Store
 Thumbs.db
