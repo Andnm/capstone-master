@@ -210,7 +210,7 @@ class DurableQueueRepository:
         with get_db_connection() as conn:
             cursor = conn.cursor(dictionary=True)
             try:
-                cursor.execute("SELECT id FROM crawl_run_items WHERE status = 'running' LIMIT 1 FOR UPDATE")
+                cursor.execute("SELECT id FROM crawl_run_items WHERE status = 'running' LIMIT 1")
                 if cursor.fetchone():
                     conn.rollback()
                     return None
@@ -223,7 +223,7 @@ class DurableQueueRepository:
                       AND (cri.next_retry_at IS NULL OR cri.next_retry_at <= %s)
                       AND cr.status IN ('queued','running')
                     ORDER BY cr.created_at, cri.id
-                    LIMIT 1 FOR UPDATE
+                     LIMIT 1 FOR UPDATE SKIP LOCKED
                     """,
                     (now,),
                 )
