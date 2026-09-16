@@ -65,3 +65,8 @@ Thumbs.db
 *.log
 *.out
 *.toc
+
+/hotel-price-intelligence/eda/outputs/
+/hotel-price-intelligence/eda/notebooks/.ipynb_checkpoints/
+/hotel-price-intelligence/eda/.venv/
+/hotel-price-intelligence/eda/**/__pycache__/
