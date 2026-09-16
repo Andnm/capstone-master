@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Iterable, Mapping, Sequence
 
 from .errors import ManifestError, OwnershipConflictError
@@ -307,10 +308,10 @@ class OwnershipManifest:
     path: Path | None
     rows: tuple[OwnershipRow, ...]
     manifest_sha256: str
-    _by_pair: dict[tuple[dt.date, dt.date], OwnershipRow]
-    _source_crawl_dates: dict[str, frozenset[dt.date]]
-    _source_checkins: dict[str, frozenset[dt.date]]
-    _source_window: dict[str, tuple[dt.date, dt.date]]
+    _by_pair: Mapping[tuple[dt.date, dt.date], OwnershipRow]
+    _source_crawl_dates: Mapping[str, frozenset[dt.date]]
+    _source_checkins: Mapping[str, frozenset[dt.date]]
+    _source_window: Mapping[str, tuple[dt.date, dt.date]]
 
     @classmethod
     def from_rows(cls, rows: Sequence[OwnershipRow], *, path: Path | None = None) -> "OwnershipManifest":
@@ -326,10 +327,10 @@ class OwnershipManifest:
             path=path,
             rows=tuple(rows),
             manifest_sha256=compute_ownership_manifest_sha256(list(rows)),
-            _by_pair=by_pair,
-            _source_crawl_dates={k: frozenset(v) for k, v in crawl_dates.items()},
-            _source_checkins={k: frozenset(v) for k, v in checkins.items()},
-            _source_window={k: (min(v), max(v)) for k, v in crawl_dates.items()},
+            _by_pair=MappingProxyType(by_pair),
+            _source_crawl_dates=MappingProxyType({k: frozenset(v) for k, v in crawl_dates.items()}),
+            _source_checkins=MappingProxyType({k: frozenset(v) for k, v in checkins.items()}),
+            _source_window=MappingProxyType({k: (min(v), max(v)) for k, v in crawl_dates.items()}),
         )
 
     def lookup(self, crawl_date: dt.date, checkin_date: dt.date) -> OwnershipRow | None:
@@ -362,6 +363,7 @@ def write_ownership_manifest(rows: Sequence[OwnershipRow], path: str | Path) -> 
     import tempfile
 
     validate_rows(rows)
+    assert_no_conflict(rows)
     payload = ownership_manifest_payload(rows)
     digest = sha256_hex(canonical_json(payload))
     document = {

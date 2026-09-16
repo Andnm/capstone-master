@@ -41,6 +41,15 @@ def require_warehouse_database(name: str) -> str:
     return name
 
 
+def require_staging_database(name: str) -> str:
+    require_identifier(name, what="staging database")
+    if not name.startswith(STAGING_DB_PREFIX):
+        raise NamingError(
+            f"{name!r} khong co prefix staging {STAGING_DB_PREFIX!r} - tu choi truoc khi phat bat ky SQL nao."
+        )
+    return name
+
+
 def staging_database_name(batch_id: str, source_code: str) -> str:
     require_identifier(batch_id, what="batch_id")
     require_identifier(source_code, what="source_code")

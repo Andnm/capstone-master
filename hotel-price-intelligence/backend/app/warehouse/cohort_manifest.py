@@ -1,10 +1,12 @@
 # Loads the hotel cohort manifest and its dated cohort version history
 from __future__ import annotations
 
+import datetime as dt
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import Mapping
+from typing import Iterable, Mapping
 
 from app.scraper.url_utils import extract_hotel_slug
 
@@ -12,8 +14,10 @@ from .errors import ManifestError
 from .hashing import canonical_json, sha256_hex
 
 VALID_CITIES = ("Hồ Chí Minh", "Hà Nội", "Vũng Tàu", "Đà Lạt", "Phú Quốc")
+COHORT_HISTORY_VERSION = 1
 
 _LINK_HEADER_CANDIDATES = ("link", "url")
+_HISTORY_REQUIRED = ("cohort_version", "effective_from_crawl_date", "workbook_path", "members_sha256", "size")
 
 
 @dataclass(frozen=True)
@@ -113,3 +117,130 @@ def _find_link_column(header: tuple | None, city: str) -> int:
         f"cohort manifest sheet {city!r}: khong tim thay cot link trong header {header!r} "
         f"(tim theo tu khoa {_LINK_HEADER_CANDIDATES})."
     )
+
+
+@dataclass(frozen=True)
+class CohortVersion:
+    label: str
+    effective_from: dt.date
+    manifest: CohortManifest
+    git_commit: str | None = None
+    reason: str | None = None
+
+    def summary(self) -> dict:
+        return {"cohort_version": self.label, "effective_from_crawl_date": self.effective_from.isoformat(),
+                "size": self.manifest.size, "members_sha256": self.manifest.manifest_sha256,
+                "git_commit": self.git_commit}
+
+
+@dataclass(frozen=True)
+class CohortHistory:
+
+    versions: tuple[CohortVersion, ...]
+    hotel_city: Mapping[str, str]
+    path: Path | None = None
+
+    @property
+    def manifest_sha256(self) -> str:
+        return sha256_hex(canonical_json([
+            {"cohort_version": version.label, "effective_from_crawl_date": version.effective_from.isoformat(),
+             "members_sha256": version.manifest.manifest_sha256}
+            for version in self.versions
+        ]))
+
+    def version_at(self, crawl_date: dt.date) -> CohortVersion | None:
+        effective = None
+        for version in self.versions:
+            if version.effective_from <= crawl_date:
+                effective = version
+        return effective
+
+    def contains_at(self, hotel_id: str, crawl_date: dt.date) -> bool:
+        version = self.version_at(crawl_date)
+        return version is not None and version.manifest.contains(hotel_id)
+
+    def city_of(self, hotel_id: str) -> str | None:
+        return self.hotel_city.get(hotel_id)
+
+    def summary(self) -> list[dict]:
+        return [version.summary() for version in self.versions]
+
+
+def cohort_history_from_versions(versions: Iterable[CohortVersion], *, path: Path | None = None) -> CohortHistory:
+    ordered = tuple(versions)
+    if not ordered:
+        raise ManifestError("cohort history rong - can it nhat 1 version.")
+    labels = [version.label for version in ordered]
+    if len(set(labels)) != len(labels):
+        raise ManifestError(f"cohort history trung nhan version: {labels}")
+    for earlier, later in zip(ordered, ordered[1:]):
+        if later.effective_from <= earlier.effective_from:
+            raise ManifestError(
+                f"effective_from_crawl_date phai tang dan nghiem ngat: {earlier.label}={earlier.effective_from} "
+                f"-> {later.label}={later.effective_from}."
+            )
+    hotel_city: dict[str, str] = {}
+    conflicts: list[tuple[str, str, str, str]] = []
+    for version in ordered:
+        for hotel_id, city in version.manifest.hotel_city.items():
+            known = hotel_city.setdefault(hotel_id, city)
+            if known != city:
+                conflicts.append((hotel_id, known, city, version.label))
+    if conflicts:
+        raise ManifestError(
+            f"1 hotel co city KHAC NHAU giua cac version cohort: {conflicts[:10]} - city phai co dinh theo "
+            f"hotel_id, khong the chon ngam 1 ben."
+        )
+    return CohortHistory(versions=ordered, hotel_city=MappingProxyType(hotel_city), path=path)
+
+
+def single_version_history(manifest: CohortManifest) -> CohortHistory:
+    return cohort_history_from_versions([CohortVersion("single", dt.date.min, manifest)], path=manifest.path)
+
+
+def load_cohort_history(path: str | Path, *, base_dir: str | Path) -> CohortHistory:
+    history_path = Path(path)
+    if not history_path.exists():
+        raise ManifestError(f"khong tim thay cohort history: {history_path}")
+    try:
+        payload = json.loads(history_path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ManifestError(f"cohort history {history_path.name} khong phai JSON hop le: {exc}") from exc
+    if not isinstance(payload, dict) or payload.get("cohort_history_version") != COHORT_HISTORY_VERSION:
+        raise ManifestError(
+            f"cohort history {history_path.name}: cohort_history_version phai = {COHORT_HISTORY_VERSION}."
+        )
+    entries = payload.get("versions")
+    if not isinstance(entries, list) or not entries:
+        raise ManifestError(f"cohort history {history_path.name}: 'versions' phai la list khong rong.")
+    versions: list[CohortVersion] = []
+    for index, entry in enumerate(entries):
+        missing = [key for key in _HISTORY_REQUIRED if not isinstance(entry, dict) or key not in entry]
+        if missing:
+            raise ManifestError(f"cohort history version #{index}: thieu truong {missing}.")
+        label = str(entry["cohort_version"])
+        try:
+            effective = dt.date.fromisoformat(str(entry["effective_from_crawl_date"]))
+        except ValueError as exc:
+            raise ManifestError(f"cohort history version {label}: effective_from_crawl_date sai dinh dang.") from exc
+        workbook = Path(entry["workbook_path"])
+        if not workbook.is_absolute():
+            workbook = Path(base_dir) / workbook
+        manifest = load_cohort_manifest(workbook)
+        if manifest.manifest_sha256 != entry["members_sha256"]:
+            raise ManifestError(
+                f"cohort history version {label}: members_sha256 KHONG KHOP - workbook {workbook} da doi noi "
+                f"dung sau khi tao history (khai bao {entry['members_sha256']}, doc duoc {manifest.manifest_sha256})."
+            )
+        if type(entry["size"]) is not int or manifest.size != entry["size"]:
+            raise ManifestError(
+                f"cohort history version {label}: size khai bao {entry['size']!r} != so hotel doc duoc {manifest.size}."
+            )
+        versions.append(CohortVersion(label, effective, manifest, entry.get("git_commit"), entry.get("reason")))
+    return cohort_history_from_versions(versions, path=history_path.resolve())
+
+
+def load_cohort(path: str | Path, *, base_dir: str | Path) -> CohortHistory:
+    if Path(path).suffix.lower() == ".json":
+        return load_cohort_history(path, base_dir=base_dir)
+    return single_version_history(load_cohort_manifest(path))

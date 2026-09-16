@@ -34,9 +34,17 @@ class CoreImportError(WarehouseError):
     pass
 
 
+class CanonicalizationError(WarehouseError):
+    pass
+
+
 class ValidationError(WarehouseError):
     pass
 
 
 class BatchStateError(WarehouseError):
+    pass
+
+
+class ProvenanceError(WarehouseError):
     pass
