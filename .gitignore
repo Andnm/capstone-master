@@ -32,6 +32,7 @@ automation_runtime
 ROADMAP.md
 /LOCAL_DAILY_CRAWL_GUIDE.md
 hotel-price-intelligence/DEPLOYMENT.md
+hotel-price-intelligence/WAREHOUSE_REBUILD_RUNBOOK.md
 hotel-price-intelligence/WAREHOUSE_EDA_ML_SPEC.md
 hotel-price-intelligence/DATA_MERGE_EDA_TRAINING_GUIDE.md
 outputs/vps-crawl-planner-*/.*.tmp*.inspect.ndjson
