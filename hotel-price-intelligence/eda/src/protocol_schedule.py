@@ -13,7 +13,7 @@ import db
 
 def expected_schedule(
     ownership_manifest_path: str | Path, cohort_history_path: str | Path, *, base_dir: str | Path,
-    cutoff_date_by_source: Mapping[str, dt.date],
+    protocol_complete_through_date_by_source: Mapping[str, dt.date],
 ) -> "pd.DataFrame":
     db._ensure_backend_importable()
     from app.warehouse.cohort_manifest import load_cohort_history
@@ -27,8 +27,8 @@ def expected_schedule(
         window = manifest.planned_window(row.owner_source)
         if window is None:
             continue
-        cutoff = cutoff_date_by_source.get(row.owner_source)
-        window_end = min(window[1], cutoff) if cutoff is not None else window[1]
+        complete_through = protocol_complete_through_date_by_source.get(row.owner_source)
+        window_end = min(window[1], complete_through) if complete_through is not None else window[1]
         if not (window[0] <= row.crawl_date <= window_end):
             continue
         for hotel_id in cohort.hotel_city:
@@ -76,7 +76,7 @@ def classify_outcomes(
         run_dates_df = pd.DataFrame(run_rows, columns=["owner_source", "crawl_date"])
         run_dates_df["_has_run"] = True
         merged = merged.merge(run_dates_df, on=["owner_source", "crawl_date"], how="left")
-        merged["_has_run"] = merged["_has_run"].fillna(False)
+        merged["_has_run"] = merged["_has_run"].fillna(False).astype(bool)
         missing_mask = merged["outcome"] == "missing_run"
         merged.loc[missing_mask & merged["_has_run"], "outcome"] = "missing_item_in_existing_run"
         merged.loc[missing_mask & ~merged["_has_run"], "outcome"] = "missing_source_run"
