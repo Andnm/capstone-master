@@ -112,6 +112,8 @@ def resolve_effective_hotel_id(
             result.at[idx, "effective_hotel_id"] = slug
             result.at[idx, "hotel_id_resolution"] = "resolved_from_link"
 
+    result["effective_city"] = result["effective_hotel_id"].map(cohort.hotel_city)
+
     return result
 
 
