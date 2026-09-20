@@ -6,15 +6,22 @@ from typing import Sequence
 import requests
 
 
-def booking_network_reachable(timeout_seconds: int = 10) -> bool:
+def booking_network_reachable(
+    timeout_seconds: int = 10,
+    *,
+    proxy_url: str | None = None,
+) -> bool:
     try:
-        socket.getaddrinfo("www.booking.com", 443, type=socket.SOCK_STREAM)
+        if not proxy_url:
+            socket.getaddrinfo("www.booking.com", 443, type=socket.SOCK_STREAM)
+        proxies = {"http": proxy_url, "https": proxy_url} if proxy_url else None
         response = requests.get(
             "https://www.booking.com/robots.txt",
             headers={"User-Agent": "Mozilla/5.0"},
             timeout=timeout_seconds,
             allow_redirects=True,
             stream=True,
+            proxies=proxies,
         )
         response.close()
         return True
@@ -40,6 +47,14 @@ class NetworkCircuitBreaker:
             self.probe_attempt = 0
             self.consecutive_probe_successes = 0
         return self.is_open
+
+    def trip(self) -> None:
+        self.consecutive_failures = max(
+            self.consecutive_failures + 1, self.failure_threshold,
+        )
+        self.is_open = True
+        self.probe_attempt = 0
+        self.consecutive_probe_successes = 0
 
     def record_non_network_result(self) -> None:
         if not self.is_open:
