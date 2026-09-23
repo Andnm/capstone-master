@@ -638,6 +638,15 @@ def _effective_availability_tables(data: dict[str, Any]) -> dict[str, "pd.DataFr
     }
 
 
+def _assert_effective_availability_reconciles_sql(data: dict[str, Any], availability_tables: dict[str, "pd.DataFrame"]) -> None:
+    effective = availability_tables["item_availability_overall"].iloc[0]
+    sql = data["m"]["item_status_counts_overall_main"].iloc[0]
+    columns = (*metrics.ITEM_STATUS_COUNT_COLUMNS, "n_items")
+    diffs = {c: {"effective": int(effective[c]), "sql_include_eda_main": int(sql[c])} for c in columns if int(effective[c]) != int(sql[c])}
+    if diffs:
+        raise RuntimeError(f"availability effective (item frame) LECH SQL include_eda_main: {diffs}")
+
+
 def _item_grain_coverage_tables(data: dict[str, Any]) -> dict[str, "pd.DataFrame"]:
     items = _effective_items(data)
     month = metrics.item_coverage_count(items, group_cols=("checkin_month",))
@@ -729,6 +738,7 @@ def compute_wave_a_tables(data: dict[str, Any], input_manifest: dict[str, Any]) 
     run_duration = m["run_duration_and_throughput"]
     effective_items = _effective_items(data)
     availability_tables = _effective_availability_tables(data)
+    _assert_effective_availability_reconciles_sql(data, availability_tables)
     item_coverage_tables = _item_grain_coverage_tables(data)
     tables: dict[str, "pd.DataFrame"] = {
         "preflight_core_counts": m["preflight_core_counts"], "preflight_reconciliation": _reconciliation_table(input_manifest),

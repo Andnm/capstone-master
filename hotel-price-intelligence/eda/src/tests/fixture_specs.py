@@ -42,7 +42,7 @@ def price_fixture_spec() -> dict:
         FxItem(7, 2, "h3", D(2026, 9, 12), "sold_out", finished[2]),
         FxItem(8, 2, "h2", D(2026, 9, 12), "not_bookable", finished[2]),
         FxItem(9, 3, None, D(2026, 9, 12), "error", finished[3],
-               source_hotel_link="https://www.booking.com/hotel/vn/h1.vi.html?checkin=2026-09-12"),
+               source_hotel_link="https://www.booking.com/hotel/vn/h2.vi.html?checkin=2026-09-12"),
         FxItem(10, 3, "h3", D(2026, 9, 12), "success", finished[3]),
     ]
     at = {1: T(2026, 9, 1, 10, 15), 2: T(2026, 9, 2, 10, 15), 3: T(2026, 9, 6, 10, 15)}

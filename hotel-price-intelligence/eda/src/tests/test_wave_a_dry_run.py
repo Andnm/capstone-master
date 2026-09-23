@@ -87,6 +87,7 @@ def test_dry_run_lifecycle_day_du_thanh_cong(price_wh, tmp_path):
     assert "FULL WAVE A" in report_text or "PARTIAL" in report_text
     assert "Active" in report_text and "KHONG dung thoi luong run" in report_text
     assert "hotels.booking_status" in report_text and "declared" in report_text and "computed" in report_text
+    assert "STRUCTURAL" in report_text and "canonical_rate_key" in report_text and "price_includes_tax" in report_text
     dictionary_text = (analysis_dir / "DATA_DICTIONARY.md").read_text(encoding="utf-8")
     for column in ("price_per_night", "lead_time_bucket", "n_shared_options", "n_items", "missing_kind", "denominator"):
         assert f"### `{column}`" in dictionary_text, f"dictionary thieu cot {column}"
@@ -156,6 +157,37 @@ def test_item_grain_coverage_la_primary_va_calendar_khong_option_weighted(price_
     calendar = tables["item_calendar_coverage_main"]
     assert int(calendar["n_items"].sum()) == 10
     assert int(calendar["n_checkin_date_city_cells"].sum()) == 5
+
+
+def test_effective_identity_lan_sang_bang_publish_availability_active_hotel(price_wh, tmp_path):
+    data = _collect(price_wh)
+    fake_notebook = tmp_path / "fake_notebook.ipynb"
+    fake_notebook.write_text("{}", encoding="utf-8")
+    tables = wave_a.compute_wave_a_tables(data, _manifest(data, price_wh, fake_notebook))
+
+    assert "(unknown)" in set(data["m"]["item_status_counts_by_city_main"]["city"])
+    assert "(unattributed)" in set(data["m"]["item_status_counts_by_hotel_main"]["hotel_id"])
+
+    by_city = tables["item_availability_by_city"].set_index("city")
+    assert "(unknown)" not in by_city.index
+    assert int(by_city["n_items"].sum()) == 10 and int(by_city.loc["Hà Nội", "n_error"]) == 1
+    by_hotel = tables["item_availability_by_hotel"].set_index("hotel_id")
+    assert "(unattributed)" not in by_hotel.index
+    assert (int(by_hotel.loc["h2", "n_items"]), int(by_hotel.loc["h2", "n_error"])) == (3, 1)
+    by_day_hotel = tables["item_availability_by_crawl_date_hotel"]
+    row = by_day_hotel[(by_day_hotel["hotel_id"] == "h2") & (by_day_hotel["crawl_date"].astype(str) == "2026-09-06")].iloc[0]
+    assert (int(row["n_items"]), int(row["n_error"])) == (1, 1)
+
+    active = tables["active_hotel_by_crawl_date_source"].assign(d=lambda f: f["vn_crawl_date"].astype(str)).set_index("d")
+    diagnostic = data["m"]["active_hotel_by_crawl_date_source"].assign(d=lambda f: f["vn_crawl_date"].astype(str)).set_index("d")
+    assert int(active.loc["2026-09-06", "n_active_hotels"]) == 3
+    assert int(diagnostic.loc["2026-09-06", "n_active_hotels"]) == 2
+    active_city = tables["active_hotel_by_crawl_date_source_city"]
+    that_day = active_city[active_city["vn_crawl_date"].astype(str) == "2026-09-06"].set_index("city")["n_active_hotels"]
+    assert that_day.to_dict() == {"Hà Nội": 2, "Đà Lạt": 1} and "(unknown)" not in set(active_city["city"])
+
+    coverage = tables["item_lead_time_bucket_distribution_by_city_source_main"]
+    assert "(unknown)" not in set(coverage["city"]) and int(coverage["n_items"].sum()) == 10
 
 
 _REQUIRED_FINDING_COLUMNS = ["check_id", "severity", "scope", "grain", "count", "denominator", "rate", "sample_keys", "likely_cause", "recommended_action"]
