@@ -28,7 +28,8 @@ def official() -> Path:
 
 
 def _table(directory: Path, name: str) -> pd.DataFrame:
-    return pd.read_csv(directory / "tables" / f"{name}.csv")
+    root = directory / f"{name}.csv"
+    return pd.read_csv(root if root.exists() else directory / "tables" / f"{name}.csv")
 
 
 def test_manifest_pin_head_sach_khong_dirty(official):
