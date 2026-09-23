@@ -20,15 +20,19 @@ def quantile_expr(q: str, *, value: str = "g.v", rank: str = "g.rn", count: str 
 def grouped_quantile_sql(
     *, value_expr: str, from_where: str, group_exprs: Mapping[str, str] | None = None,
     quantiles: Mapping[str, str] = STANDARD_QUANTILES, extra_aggregates: Mapping[str, str] | None = None,
-    min_group_size: int = 1, order_by: str | None = None,
+    min_group_size: int = 1, order_by: str | None = None, carry_exprs: Mapping[str, str] | None = None,
 ) -> str:
     group_exprs = dict(group_exprs or {})
+    carry_exprs = dict(carry_exprs or {})
     aliases = list(group_exprs)
-    inner_select = ", ".join([f"{expr} {alias}" for alias, expr in group_exprs.items()] + [f"{value_expr} v"])
+    inner_select = ", ".join(
+        [f"{expr} {alias}" for alias, expr in group_exprs.items()] + [f"{value_expr} v"]
+        + [f"{expr} {alias}" for alias, expr in carry_exprs.items()])
     partition = f"PARTITION BY {', '.join(f'k.{a}' for a in aliases)} " if aliases else ""
     window_select = ", ".join(
         [f"k.{a}" for a in aliases]
         + ["k.v", f"ROW_NUMBER() OVER ({partition}ORDER BY k.v) rn", f"COUNT(*) OVER ({partition.strip()}) cnt"]
+        + [f"k.{a}" for a in carry_exprs]
     )
     outer_select = ", ".join(
         [f"g.{a}" for a in aliases]

@@ -10,6 +10,7 @@ import pandas as pd
 import contracts
 import db
 import metrics
+import null_taxonomy
 import sql_builders as sqlb
 import timezone
 
@@ -593,13 +594,17 @@ def _price_from_where(scope: str, *, extra_join: str = "") -> str:
 
 def _grouped_price_stats(conn, snapshot: db.WarehouseSnapshot, *, scope: str, group_exprs=None, quantiles=None,
                          extra_aggregates=None, min_group_size: int = 1, extra_join: str = "",
-                         extra_params: tuple = ()) -> "pd.DataFrame":
+                         extra_params: tuple = (), carry_exprs=None) -> "pd.DataFrame":
     sql = sqlb.grouped_quantile_sql(
         value_expr="po.price_per_night", from_where=_price_from_where(scope, extra_join=extra_join),
         group_exprs=group_exprs, quantiles=quantiles or sqlb.STANDARD_QUANTILES,
-        extra_aggregates=extra_aggregates, min_group_size=min_group_size,
+        extra_aggregates=extra_aggregates, min_group_size=min_group_size, carry_exprs=carry_exprs,
     )
     return db.read_sql(conn, sql, (snapshot.batch_id, *extra_params))
+
+
+_ANCHOR_CARRY = {"checkin_date": "po.checkin_date"}
+_ANCHOR_AGGREGATE = {"n_distinct_checkin_dates": "COUNT(DISTINCT g.checkin_date)"}
 
 
 @_register(
@@ -645,13 +650,13 @@ def price_distribution_by_lead_time_bucket_main(conn, snapshot: db.WarehouseSnap
     "price_distribution_by_weekday_main",
     title="Phan phoi gia theo thu trong tuan cua check-in (is_weekend_fri_sat = thu Sau/Bay, the project rules), MAIN",
     grain="observation", scope="MAIN", numerator="n/a - bang mo ta", denominator="COUNT(*) observation trong thu",
-    output_schema=("weekday_number", "weekday", "is_weekend_fri_sat", *_PRICE_STATS),
+    output_schema=("weekday_number", "weekday", "is_weekend_fri_sat", *_PRICE_STATS, "n_distinct_checkin_dates"),
 )
 def price_distribution_by_weekday_main(conn, snapshot: db.WarehouseSnapshot) -> "pd.DataFrame":
     return _grouped_price_stats(conn, snapshot, scope="MAIN", group_exprs={
         "weekday_number": "WEEKDAY(po.checkin_date)", "weekday": "DAYNAME(po.checkin_date)",
         "is_weekend_fri_sat": "(DAYOFWEEK(po.checkin_date) IN (6,7))",
-    })
+    }, carry_exprs=_ANCHOR_CARRY, extra_aggregates=_ANCHOR_AGGREGATE)
 
 
 @_register(
@@ -659,7 +664,7 @@ def price_distribution_by_weekday_main(conn, snapshot: db.WarehouseSnapshot) -> 
     title="Phan phoi gia theo co calendar cua ngay check-in (public_holiday/tet/festival/major_event), MAIN - JOIN "
           "calendar inline (khong bang tam, ket noi READ ONLY)",
     grain="observation", scope="MAIN", numerator="n/a - bang mo ta", denominator="COUNT(*) observation trong nhom co",
-    output_schema=("is_public_holiday", "is_tet", "is_festival_period", "is_major_event", *_PRICE_STATS),
+    output_schema=("is_public_holiday", "is_tet", "is_festival_period", "is_major_event", *_PRICE_STATS, "n_distinct_checkin_dates"),
 )
 def price_distribution_by_calendar_flags_main(conn, snapshot: db.WarehouseSnapshot, *, calendar_rows) -> "pd.DataFrame":
     fragment, params = sqlb.inline_calendar_derived_table(calendar_rows)
@@ -667,6 +672,7 @@ def price_distribution_by_calendar_flags_main(conn, snapshot: db.WarehouseSnapsh
     return _grouped_price_stats(
         conn, snapshot, scope="MAIN", extra_join=join, extra_params=tuple(params),
         group_exprs={c: f"COALESCE(cal.{c},0)" for c in ("is_public_holiday", "is_tet", "is_festival_period", "is_major_event")},
+        carry_exprs=_ANCHOR_CARRY, extra_aggregates=_ANCHOR_AGGREGATE,
     )
 
 
@@ -851,12 +857,13 @@ def lead_time_bucket_distribution_by_city_source_main(conn, snapshot: db.Warehou
     "checkin_weekday_distribution_main",
     title="Phan bo observation theo thu trong tuan cua check-in (+ is_weekend_fri_sat = thu Sau/Bay, the project rules), MAIN",
     grain="observation", scope="MAIN", numerator="COUNT(*) trong thu", denominator="COUNT(*) observation co gia",
-    output_schema=("weekday_number", "weekday", "is_weekend_fri_sat", "n_observations"),
+    output_schema=("weekday_number", "weekday", "is_weekend_fri_sat", "n_observations", "n_distinct_checkin_dates"),
 )
 def checkin_weekday_distribution_main(conn, snapshot: db.WarehouseSnapshot) -> "pd.DataFrame":
     df = db.read_sql(
         conn, "SELECT WEEKDAY(po.checkin_date) weekday_number, DAYNAME(po.checkin_date) weekday, "
-              "(DAYOFWEEK(po.checkin_date) IN (6,7)) is_weekend_fri_sat, COUNT(*) n_observations "
+              "(DAYOFWEEK(po.checkin_date) IN (6,7)) is_weekend_fri_sat, COUNT(*) n_observations, "
+              "COUNT(DISTINCT po.checkin_date) n_distinct_checkin_dates "
               f"{_MAIN_PRICE_FROM} GROUP BY 1, 2, 3 ORDER BY 1", (snapshot.batch_id,))
     df["is_weekend_fri_sat"] = contracts.coerce_boolean_series(df["is_weekend_fri_sat"], nullable=False)
     return df
@@ -865,12 +872,13 @@ def checkin_weekday_distribution_main(conn, snapshot: db.WarehouseSnapshot) -> "
 @_register(
     "checkin_month_distribution_main", title="Phan bo observation theo thang check-in, MAIN",
     grain="observation", scope="MAIN", numerator="COUNT(*) trong thang", denominator="COUNT(*) observation co gia",
-    output_schema=("checkin_month", "n_observations"),
+    output_schema=("checkin_month", "n_observations", "n_distinct_checkin_dates"),
 )
 def checkin_month_distribution_main(conn, snapshot: db.WarehouseSnapshot) -> "pd.DataFrame":
     return db.read_sql(
         conn, "SELECT CONCAT(YEAR(po.checkin_date), '-', LPAD(MONTH(po.checkin_date), 2, '0')) checkin_month, "
-              f"COUNT(*) n_observations {_MAIN_PRICE_FROM} GROUP BY 1 ORDER BY 1", (snapshot.batch_id,))
+              f"COUNT(*) n_observations, COUNT(DISTINCT po.checkin_date) n_distinct_checkin_dates "
+              f"{_MAIN_PRICE_FROM} GROUP BY 1 ORDER BY 1", (snapshot.batch_id,))
 
 
 @_register(
@@ -1074,7 +1082,7 @@ def turnover_sample(conn, snapshot: db.WarehouseSnapshot, facts: "pd.DataFrame")
 
 QUALITY_SCALAR_IDS: tuple[str, ...] = (
     "quality_price_non_positive", "quality_checkout_not_after_checkin", "quality_success_item_without_observation",
-    "quality_canonical_key_anomalies", "quality_city_outside_scope", "quality_unexpected_nulls_by_field_group",
+    "quality_canonical_key_anomalies", "quality_city_outside_scope",
     "quality_lead_time_mismatch", "quality_duplicate_daily_series", "quality_parent_mismatch",
     "quality_sold_out_sentinel_consistency", "quality_price_total_per_night_inconsistent",
 )
@@ -1086,12 +1094,12 @@ def run_all_scalar_metrics(conn, snapshot: db.WarehouseSnapshot) -> dict[str, "p
 
 
 @_register(
-    "run_duration_and_throughput", title="Thoi luong + throughput moi crawl run (VN)",
+    "run_duration_and_throughput", title="Thoi luong + throughput moi crawl run (VN); `is_protocol_run` = run thuoc scope MAIN (etl_run_map.include_eda_main)",
     grain="run", scope="RAW",
     numerator="n/a - bang mo ta, khong phai ty le", denominator="n/a",
     output_schema=("source_code", "run_id", "vn_crawl_date", "started_at_vn", "finished_at_vn",
                    "duration_minutes", "n_items", "n_observations", "n_checkin_slots", "items_per_hour",
-                   "observations_per_hour", "crosses_next_crawl_day"),
+                   "observations_per_hour", "crosses_next_crawl_day", "is_protocol_run"),
 )
 def run_duration_and_throughput(conn, snapshot: db.WarehouseSnapshot) -> "pd.DataFrame":
     sql = """
@@ -1100,6 +1108,7 @@ def run_duration_and_throughput(conn, snapshot: db.WarehouseSnapshot) -> "pd.Dat
                CONVERT_TZ(r.started_at,'+00:00','+07:00') started_at_vn,
                CONVERT_TZ(r.finished_at,'+00:00','+07:00') finished_at_vn,
                TIMESTAMPDIFF(SECOND, r.started_at, r.finished_at) / 60.0 duration_minutes,
+               rm.include_eda_main is_protocol_run,
                COUNT(DISTINCT i.id) n_items, COUNT(po.record_id) n_observations,
                COUNT(DISTINCT i.checkin_date) n_checkin_slots,
                (DATE(CONVERT_TZ(r.finished_at,'+00:00','+07:00'))
@@ -1110,11 +1119,12 @@ def run_duration_and_throughput(conn, snapshot: db.WarehouseSnapshot) -> "pd.Dat
         JOIN etl_item_map m ON m.warehouse_item_id=i.id AND m.import_batch_id=%s AND m.include_eda_raw=TRUE
         LEFT JOIN price_observations po ON po.crawl_run_item_id=i.id
         WHERE r.finished_at IS NOT NULL
-        GROUP BY 1, 2, 3, 4, 5, 6
+        GROUP BY 1, 2, 3, 4, 5, 6, 7
         ORDER BY 1, 3
     """
     df = db.read_sql(conn, sql, (snapshot.batch_id, snapshot.batch_id))
     df["crosses_next_crawl_day"] = contracts.coerce_boolean_series(df["crosses_next_crawl_day"], nullable=False)
+    df["is_protocol_run"] = contracts.coerce_boolean_series(df["is_protocol_run"], nullable=False)
     hours = df["duration_minutes"] / 60.0
     df["items_per_hour"] = df["n_items"] / hours.replace(0, pd.NA)
     df["observations_per_hour"] = df["n_observations"] / hours.replace(0, pd.NA)
@@ -1499,7 +1509,7 @@ _STRUCTURAL_WHEN_SOLD_OUT_GROUPS = frozenset({"room_identity", "rate_plan", "pri
           "khoi unexpected missing tren observation available (plan 7.9)",
     grain="field_value_cell (item_status, is_sold_out, field)", scope="MAIN",
     numerator="COUNT(field IS NULL)", denominator="COUNT(*) observation trong (item_status, is_sold_out)",
-    output_schema=("item_status", "is_sold_out", "field", "field_group", "missing_kind", "n_null", "n_total", "null_rate"),
+    output_schema=("item_status", "is_sold_out", "field", "field_group", "missing_kind", "null_class", "n_null", "n_total", "null_rate"),
 )
 def missingness_by_item_status_sold_out(conn, snapshot: db.WarehouseSnapshot) -> "pd.DataFrame":
     wide = db.read_sql(
@@ -1509,8 +1519,36 @@ def missingness_by_item_status_sold_out(conn, snapshot: db.WarehouseSnapshot) ->
     long = _missingness_wide_to_long(wide, group_col=["item_status", "is_sold_out"])
     long["is_sold_out"] = long["is_sold_out"].astype(int).astype(bool)
     structural = long["is_sold_out"] & long["field_group"].isin(_STRUCTURAL_WHEN_SOLD_OUT_GROUPS)
-    long["missing_kind"] = structural.map({True: "structural_expected", False: "unexpected_if_null"})
-    return long[["item_status", "is_sold_out", "field", "field_group", "missing_kind", "n_null", "n_total", "null_rate"]]
+    long["missing_kind"] = structural.map({True: "structural_expected", False: "class_dependent"})
+    long["null_class"] = long["field"].map(null_taxonomy.class_without_source)
+    return long[["item_status", "is_sold_out", "field", "field_group", "missing_kind", "null_class", "n_null", "n_total", "null_rate"]]
+
+
+NULL_VIOLATION_SAMPLE_SIZE = 10
+
+
+def null_violation_samples(conn, snapshot: db.WarehouseSnapshot, taxonomy: "pd.DataFrame") -> dict[str, list[int]]:
+    samples: dict[str, list[int]] = {}
+    required = taxonomy[taxonomy["null_class"] == null_taxonomy.REQUIRED_CONTRACT]
+    for field_name, part in required.groupby("field", sort=True):
+        violating_sources = sorted(set(part.loc[part["n_null"] > 0, "source_code"]))
+        if not violating_sources:
+            continue
+        column = (f"h.{field_name}" if field_name in _MISSINGNESS_HOTEL_FIELDS else f"r.{field_name}" if field_name in _MISSINGNESS_RUN_FIELDS
+                  else f"po.{field_name}")
+        placeholders = ",".join(["%s"] * len(violating_sources))
+        sql = f"""
+            SELECT po.record_id
+            FROM price_observations po
+            JOIN etl_item_map m ON m.warehouse_item_id=po.crawl_run_item_id AND m.import_batch_id=%s AND m.include_eda_main=TRUE
+            JOIN crawl_runs r ON r.id=po.crawl_run_id
+            LEFT JOIN hotels h ON h.hotel_id=po.hotel_id
+            WHERE po.is_sold_out=0 AND {column} IS NULL AND m.source_code IN ({placeholders})
+            ORDER BY po.record_id LIMIT {NULL_VIOLATION_SAMPLE_SIZE}
+        """
+        frame = db.read_sql(conn, sql, (snapshot.batch_id, *violating_sources))
+        samples[str(field_name)] = [int(v) for v in frame["record_id"]]
+    return samples
 
 
 @_register(
@@ -1589,21 +1627,6 @@ def quality_city_outside_scope(conn, snapshot: db.WarehouseSnapshot) -> "pd.Data
 
 
 @_register(
-    "quality_unexpected_nulls_by_field_group", title="NULL ngoai du kien tren cac field_value_cell available (tong hop)",
-    grain="field_value_cell (source, field, observation)", scope="MAIN",
-    numerator="tong n_null cua missingness_available_observations",
-    denominator="tong n_total tuong ung",
-    output_schema=("n_unexpected_null_field_value_cells", "n_total_field_value_cells"),
-)
-def quality_unexpected_nulls_by_field_group(conn, snapshot: db.WarehouseSnapshot) -> "pd.DataFrame":
-    detail = run_metric("missingness_available_observations", conn, snapshot)
-    return pd.DataFrame({
-        "n_unexpected_null_field_value_cells": [int(detail["n_null"].sum())],
-        "n_total_field_value_cells": [int(detail["n_total"].sum())],
-    })
-
-
-@_register(
     "quality_lead_time_mismatch",
     title="lead_time luu san (luc insert) khac lead_time tinh lai tu ngay VN cua observed_at (plan 7.11)",
     grain="observation", scope="RAW",
@@ -1644,6 +1667,101 @@ def quality_duplicate_daily_series(conn, snapshot: db.WarehouseSnapshot) -> "pd.
         ) g
     """
     return db.read_sql(conn, sql, (snapshot.batch_id,))
+
+
+DUPLICATE_GROUP_COLUMNS = ("source_code", "city", "is_main", "item_id", "hotel_id", "checkin_date", "room_key", "rate_key",
+                           "n_observations", "min_price", "max_price")
+
+
+@_register(
+    "duplicate_series_groups",
+    title="Nhom (item x canonical_room_key x canonical_rate_key) co > 1 observation KHONG sold-out (RAW): nguon, city, so option, gia min/max (file 17 M3)",
+    grain="item x canonical key (CHI nhom co > 1 observation, ~156k dong)", scope="RAW",
+    numerator="n/a - dau vao trung gian cua 3 bang duplicate_series_*", denominator="n/a",
+    output_schema=DUPLICATE_GROUP_COLUMNS,
+)
+def duplicate_series_groups(conn, snapshot: db.WarehouseSnapshot) -> "pd.DataFrame":
+    sql = """
+        SELECT /*+ MAX_EXECUTION_TIME(900000) */
+               m.source_code, COALESCE(h.city,'(unknown)') city, m.include_eda_main is_main,
+               po.crawl_run_item_id item_id, po.hotel_id, po.checkin_date,
+               MIN(cok.canonical_room_key) room_key, MIN(cok.canonical_rate_key) rate_key,
+               COUNT(*) n_observations, MIN(po.price_per_night) min_price, MAX(po.price_per_night) max_price
+        FROM price_observations po
+        JOIN etl_item_map m ON m.warehouse_item_id=po.crawl_run_item_id AND m.import_batch_id=%s AND m.include_eda_raw=TRUE
+        JOIN curated_observation_keys cok ON cok.record_id=po.record_id
+        LEFT JOIN hotels h ON h.hotel_id=po.hotel_id
+        WHERE po.is_sold_out=0
+        GROUP BY m.source_code, COALESCE(h.city,'(unknown)'), m.include_eda_main, po.crawl_run_item_id, po.hotel_id, po.checkin_date,
+                 UNHEX(cok.canonical_room_key), UNHEX(cok.canonical_rate_key)
+        HAVING COUNT(*) > 1
+    """
+    df = db.read_sql(conn, sql, (snapshot.batch_id,))
+    if df.empty:
+        return pd.DataFrame(columns=list(DUPLICATE_GROUP_COLUMNS))
+    df["is_main"] = contracts.coerce_boolean_series(df["is_main"], nullable=False)
+    df["n_observations"] = df["n_observations"].astype("int64")
+    for column in ("min_price", "max_price"):
+        df[column] = df[column].astype(float)
+    return df[list(DUPLICATE_GROUP_COLUMNS)].sort_values(["item_id", "room_key", "rate_key"]).reset_index(drop=True)
+
+
+@_register(
+    "duplicate_series_observation_totals",
+    title="Tong observation KHONG sold-out theo (source, city): RAW va MAIN - mau so cua bang duplicate (n_groups = observation - observation du)",
+    grain="source x city", scope="RAW+MAIN", numerator="COUNT(*) observation khong sold-out", denominator="n/a",
+    output_schema=("source_code", "city", "n_observations_raw", "n_observations_main"),
+)
+def duplicate_series_observation_totals(conn, snapshot: db.WarehouseSnapshot) -> "pd.DataFrame":
+    sql = """
+        SELECT m.source_code, COALESCE(h.city,'(unknown)') city, COUNT(*) n_observations_raw, SUM(m.include_eda_main) n_observations_main
+        FROM price_observations po
+        JOIN etl_item_map m ON m.warehouse_item_id=po.crawl_run_item_id AND m.import_batch_id=%s AND m.include_eda_raw=TRUE
+        LEFT JOIN hotels h ON h.hotel_id=po.hotel_id
+        WHERE po.is_sold_out=0
+        GROUP BY 1, 2 ORDER BY 1, 2
+    """
+    df = db.read_sql(conn, sql, (snapshot.batch_id,))
+    for column in ("n_observations_raw", "n_observations_main"):
+        df[column] = df[column].fillna(0).astype("int64")
+    return df
+
+
+DUPLICATE_AUDIT_DETAIL_COLUMNS = (
+    "record_id", "item_id", "source_code", "city", "hotel_id", "checkin_date", "observed_at", "vn_observation_date",
+    "room_key", "rate_key", "room_option_index", "price_per_night", "original_price", "discount_percent", "taxes_fees",
+    "price_includes_tax", "rooms_left", "room_type_raw", "max_occupancy", "bed_config", "room_area",
+    "breakfast_included", "free_cancellation", "cancellation_policy",
+)
+DUPLICATE_AUDIT_CHUNK_ITEMS = 100
+
+
+def duplicate_series_audit_details(conn, snapshot: db.WarehouseSnapshot, selection: "pd.DataFrame") -> "pd.DataFrame":
+    if selection.empty:
+        return pd.DataFrame(columns=list(DUPLICATE_AUDIT_DETAIL_COLUMNS))
+    item_ids = sorted({int(v) for v in selection["item_id"]})
+    frames = []
+    for start in range(0, len(item_ids), DUPLICATE_AUDIT_CHUNK_ITEMS):
+        chunk = item_ids[start:start + DUPLICATE_AUDIT_CHUNK_ITEMS]
+        placeholders = ",".join(["%s"] * len(chunk))
+        sql = f"""
+            SELECT po.record_id, po.crawl_run_item_id item_id, m.source_code, COALESCE(h.city,'(unknown)') city, po.hotel_id, po.checkin_date,
+                   po.observed_at, DATE(CONVERT_TZ(po.observed_at,'+00:00','+07:00')) vn_observation_date,
+                   cok.canonical_room_key room_key, cok.canonical_rate_key rate_key, po.room_option_index, po.price_per_night,
+                   po.original_price, po.discount_percent, po.taxes_fees, po.price_includes_tax, po.rooms_left,
+                   LEFT(po.room_type_raw, 200) room_type_raw, po.max_occupancy, LEFT(po.bed_config, 200) bed_config, po.room_area,
+                   po.breakfast_included, po.free_cancellation, LEFT(po.cancellation_policy, 200) cancellation_policy
+            FROM price_observations po
+            JOIN etl_item_map m ON m.warehouse_item_id=po.crawl_run_item_id AND m.import_batch_id=%s AND m.include_eda_raw=TRUE
+            JOIN curated_observation_keys cok ON cok.record_id=po.record_id
+            LEFT JOIN hotels h ON h.hotel_id=po.hotel_id
+            WHERE po.is_sold_out=0 AND po.crawl_run_item_id IN ({placeholders})
+        """
+        frames.append(db.read_sql(conn, sql, (snapshot.batch_id, *chunk)))
+    details = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=list(DUPLICATE_AUDIT_DETAIL_COLUMNS))
+    keys = selection[["item_id", "room_key", "rate_key"]].drop_duplicates()
+    details = details.merge(keys, on=["item_id", "room_key", "rate_key"], how="inner")
+    return details[list(DUPLICATE_AUDIT_DETAIL_COLUMNS)].sort_values(["item_id", "room_key", "rate_key", "room_option_index"]).reset_index(drop=True)
 
 
 @_register(
