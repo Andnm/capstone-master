@@ -28,18 +28,33 @@ crawl_artifacts/
 
 _automation_tmp
 _automation_work
+automation_runtime
 ROADMAP.md
+/LOCAL_DAILY_CRAWL_GUIDE.md
 hotel-price-intelligence/DEPLOYMENT.md
+hotel-price-intelligence/EDA_CURATED_PLAN.md
+hotel-price-intelligence/WAREHOUSE_REBUILD_RUNBOOK.md
 hotel-price-intelligence/WAREHOUSE_EDA_ML_SPEC.md
 hotel-price-intelligence/DATA_MERGE_EDA_TRAINING_GUIDE.md
 outputs/vps-crawl-planner-*/.*.tmp*.inspect.ndjson
 .automation_inspect.*
 /outputs/automation-runtime/
 /outputs/aux-local-crawl-planner-20260901/previews
+.tmp_crawl_log.png
+.tmp_finalizer_inspect.mjs
+.tmp_finalizer_node/*
+.tmp_finalizer_rows.mjs
+ANOMALY_DETECTION_V2.md
+_artifact_node_modules
+inspect_crawl_log.mjs
+crawl_log_preview.png
+warp-dns-repair-20260909
+.tmp_finalizer
 
 graphify-out/
 
 tmp/
+/hotel-price-intelligence/backend/out*.txt
 
 .DS_Store
 Thumbs.db
@@ -52,3 +67,9 @@ Thumbs.db
 *.log
 *.out
 *.toc
+
+/hotel-price-intelligence/eda/outputs/
+/hotel-price-intelligence/eda/notebooks/.ipynb_checkpoints/
+/hotel-price-intelligence/eda/.venv/
+/hotel-price-intelligence/eda/**/__pycache__/
+/hotel-price-intelligence/eda/.pytest_cache/
