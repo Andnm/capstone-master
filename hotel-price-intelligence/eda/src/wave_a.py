@@ -307,7 +307,7 @@ def build_input_manifest(
         raise ValueError(
             f"warehouse validation report {warehouse_validation_report_path.name} co status="
             f"{warehouse_report.get('status')!r}, KHONG PHAI 'pass' - warehouse nay chua an toan de "
-            f"dung lam input EDA (reviewer review 12 eda M6: 'doi soat ... va report status PASS')."
+            f"dung lam input EDA ('doi soat ... va report status PASS')."
         )
 
     core_counts = m["preflight_core_counts"].iloc[0].to_dict()
@@ -588,7 +588,7 @@ def build_quality_findings(data: dict[str, Any]) -> "pd.DataFrame":
        count=unattributed_total, denominator=int(m["item_status_counts_overall_main"]["n_items"].iloc[0]),
        sample_keys=unattributed_samples[:10],
        likely_cause="Item 'error' voi hotel_id=NULL VA source_hotel_link khong resolve duoc qua extract_hotel_slug "
-                    "(dead link/CAPTCHA thuc su truoc khi Booking tra property page) - reviewer review 12 M2: KHAC voi "
+                    "(dead link/CAPTCHA thuc su truoc khi Booking tra property page) - KHAC voi "
                     "item hotel_id=NULL nhung URL van resolve duoc (nhung da duoc gan lai vao protocol_classified).",
        action="Khong can hanh dong tru khi count bat thuong tang dot bien - xem sample_keys (source_link_hash).")
 

@@ -240,7 +240,7 @@ def test_create_staging_trung_ten_thi_fail_va_khong_thay_the():
     "--\f comment\nCREATE DATABASE `{evil}`;\n",
     "CREATE /*!99999 harmless */ DATABASE `{evil}`;\n",
 ])
-def test_phan_vi_du_review_08_bi_chan_o_preflight_va_khong_toi_server(tmp_path, tiny_dump, attack):
+def test_phan_vi_du_tan_cong_bi_chan_o_preflight_va_khong_toi_server(tmp_path, tiny_dump, attack):
     from app.warehouse.errors import SqlScriptError
     from app.warehouse.staging import staging_database
 

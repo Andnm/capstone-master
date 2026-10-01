@@ -45,7 +45,7 @@ def promote_warehouse(database: str, batch_id: str, *, pointer_path: Path = POIN
             raise BatchStateError(
                 f"du lieu warehouse DA DOI sau build o {drift['semantic']}: semantic checksum lech ban da pin "
                 f"trong notes luc build - khong promote. Mot rebuild reference hop le khong duoc lam doi "
-                f"semantic checksum (reviewer review 12 MAJOR 1)."
+                f"semantic checksum."
             )
     payload = {
         "warehouse_database": database, "batch_id": batch_id, "source_manifest_sha256": manifest_sha,

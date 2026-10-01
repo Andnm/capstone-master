@@ -186,7 +186,7 @@ def validate_events(data: dict) -> list[dict]:
             if key in seen_member_keys:
                 raise RegistryError(
                     f"sequence {seq}: member (source_code={key[0]}, source_record_id={key[1]}) xuat "
-                    f"hien NHIEU LAN trong CUNG 1 event (discuss file 21 MIN1 - ke ca khi 2 lan khai "
+                    f"hien NHIEU LAN trong CUNG 1 event (ke ca khi 2 lan khai "
                     f"bao fingerprint khac nhau cho cung 1 ID, van la mau thuan/trung lap phai chan "
                     f"tu day, khong doi den luc INSERT vi pham PK o tang DB moi fail)."
                 )

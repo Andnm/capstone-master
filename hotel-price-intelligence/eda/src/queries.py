@@ -362,8 +362,8 @@ def _series_exists_coverage_sql(bucket_case: str) -> str:
 @_register(
     "reference_series_exists_observation_coverage_raw",
     title="Observation thuoc mot SERIES co reference approved (KHONG doi hoi dung key) - metric turnover "
-          "phu tro, DA CHOT reviewer file 09 muc 2 - KHAC voi exact-key o tren, xem series_has_approved_reference. "
-          "Aggregate THANG trong SQL (reviewer file 11 muc 4).",
+          "phu tro, DA CHOT - KHAC voi exact-key o tren, xem series_has_approved_reference. "
+          "Aggregate THANG trong SQL.",
     grain="lead_time_bucket", scope="RAW",
     numerator="SUM(observation ma (hotel_id, checkin_date) CO mot hang hotel_reference_rooms status=approved, "
               "khong doi hoi room_identity_key/rate_plan_key cua chinh no trung reference)",
@@ -378,7 +378,7 @@ def reference_series_exists_observation_coverage_raw(conn, snapshot: db.Warehous
 @_register(
     "reference_series_exists_observation_coverage_raw_legacy_bucket",
     title="Nhu reference_series_exists_observation_coverage_raw nhung bucket LEGACY (0-3 gop) - doi "
-          "chieu TRUC TIEP dinh dang bang lich su the project rules (reviewer review 12 file 11 muc 6.1)",
+          "chieu TRUC TIEP dinh dang bang lich su the project rules",
     grain="legacy_lead_time_bucket", scope="RAW",
     numerator="SUM(observation ma (hotel_id, checkin_date) CO mot hang hotel_reference_rooms status=approved)",
     denominator="COUNT(*) observation khong sold-out trong bucket (khong loc scope)",
@@ -979,7 +979,7 @@ def quality_success_item_without_observation(conn, snapshot: db.WarehouseSnapsho
 
 @_register(
     "wave_b_dataset_version_readiness",
-    title="dataset_build_manifests status=pass + 3 bang ml_* CUNG dataset_version - reviewer review 12 M7",
+    title="dataset_build_manifests status=pass + 3 bang ml_* CUNG dataset_version",
     grain="dataset_version", scope="ML CURATED",
     numerator="n/a - bang readiness, khong phai ty le", denominator="n/a",
     output_schema=("dataset_version", "import_batch_id", "status", "n_reference_assignments",
@@ -1675,7 +1675,7 @@ DUPLICATE_GROUP_COLUMNS = ("source_code", "city", "is_main", "item_id", "hotel_i
 
 @_register(
     "duplicate_series_groups",
-    title="Nhom (item x canonical_room_key x canonical_rate_key) co > 1 observation KHONG sold-out (RAW): nguon, city, so option, gia min/max (file 17 M3)",
+    title="Nhom (item x canonical_room_key x canonical_rate_key) co > 1 observation KHONG sold-out (RAW): nguon, city, so option, gia min/max",
     grain="item x canonical key (CHI nhom co > 1 observation, ~156k dong)", scope="RAW",
     numerator="n/a - dau vao trung gian cua 3 bang duplicate_series_*", denominator="n/a",
     output_schema=DUPLICATE_GROUP_COLUMNS,
@@ -1814,7 +1814,7 @@ def quality_sold_out_sentinel_consistency(conn, snapshot: db.WarehouseSnapshot) 
 
 @_register(
     "collision_item_pairs",
-    title="Candidate collision item-pair: 2 nguon KHAC NHAU cung (vn_crawl_date, hotel_id, checkin_date) - reviewer file 11 muc 3.1",
+    title="Candidate collision item-pair: 2 nguon KHAC NHAU cung (vn_crawl_date, hotel_id, checkin_date)",
     grain="item pair (source_a, source_b, item_id_a, item_id_b)", scope="RAW",
     numerator="n/a - du lieu tho cho collision_item_status_concordance/collision_option_analysis",
     denominator="n/a",

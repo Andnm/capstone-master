@@ -1,5 +1,6 @@
 # EDA notebooks
 
+Nguồn thẩm quyền: `../../EDA_CURATED_PLAN.md`.
 
 ## Cài đặt (1 lần)
 
@@ -11,6 +12,7 @@ python -m venv .venv
 .venv/Scripts/python.exe -m ipykernel install --user --name eda_venv --display-name "Python (eda)"
 ```
 
+## Chạy (PHẢI qua runner, không mở notebook trực tiếp)
 
 ```bash
 cd hotel-price-intelligence/eda
