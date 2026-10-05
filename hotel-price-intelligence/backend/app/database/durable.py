@@ -1004,6 +1004,7 @@ class DurableQueueRepository:
                     ),
                 )
                 if completed:
+                    conn.commit()
                     cursor.execute(
                         """
                         SELECT DISTINCT hotel_id,checkin_date FROM crawl_run_items

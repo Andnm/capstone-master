@@ -222,8 +222,10 @@ class CrawlWorker:
                     self._handle_item_outcome(self.process_item(item))
                     continue
                 self.queue.recover_stale_items(run_id=self.run_id)
-                if self.run_id is not None and self.queue.run_status(self.run_id) in ("completed", "failed"):
-                    break
+                if self.run_id is not None:
+                    self.queue.recompute_run(self.run_id)
+                    if self.queue.run_status(self.run_id) in ("completed", "failed"):
+                        break
                 time.sleep(settings.WORKER_POLL_SECONDS)
         except KeyboardInterrupt:
             pass
