@@ -146,8 +146,9 @@ def build_feature_frame(conn, *, dataset_version: str, config: dict[str, Any], c
         df[f"y_direction_h{k}"] = direction
         target_split = target.map(split_by_record)
         df[f"label_usable_h{k}"] = has & df["split"].notna() & (target_split == df["split"])
-    train_hotels = set(df.loc[df["split"] == "train", "hotel_id"])
-    df["hotel_seen_in_train"] = df["hotel_id"].isin(train_hotels)
+    for k in HORIZONS:
+        train_hotels_k = set(df.loc[df[f"label_usable_h{k}"] & (df["split"] == "train"), "hotel_id"])
+        df[f"hotel_seen_in_train_h{k}"] = df["hotel_id"].isin(train_hotels_k)
     df = df.drop(columns=[f"lsr_h{k}" for k in HORIZONS])
     df.insert(0, "dataset_version", dataset_version)
     return df
@@ -155,8 +156,7 @@ def build_feature_frame(conn, *, dataset_version: str, config: dict[str, Any], c
 
 def output_columns(config: dict[str, Any]) -> list[str]:
     groups = config["feature_config"]["groups"]
-    identifiers = ["dataset_version", "hotel_id", "checkin_date", "canonical_series_id", "vn_observation_date", "prediction_time",
-                   "split", "hotel_seen_in_train", "warehouse_record_id"]
+    identifiers = list(config["feature_config"]["identifier_columns"])
     features = [column for group in groups.values() for column in group]
     labels: list[str] = []
     for k in HORIZONS:

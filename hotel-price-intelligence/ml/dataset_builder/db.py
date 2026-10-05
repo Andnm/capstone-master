@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import os
 from contextlib import contextmanager
 from typing import Any, Iterator, Sequence
 
@@ -9,7 +10,8 @@ from . import env  # noqa: F401
 from app.warehouse.connection import operational_database_name, warehouse_connection  # noqa: E402
 from app.warehouse.naming import require_warehouse_database  # noqa: E402
 
-DEFAULT_MAX_EXECUTION_MS = 0
+DEFAULT_MAX_EXECUTION_MS = 30 * 60 * 1000
+_max_execution_ms = int(os.environ.get("ML_SELECT_TIMEOUT_MS", DEFAULT_MAX_EXECUTION_MS))
 
 
 def utc_now() -> dt.datetime:
@@ -23,10 +25,27 @@ def require_target_database(database: str) -> str:
     return database
 
 
+def max_execution_ms() -> int:
+    return _max_execution_ms
+
+
+def set_max_execution_ms(value: int) -> None:
+    global _max_execution_ms
+    if int(value) < 0:
+        raise ValueError("max_execution_ms phai >= 0")
+    _max_execution_ms = int(value)
+
+
 @contextmanager
 def connect(database: str) -> Iterator[Any]:
     require_target_database(database)
     with warehouse_connection(database) as conn:
+        if _max_execution_ms > 0:
+            cursor = conn.cursor()
+            try:
+                cursor.execute(f"SET SESSION max_execution_time = {int(_max_execution_ms)}")
+            finally:
+                cursor.close()
         yield conn
 
 

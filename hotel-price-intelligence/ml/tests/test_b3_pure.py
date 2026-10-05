@@ -16,9 +16,13 @@ D = dt.date
 POLICY = cfg.split_selection_policy()
 
 
-def _plan(span: int, purge: int = 14):
+def _always_pass(plan, horizon):
+    return {"status": "primary_eligible", "failed_gates": [], "splits": {}}
+
+
+def _plan(span: int, purge: int = 14, evaluate=_always_pass):
     first = D(2026, 8, 21)
-    return plan_split(first, first + dt.timedelta(days=span - 1), policy=POLICY, purge_gap_days=purge), first
+    return plan_split(first, first + dt.timedelta(days=span - 1), policy=POLICY, purge_gap_days=purge, evaluate=evaluate), first
 
 
 def test_required_windows_follow_registered_gates():

@@ -6,6 +6,7 @@ from typing import Any
 
 from . import BUILDER_VERSION
 from . import env  # noqa: F401
+from .code_identity import builder_code_manifest
 from .feature_spec import HORIZONS, feature_config, label_config
 
 from app.warehouse.hashing import canonical_json, sha256_hex  # noqa: E402
@@ -67,7 +68,7 @@ def build_config(
     *, import_batch_id: str, purpose: str, min_runs: int, min_coverage: float,
     anomaly_mode: str, anomaly_cutoff_at: dt.datetime | None, anomaly_registry_file_sha256: str,
     random_seed: int = 20261005, purge_gap_days: int = 14, exclude_hotels: tuple[str, ...] = (),
-    required_label_splits: dict[str, list[str]] | None = None,
+    required_label_splits: dict[str, list[str]] | None = None, builder_code: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if purpose not in PURPOSES:
         raise ValueError(f"purpose {purpose!r} khong thuoc {PURPOSES}")
@@ -79,6 +80,7 @@ def build_config(
     feature = feature_config()
     return {
         "builder_version": BUILDER_VERSION,
+        "builder_code": builder_code if builder_code is not None else builder_code_manifest(),
         "purpose": purpose,
         "import_batch_id": import_batch_id,
         "reference_algorithm_version": REFERENCE_ALGORITHM_VERSION,

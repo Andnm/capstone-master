@@ -3,11 +3,13 @@ from __future__ import annotations
 HORIZONS = (1, 3, 7, 14)
 
 LABEL_VERSION = "labels-v1.0.0"
-FEATURE_VERSION = "features-v1.0.0"
+FEATURE_VERSION = "features-v1.1.0"
+
+HOTEL_SEEN_COLUMNS = tuple(f"hotel_seen_in_train_h{k}" for k in HORIZONS)
 
 IDENTIFIER_COLUMNS = (
     "dataset_version", "hotel_id", "checkin_date", "canonical_series_id", "vn_observation_date",
-    "prediction_time", "split", "record_id_ref",
+    "prediction_time", "split", *HOTEL_SEEN_COLUMNS, "warehouse_record_id",
 )
 
 FEATURE_GROUPS: dict[str, tuple[str, ...]] = {

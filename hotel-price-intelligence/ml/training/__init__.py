@@ -1,1 +1,1 @@
-TRAINING_VERSION = "training-1.0.0"
+TRAINING_VERSION = "training-1.1.0"
