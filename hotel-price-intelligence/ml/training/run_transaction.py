@@ -159,6 +159,13 @@ def verify_run_dir(run_dir: Path | str) -> list[str]:
         return [f"{MANIFEST} khong doc duoc JSON: {exc}"]
     if manifest.get("state") != "pass":
         problems.append(f"state={manifest.get('state')!r} != 'pass'")
+    dir_name = run_dir.resolve().name
+    if manifest.get("run_id") != dir_name:
+        problems.append(f"ten thu muc {dir_name!r} != run_id trong manifest {manifest.get('run_id')!r}")
+    try:
+        validate_run_id(dir_name)
+    except ArgumentError as exc:
+        problems.append(f"ten thu muc khong phai ten cuoi cung hop le: {exc}")
     declared = manifest.get("outputs")
     if not isinstance(declared, dict) or not declared:
         return problems + ["manifest khong co `outputs` (checksum tung file)"]

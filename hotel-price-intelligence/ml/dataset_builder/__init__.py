@@ -1,1 +1,1 @@
-BUILDER_VERSION = "dataset-builder-1.2.0"
+BUILDER_VERSION = "dataset-builder-1.3.0"

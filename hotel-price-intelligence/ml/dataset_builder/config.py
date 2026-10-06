@@ -6,6 +6,7 @@ from typing import Any
 
 from . import BUILDER_VERSION
 from . import env  # noqa: F401
+from .calendar_features import calendar_input_descriptor
 from .code_identity import builder_code_manifest
 from .feature_spec import HORIZONS, feature_config, label_config
 
@@ -69,6 +70,7 @@ def build_config(
     anomaly_mode: str, anomaly_cutoff_at: dt.datetime | None, anomaly_registry_file_sha256: str,
     random_seed: int = 20261005, purge_gap_days: int = 14, exclude_hotels: tuple[str, ...] = (),
     required_label_splits: dict[str, list[str]] | None = None, builder_code: dict[str, Any] | None = None,
+    calendar_input: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if purpose not in PURPOSES:
         raise ValueError(f"purpose {purpose!r} khong thuoc {PURPOSES}")
@@ -81,6 +83,7 @@ def build_config(
     return {
         "builder_version": BUILDER_VERSION,
         "builder_code": builder_code if builder_code is not None else builder_code_manifest(),
+        "calendar_input": calendar_input if calendar_input is not None else calendar_input_descriptor(),
         "purpose": purpose,
         "import_batch_id": import_batch_id,
         "reference_algorithm_version": REFERENCE_ALGORITHM_VERSION,
