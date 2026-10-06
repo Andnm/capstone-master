@@ -13,6 +13,7 @@ from . import env
 from .cleanup import cleanup_from
 from .code_identity import CodeIdentityError, assert_official_clean, verify_code_identity
 from .db import connect, execute, scalar, utc_now
+from .n1_policy import verify_policy as verify_n1_policy
 from .manifest import (
     STEPS, ManifestError, append_retry_override, begin_retry_attempt, complete_step, fail_step, heartbeat_is_stale,
     load_manifest, mark_pass, next_step, start_step, verify_manifest, write_recovery_marker,
@@ -110,6 +111,7 @@ def _default_steps() -> dict[str, StepFunction]:
 def _verify_identity(config: dict[str, Any]) -> None:
     verify_code_identity(config)
     assert_official_clean(config)
+    verify_n1_policy(config)
 
 
 def _execute_step(ctx: StepContext, step: str, steps: dict[str, StepFunction], *, heartbeat_seconds: float) -> dict[str, Any]:
