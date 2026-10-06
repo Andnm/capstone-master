@@ -3,6 +3,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from dataset_builder.feature_spec import CATEGORY_DOMAINS
+
 from .schema import CATEGORICAL_COLUMNS
 
 
@@ -28,11 +30,13 @@ def to_raw(frame: pd.DataFrame, features: list[str]) -> pd.DataFrame:
 class TreeEncoder:
     def __init__(self, features: list[str]):
         self.features = list(features)
-        self.categories: dict[str, list[str]] = {}
+        self.categories: dict[str, list[str]] = {c: list(CATEGORY_DOMAINS[c]) for c in categorical_in(self.features)}
 
-    def fit(self, frame: pd.DataFrame) -> "TreeEncoder":
-        self.categories = {c: sorted(frame[c].dropna().astype(str).unique().tolist()) for c in categorical_in(self.features)}
+    def fit(self, frame: pd.DataFrame | None = None) -> "TreeEncoder":
         return self
+
+    def unknown_counts(self, frame: pd.DataFrame) -> dict[str, int]:
+        return {c: int((frame[c].notna() & ~frame[c].astype(str).isin(domain)).sum()) for c, domain in self.categories.items() if c in frame.columns}
 
     def transform(self, frame: pd.DataFrame) -> pd.DataFrame:
         out = {}

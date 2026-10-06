@@ -269,8 +269,11 @@ def run_horizon(dataset_dir: Path | str, h: int, cfg: dict[str, Any], out_dir: P
         "validation_accuracy": results[selected]["validation"]["accuracy_at_tol"] > results["persistence"]["validation"]["accuracy_at_tol"],
         "test_accuracy": results[selected]["test"]["accuracy_at_tol"] > results["persistence"]["test"]["accuracy_at_tol"],
         "test_mae": results[selected]["test"]["mae"] < results["persistence"]["test"]["mae"]})
-    report["meets_project_target_accuracy_at_20pct"] = (None if not selected else
-                                                        bool(results[selected]["test"]["accuracy_at_tol"] >= 0.80))
+    official_scope = report["evaluation_status"] == "primary_eligible" and not report["outside_evaluation_whitelist"]
+    report["meets_project_target_accuracy_at_20pct"] = (None if (not selected or not official_scope) else bool(results[selected]["test"]["accuracy_at_tol"] >= 0.80))
+    report["target_assessment"] = "official" if official_scope else "exploratory_not_official"
+    report["encoding"] = {"method": "fixed_domain", "domains": {c: list(v) for c, v in encoder.categories.items()},
+                          "unknown_counts": {name: encoder.unknown_counts(frames[name]) for name in SPLITS}}
     if selected:
         report["lift_mae_vs_persistence"] = {
             "validation": lift_mae(results[selected]["validation"]["mae"], results["persistence"]["validation"]["mae"]),
@@ -298,7 +301,8 @@ def run_horizon(dataset_dir: Path | str, h: int, cfg: dict[str, Any], out_dir: P
         bundle = {"model": fitted[selected], "name": selected, "features": features, "target_transform": kind,
                   "encoder_categories": encoder.categories, "horizon": h, "config_sha256": cfg["config_sha256"],
                   "dataset": dataset, "seed": seed, "training_version": TRAINING_VERSION, "provenance": context["provenance"],
-                  "environment_sha256": context["environment"]["environment_sha256"]}
+                  "environment_sha256": context["environment"]["environment_sha256"],
+                  "selection": report["selection"], "deployment_fallback": report["deployment_fallback"], "target_assessment": report["target_assessment"]}
         joblib.dump(bundle, out_dir / f"h{h}_model_{selected}.joblib")
     return _write(report, out_dir, h, started)
 

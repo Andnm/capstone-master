@@ -40,6 +40,10 @@ FORBIDDEN_FEATURES = (
 
 LEAD_TIME_BUCKETS = ((0, 2, "lt3"), (3, 6, "3-7"), (7, 13, "7-14"), (14, 29, "14-30"), (30, 59, "30-60"), (60, 10**6, "gt60"))
 
+CITIES = ("Hồ Chí Minh", "Hà Nội", "Vũng Tàu", "Đà Lạt", "Phú Quốc")
+INFERENCE_MODES = ("cold_start", "history_enriched")
+CATEGORY_DOMAINS = {"city": CITIES, "lead_time_bucket": tuple(label for _, _, label in LEAD_TIME_BUCKETS), "inference_mode": INFERENCE_MODES}
+
 
 def label_config() -> dict:
     return {
