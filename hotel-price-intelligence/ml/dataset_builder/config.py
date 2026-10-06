@@ -31,10 +31,40 @@ REGISTERED_SUFFICIENCY_GATES = {
 }
 
 
-def split_selection_policy() -> dict[str, Any]:
+def normalize_evaluation_horizons(values: Any) -> list[int]:
+    if values is None or isinstance(values, (str, bytes)):
+        raise ValueError(f"evaluation_horizons phai la danh sach so nguyen, nhan {values!r}")
+    try:
+        items = [int(v) for v in values]
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"evaluation_horizons khong hop le: {values!r}") from exc
+    if not items:
+        raise ValueError("evaluation_horizons khong duoc rong")
+    if len(set(items)) != len(items):
+        raise ValueError(f"evaluation_horizons co gia tri trung: {items}")
+    outside = [h for h in items if h not in HORIZONS]
+    if outside:
+        raise ValueError(f"evaluation_horizons {outside} ngoai tap {list(HORIZONS)}")
+    return sorted(items)
+
+
+def validate_horizon_contract(evaluation_horizons: Any, purge_gap_days: Any, *, policy: dict[str, Any] | None = None) -> list[int]:
+    horizons = normalize_evaluation_horizons(evaluation_horizons)
+    try:
+        purge = int(purge_gap_days)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"purge_gap_days khong hop le: {purge_gap_days!r}") from exc
+    if purge < max(horizons):
+        raise ValueError(f"purge_gap_days={purge} < max(evaluation_horizons)={max(horizons)}: purge phai bao phu horizon lon nhat duoc danh gia")
+    if policy is not None and list(policy.get("horizon_candidates_desc", [])) != sorted(horizons, reverse=True):
+        raise ValueError(f"split_selection_policy.horizon_candidates_desc={policy.get('horizon_candidates_desc')} khac evaluation_horizons {horizons}")
+    return horizons
+
+
+def split_selection_policy(evaluation_horizons: Any = HORIZONS) -> dict[str, Any]:
     return {
         "name": "gate_driven_v1",
-        "horizon_candidates_desc": [14, 7, 3, 1],
+        "horizon_candidates_desc": sorted(normalize_evaluation_horizons(evaluation_horizons), reverse=True),
         "gates": REGISTERED_SUFFICIENCY_GATES,
         "val_test_window_days": "min_eligible_dates(H) + H",
         "train_min_window_days": "min_eligible_dates_train(H) + H",
@@ -68,9 +98,9 @@ def _iso(value: dt.datetime) -> str:
 def build_config(
     *, import_batch_id: str, purpose: str, min_runs: int, min_coverage: float,
     anomaly_mode: str, anomaly_cutoff_at: dt.datetime | None, anomaly_registry_file_sha256: str,
-    random_seed: int = 20261005, purge_gap_days: int = 14, exclude_hotels: tuple[str, ...] = (),
+    random_seed: int = 20261005, purge_gap_days: int | None = None, exclude_hotels: tuple[str, ...] = (),
     required_label_splits: dict[str, list[str]] | None = None, builder_code: dict[str, Any] | None = None,
-    calendar_input: dict[str, Any] | None = None,
+    calendar_input: dict[str, Any] | None = None, evaluation_horizons: Any = None,
 ) -> dict[str, Any]:
     if purpose not in PURPOSES:
         raise ValueError(f"purpose {purpose!r} khong thuoc {PURPOSES}")
@@ -78,6 +108,9 @@ def build_config(
         raise ValueError(f"anomaly_mode {anomaly_mode!r} khong thuoc {ANOMALY_MODES}")
     if anomaly_mode == "evaluation_asof" and anomaly_cutoff_at is None:
         raise ValueError("evaluation_asof can anomaly_cutoff_at (1 cutoff duy nhat cho ca train/val/test).")
+    horizons = normalize_evaluation_horizons(list(HORIZONS) if evaluation_horizons is None else evaluation_horizons)
+    purge = max(horizons) if purge_gap_days is None else int(purge_gap_days)
+    validate_horizon_contract(horizons, purge)
     label = label_config()
     feature = feature_config()
     return {
@@ -92,13 +125,15 @@ def build_config(
         "feature_config": feature,
         "feature_config_sha256": sha256_hex(canonical_json(feature)),
         "reference_quality_gate": reference_quality_gate(min_runs=min_runs, min_coverage=min_coverage),
-        "split_selection_policy": split_selection_policy(),
-        "purge_gap_days": int(purge_gap_days),
+        "split_selection_policy": split_selection_policy(horizons),
+        "purge_gap_days": purge,
         "random_seed": int(random_seed),
         "horizons_days": list(HORIZONS),
+        "computed_label_horizons": list(HORIZONS),
+        "evaluation_horizons": horizons,
         "eligibility_overrides": {"exclude_hotels": sorted(exclude_hotels)},
         "pass_requirements": {"required_label_splits": required_label_splits if required_label_splits is not None
-                              else DEFAULT_REQUIRED_LABEL_SPLITS},
+                              else {f"h{min(horizons)}": ["train", "validation", "test"]}},
         "anomaly": {
             "mode": anomaly_mode,
             "cutoff_at": _iso(anomaly_cutoff_at) if anomaly_cutoff_at else None,
@@ -124,6 +159,12 @@ def default_registry_sha256_for(path) -> str:
 
 def verify_config_projection(config: dict[str, Any], row: dict[str, Any]) -> list[str]:
     problems: list[str] = []
+    try:
+        validate_horizon_contract(config.get("evaluation_horizons"), config.get("purge_gap_days"), policy=config.get("split_selection_policy"))
+    except ValueError as exc:
+        problems.append(f"hop dong horizon: {exc}")
+    if config.get("computed_label_horizons") != list(HORIZONS):
+        problems.append(f"computed_label_horizons={config.get('computed_label_horizons')} != {list(HORIZONS)}")
     if config_sha256(config) != row["build_config_sha256"]:
         problems.append("build_config_sha256 lech canonical JSON hien tai")
     if sha256_hex(canonical_json(config["label_config"])) != config["label_config_sha256"]:

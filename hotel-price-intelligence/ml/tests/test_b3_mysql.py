@@ -56,7 +56,7 @@ def test_parquet_features_labels_and_reports(pipeline, tmp_path):
     assert frame.loc[frame["split"].isin(["validation", "test"]), "hotel_seen_in_train_h1"].all()
     assert frame["is_public_holiday"].sum() == 0 and frame["day_of_week"].iloc[0] in range(7)
     sufficiency = json.loads((out / "sufficiency_report.json").read_text(encoding="utf-8"))
-    assert {h: v["status"] for h, v in sufficiency["horizons"].items()} == {"h1": "exploratory", "h3": "exploratory", "h7": "exploratory", "h14": "exploratory"}
+    assert {h: v["status"] for h, v in sufficiency["horizons"].items()} == {"h1": "exploratory", "h3": "not_evaluated", "h7": "not_evaluated", "h14": "not_evaluated"}
     assert sufficiency["horizons"]["h1"]["splits"]["train"]["labeled_samples"] == 7
     coverage = json.loads((out / "coverage_report.json").read_text(encoding="utf-8"))
     assert coverage["rows"] == 19 and coverage["by_split"]["train"] == 11
