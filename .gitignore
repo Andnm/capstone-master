@@ -74,3 +74,7 @@ Thumbs.db
 /hotel-price-intelligence/eda/.venv/
 /hotel-price-intelligence/eda/**/__pycache__/
 /hotel-price-intelligence/eda/.pytest_cache/
+
+/outputs/datasets/
+/outputs/models/
+/outputs/colab/
