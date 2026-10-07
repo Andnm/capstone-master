@@ -73,8 +73,6 @@ controls:
     params_by_horizon:
       "1": {n_estimators: 200, max_depth: 6, max_features: 0.3, min_samples_leaf: 1}
       "3": {n_estimators: 200, max_depth: 6, max_features: 0.3, min_samples_leaf: 3}
-      "7": {n_estimators: 200, max_depth: 6, max_features: 0.3, min_samples_leaf: 3}
-      "14": {n_estimators: 200, max_depth: 6, max_features: 0.3, min_samples_leaf: 3}
   ridge:
     kind: ridge
     params: {alpha: 10.0}

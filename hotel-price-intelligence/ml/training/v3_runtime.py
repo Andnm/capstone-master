@@ -4,6 +4,7 @@ import json
 import platform
 import time
 from importlib import metadata
+from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from .v3_contract import sha256_bytes
@@ -37,6 +38,49 @@ def check_environment(cfg: Mapping[str, Any], *, allow_drift: bool, actual: Mapp
         raise EnvironmentDriftError(f"moi truong lech phien ban da ghim ({detail}). Chay lai o cell setup (cai dung phien ban, restart runtime, verify) "
                                     f"hoac dat ALLOW_ENV_DRIFT=True TRUOC khi chay (ket qua se ghi exploratory_env_drift, khong dung chung identity).")
     return result
+
+
+def verify_packaged_execution(provenance: Mapping[str, Any], colab_manifest: Mapping[str, Any] | None, dataset_name: str) -> dict[str, Any]:
+    from .provenance import CODE_MANIFEST_NAME, ML_DIR, ProvenanceError, file_sha256, require_lineage, validate_code_manifest  # noqa: PLC0415
+
+    if provenance.get("source") != "code_manifest":
+        return {"packaged": False}
+    try:
+        require_lineage(dict(provenance), dict(colab_manifest) if colab_manifest else None, official=True, dataset_name=dataset_name)
+    except ProvenanceError as exc:
+        raise ProvenanceError(f"goi Colab khong noi duoc voi code/dataset dang chay (train-v3 bat buoc, doc lap official): {exc}") from exc
+    ml_dir = Path(provenance["manifest_path"]).parent
+    manifest = json.loads((ml_dir / CODE_MANIFEST_NAME).read_text(encoding="utf-8"))
+    files = validate_code_manifest(manifest, root=ml_dir.parent)
+    root = ml_dir.parent.resolve()
+    present: set[str] = set()
+    for path in ml_dir.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.resolve().relative_to(root).as_posix()
+        if "__pycache__" in rel.split("/") or rel.endswith(".pyc") or rel == f"ml/{CODE_MANIFEST_NAME}":
+            continue
+        present.add(rel)
+    extra, missing = sorted(present - set(files)), sorted(set(files) - present)
+    if extra or missing:
+        raise ProvenanceError(f"tap file code trong ml/ khac CODE_MANIFEST: thua {extra[:8]}, thieu {missing[:8]} (giai nen sach vao thu muc moi, khong de file cu sot lai).")
+    import sys  # noqa: PLC0415
+
+    stray = []
+    for name, module in list(sys.modules.items()):
+        if name.split(".")[0] not in ("training", "dataset_builder") or not getattr(module, "__file__", None):
+            continue
+        try:
+            rel = Path(module.__file__).resolve().relative_to(root).as_posix()
+        except ValueError:
+            stray.append(f"{name} nam NGOAI goi: {module.__file__}")
+            continue
+        if rel not in files:
+            stray.append(f"{name} ({rel}) khong co trong CODE_MANIFEST")
+    if stray:
+        raise ProvenanceError("module dang chay khong thuoc code da xac minh: " + "; ".join(stray[:6]))
+    return {"packaged": True, "manifest_files": len(files), "present_files": len(present), "code_sha256": provenance.get("code_sha256"),
+            "manifest_sha256": file_sha256(ml_dir / CODE_MANIFEST_NAME)}
 
 
 class FitLedger:

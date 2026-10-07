@@ -110,38 +110,89 @@ def stable_sort(frame: pd.DataFrame) -> pd.DataFrame:
 def add_ratio_block(frame: pd.DataFrame) -> pd.DataFrame:
     out = frame.copy()
     cur = pd.to_numeric(out["current_price"], errors="coerce").to_numpy(float)
+    invalid: dict[str, int] = {}
 
     def num(column: str) -> np.ndarray:
         return pd.to_numeric(out[column], errors="coerce").to_numpy(float)
 
-    def ratio(den: np.ndarray) -> np.ndarray:
-        ok = np.isfinite(cur) & np.isfinite(den) & (den > 0)
-        result = np.full(len(out), np.nan)
-        result[ok] = cur[ok] / den[ok]
+    def finalize(name: str, result: np.ndarray, valid_inputs: np.ndarray) -> np.ndarray:
+        bad = valid_inputs & ~np.isfinite(result)
+        invalid[name] = int(bad.sum())
+        result = np.where(np.isfinite(result), result, np.nan)
         return result
 
-    out["r_mean14"] = ratio(num("price_rolling_mean_14"))
-    out["r_max14"] = ratio(num("price_max_trailing_14"))
-    out["r_min14"] = ratio(num("price_min_trailing_14"))
+    def ratio(name: str, den: np.ndarray) -> np.ndarray:
+        ok = np.isfinite(cur) & np.isfinite(den) & (den > 0)
+        result = np.full(len(out), np.nan)
+        with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+            result[ok] = cur[ok] / den[ok]
+        return finalize(name, result, ok)
+
+    out["r_mean14"] = ratio("r_mean14", num("price_rolling_mean_14"))
+    out["r_max14"] = ratio("r_max14", num("price_max_trailing_14"))
+    out["r_min14"] = ratio("r_min14", num("price_min_trailing_14"))
     log_current = np.full(len(out), np.nan)
     ok = np.isfinite(cur) & (cur > 0)
     log_current[ok] = np.log(cur[ok])
-    out["log_current"] = log_current
+    out["log_current"] = finalize("log_current", log_current, ok)
     mean7, std7 = num("price_rolling_mean_7"), num("price_rolling_std_7")
     cv7 = np.full(len(out), np.nan)
     ok = np.isfinite(mean7) & (mean7 > 0) & np.isfinite(std7) & (std7 >= 0)
-    cv7[ok] = std7[ok] / mean7[ok]
-    out["cv7"] = cv7
+    with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+        cv7[ok] = std7[ok] / mean7[ok]
+    out["cv7"] = finalize("cv7", cv7, ok)
     velocity = num("price_velocity")
     abs_velocity = np.full(len(out), np.nan)
     ok = np.isfinite(velocity)
     abs_velocity[ok] = np.abs(velocity[ok])
-    out["abs_velocity"] = abs_velocity
+    out["abs_velocity"] = finalize("abs_velocity", abs_velocity, ok)
+    out.attrs["ratio_block_invalid"] = invalid
     return out
 
 
+class InvalidPredictionError(ValueError):
+    pass
+
+
+def price_from_z(current: np.ndarray, zhat: np.ndarray, *, label: str = "prediction") -> np.ndarray:
+    current, zhat = np.asarray(current, float), np.asarray(zhat, float)
+    if current.shape != zhat.shape or current.ndim != 1:
+        raise InvalidPredictionError(f"{label}: shape current {current.shape} != z {zhat.shape} (hoac khong phai vector 1 chieu)")
+    if not (np.isfinite(current).all() and (current > 0).all()):
+        raise InvalidPredictionError(f"{label}: current_price khong huu han/khong duong")
+    if not np.isfinite(zhat).all():
+        raise InvalidPredictionError(f"{label}: z khong huu han ({int((~np.isfinite(zhat)).sum())} gia tri)")
+    with np.errstate(over="ignore", under="ignore"):
+        price = current * np.exp(zhat)
+    if not (np.isfinite(price).all() and (price > 0).all()):
+        raise InvalidPredictionError(f"{label}: gia du bao khong huu han hoac khong duong sau nghich dao (z trong [{zhat.min():.4g}, {zhat.max():.4g}])")
+    return price
+
+
+def _threshold_fraction(threshold: float) -> tuple[int, int]:
+    from fractions import Fraction
+
+    frac = Fraction(str(threshold))
+    return frac.numerator, frac.denominator
+
+
+def strict_changed(y: np.ndarray, cur: np.ndarray, threshold: float = 0.02) -> np.ndarray:
+    num, den = _threshold_fraction(threshold)
+    return np.abs(np.asarray(y, float) - np.asarray(cur, float)) * den > num * np.asarray(cur, float)
+
+
 def strata_masks(y: np.ndarray, cur: np.ndarray, threshold: float = 0.02) -> dict[str, np.ndarray]:
-    ratio = y / cur
-    ordinary = (ratio >= 0.5) & (ratio <= 2.0)
+    y, cur = np.asarray(y, float), np.asarray(cur, float)
+    ordinary = (y >= 0.5 * cur) & (y <= 2.0 * cur)
     return {"all": np.ones(len(y), bool), "ordinary": ordinary, "extreme": ~ordinary,
-            "changed_nonspike": ordinary & (np.abs(ratio - 1) > threshold), "exact_unchanged": y == cur}
+            "changed_nonspike": ordinary & strict_changed(y, cur, threshold), "exact_unchanged": y == cur}
+
+
+def validate_horizon_support(cfg: dict[str, Any], horizons: list[int]) -> None:
+    for name, spec in cfg["controls"].items():
+        by = spec.get("params_by_horizon")
+        if by is None:
+            continue
+        missing = [h for h in horizons if str(h) not in by]
+        if missing:
+            raise ConfigError(f"controls.{name}.params_by_horizon chua co tham so da chot cho horizon {missing} (chi co {sorted(by)}); chua duoc ho tro o train-v3.0.0.")

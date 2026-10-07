@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import time
+import warnings
 from typing import Any, Mapping
 
 import numpy as np
@@ -51,6 +53,15 @@ def build_control(name: str, cfg: Mapping[str, Any], horizon: int, *, seed: int,
     return build_estimator(spec, params, seed=seed, device=device), "tree"
 
 
+def xgb_actual_device(estimator: Any) -> str | None:
+    try:
+        config = json.loads(estimator.get_booster().save_config())
+        device = str(config["learner"]["generic_param"]["device"])
+    except Exception:  # noqa: BLE001
+        return None
+    return "cuda" if device.startswith("cuda") else ("cpu" if device.startswith("cpu") else device)
+
+
 def xgb_smoke(objective: str, device: str, seed: int) -> dict[str, Any]:
     started = time.time()
     try:
@@ -59,30 +70,41 @@ def xgb_smoke(objective: str, device: str, seed: int) -> dict[str, Any]:
         X = rng.normal(size=(400, 6))
         y = rng.normal(scale=0.02, size=400)
         extra = {"huber_slope": 0.05} if objective == "reg:pseudohubererror" else {}
-        model = xgboost.XGBRegressor(objective=objective, tree_method="hist", device=device, n_estimators=5, max_depth=2, random_state=int(seed), n_jobs=1, **extra)
-        model.fit(X, y)
-        pred = np.asarray(model.predict(X), float)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            model = xgboost.XGBRegressor(objective=objective, tree_method="hist", device=device, n_estimators=5, max_depth=2, random_state=int(seed), n_jobs=1, **extra)
+            model.fit(X, y)
+            pred = np.asarray(model.predict(X), float)
+        messages = sorted({str(w.message)[:200] for w in caught})
+        actual = xgb_actual_device(model)
+        base = {"objective": objective, "device": device, "actual_device": actual, "device_verified": actual is not None, "warnings": messages, "seconds": time.time() - started}
         if not np.isfinite(pred).all():
-            return {"objective": objective, "device": device, "ok": False, "error": "non_finite_prediction", "seconds": time.time() - started}
-        return {"objective": objective, "device": device, "ok": True, "error": None, "seconds": time.time() - started}
+            return {**base, "ok": False, "error": "non_finite_prediction"}
+        if device == "cuda" and actual == "cpu":
+            return {**base, "ok": False, "error": f"device_fell_back_to_cpu (yeu cau cuda, booster bao cpu; canh bao: {messages})"[:500]}
+        return {**base, "ok": True, "error": None}
     except Exception as exc:  # noqa: BLE001
-        return {"objective": objective, "device": device, "ok": False, "error": f"{type(exc).__name__}: {exc}"[:500], "seconds": time.time() - started}
+        return {"objective": objective, "device": device, "actual_device": None, "device_verified": False, "warnings": [], "ok": False,
+                "error": f"{type(exc).__name__}: {exc}"[:500], "seconds": time.time() - started}
 
 
 def resolve_xgb_device(requested: str, seed: int, ledger) -> dict[str, Any]:
     smokes: list[dict[str, Any]] = []
     if not xgboost_importable():
         ledger.add("smoke", "xgboost_import", seconds=0.0, status="failed", reason="xgboost_not_installed")
-        return {"device": None, "fallback_reason": "xgboost_not_installed", "smokes": smokes}
+        return {"device": None, "actual_device": None, "device_verified": False, "fallback_reason": "xgboost_not_installed", "smokes": smokes}
     order = ["cuda", "cpu"] if requested in ("cuda", "auto") else ["cpu"]
     fallback_reason = None
     for device in order:
         results = [xgb_smoke(objective, device, seed) for objective in XGB_OBJECTIVES]
         for r in results:
-            ledger.add("smoke", f"xgb_smoke:{r['objective']}:{device}", seconds=r["seconds"], status="ok" if r["ok"] else "failed", reason=r["error"], device=device)
+            ledger.add("smoke", f"xgb_smoke:{r['objective']}:{device}", seconds=r["seconds"], status="ok" if r["ok"] else "failed", reason=r["error"], device=device,
+                       actual_device=r.get("actual_device"))
         smokes.extend(results)
         if all(r["ok"] for r in results):
-            return {"device": device, "fallback_reason": fallback_reason, "smokes": smokes}
+            verified = all(r.get("device_verified") for r in results)
+            return {"device": device, "actual_device": results[0].get("actual_device") if verified else None, "device_verified": verified, "fallback_reason": fallback_reason,
+                    "smokes": smokes}
         if device == "cuda":
             fallback_reason = "; ".join(f"{r['objective']}: {r['error']}" for r in results if not r["ok"])[:500]
-    return {"device": None, "fallback_reason": fallback_reason or "xgb_smoke_failed_on_cpu", "smokes": smokes}
+    return {"device": None, "actual_device": None, "device_verified": False, "fallback_reason": fallback_reason or "xgb_smoke_failed_on_cpu", "smokes": smokes}
