@@ -178,7 +178,25 @@ def _threshold_fraction(threshold: float) -> tuple[int, int]:
 
 def strict_changed(y: np.ndarray, cur: np.ndarray, threshold: float = 0.02) -> np.ndarray:
     num, den = _threshold_fraction(threshold)
-    return np.abs(np.asarray(y, float) - np.asarray(cur, float)) * den > num * np.asarray(cur, float)
+    y, cur = np.asarray(y, float), np.asarray(cur, float)
+    if y.shape != cur.shape:
+        raise ValueError(f"strict_changed: shape {y.shape} != {cur.shape}")
+    finite = np.isfinite(y) & np.isfinite(cur)
+    bound = float(max(np.abs(y[finite]).max(initial=0.0), np.abs(cur[finite]).max(initial=0.0)))
+    in_domain = bool(finite.all() and (y == np.floor(y)).all() and (cur == np.floor(cur)).all() and bound * max(num, den) < 2.0 ** 53)
+    if in_domain:
+        return np.abs(y - cur) * den > num * cur
+    return _strict_changed_exact(y, cur, finite, num, den)
+
+
+def _strict_changed_exact(y: np.ndarray, cur: np.ndarray, finite: np.ndarray, num: int, den: int) -> np.ndarray:
+    from fractions import Fraction  # noqa: PLC0415
+
+    out = np.zeros(len(y.ravel()), dtype=bool)
+    for i, (a, b, ok) in enumerate(zip(y.ravel().tolist(), cur.ravel().tolist(), finite.ravel().tolist())):
+        if ok:
+            out[i] = abs(Fraction(a) - Fraction(b)) * den > num * Fraction(b)
+    return out.reshape(y.shape)
 
 
 def strata_masks(y: np.ndarray, cur: np.ndarray, threshold: float = 0.02) -> dict[str, np.ndarray]:
