@@ -56,6 +56,8 @@ graphify-out/
 .tmp
 tmp/
 /hotel-price-intelligence/backend/out*.txt
+/outputs/parser-n1-fix*/
+/outputs/aux-n1*/
 
 .DS_Store
 Thumbs.db
