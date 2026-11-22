@@ -1,0 +1,123 @@
+# Cau hinh huan luyen DL-PROTO-v1 (protocol r2, GPT PASS PLAN-LOCK file 06). Moi tham so nam o day (khong hard-code trong code); doi bat ky dong nao => config_sha256 moi.
+# `config.py` kiem cac gia tri KHOA theo protocol (production); test_mode chi cho phep cac override da khai bao va dan nhan.
+version: dl-v1.0.0
+test_mode: false
+
+protocol:
+  id: DL-PROTO-v1
+  revision: r2
+  protocol_sha256: 0e061e9a46777c7fbcaa4d9b2c4a83d1f7ff7ae557acb2c18dc647f552f7ea9d
+  input_manifest_sha256: eb79e70762bb2ecedc68720b1d265486133ce4d420bcefd044070617005f497b
+
+seeds: [20261122, 20261123, 20261124]
+
+sequence: {length: 14, channels: 8}
+
+horizons:
+  "1":
+    dataset_version: ds_20261010_nf1
+    samples_sha256: 74e3426042b87c0f7f84ee9eef122a4e69ed7737599da2bed14a5487fbdc86da
+    contract_sha256: 4c60853ca8ea1da1a00f214035407f2934780c01880e8279f22cc4e8b8f12b78
+    dictionary_sha256: dfdd8417a257a2e4b948da76e3e3df1c0045a8f2ede32bbaddcac4cce01bf6f7
+    ratio_block: false
+    expected_static_dim: 80
+    cv: {n_splits: 3, min_train_days: 14, gap_days: 1}
+    expected_rows: {train_usable: 74777, validation_usable: 20414, validation_primary: 20414, test_usable: 21065, test_primary: 20993}
+    frozen:
+      predictions_sha256: 9f1a06985e01df7352ab160d4f5e1d1346415d9e367ca96fb908655dc3cc07d3
+      report_sha256: 99fb24ce9339bbe5a5041826bb54da14983f88545543714934a3bd7270f85e95
+      persistence: pred_persistence
+      hgb_pure: pred_hgb_l1-08
+      hgb_routed: "pred_routed:hgb_l1-08"
+  "3":
+    dataset_version: ds_20261010_nf3
+    samples_sha256: b3647ead6245beb45ea09a50522aa274cea166e17933e00af1c89a0cfcbd57f7
+    contract_sha256: f05c394ad6f6303c188a65d037a6d107f8df2454306eb03288ef0dcd8af335c3
+    dictionary_sha256: dfdd8417a257a2e4b948da76e3e3df1c0045a8f2ede32bbaddcac4cce01bf6f7
+    ratio_block: true
+    expected_static_dim: 92
+    cv: {n_splits: 2, min_train_days: 14, gap_days: 3}
+    expected_rows: {train_usable: 57015, validation_usable: 10540, validation_primary: 10528, test_usable: 11113, test_primary: 11054}
+    frozen:
+      predictions_sha256: ebceb63f39f6709720f8e04b201caa4ebf16724737f1322bb31ef38c6df8b1fb
+      report_sha256: fa56ed9a1d316680fae24c8d93a429cb4ea3833819d4224e040ed955893aa2ae
+      persistence: pred_persistence
+      hgb_pure: pred_hgb_l1-ratio1
+      hgb_routed: "pred_routed:hgb_l1-ratio1"
+
+training:
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 512
+  grad_clip: 1.0
+  scheduler: cosine
+  eta_min: 0.00001
+  dropout: 0.1
+  loss: l1_z                 # l1 tren z = ln(y/current); mlp_l2 (control) dung mse_z
+  dtype: float32
+  amp: false
+
+candidates:
+  family_order: [mlp_static, mlp_flat, lstm, transformer]
+  capacity_order: [S, L]
+  epochs: [30, 60]
+  capacity:
+    mlp_static: {S: [64, 32], L: [128, 64]}
+    mlp_flat: {S: [64, 32], L: [128, 64]}
+    lstm: {S: {hidden: 32}, L: {hidden: 64}}
+    transformer: {S: {d_model: 32, nhead: 2}, L: {d_model: 64, nhead: 4}}
+  static_projection: 64
+  head_hidden: 64
+
+selection:
+  tie_atol: 1.0e-12
+  ensemble: mean_price
+
+evaluation:
+  bootstrap: {draws: 2000, seed: 20261122, percentile_method: linear, ci_level: 0.95}
+  margin_vs_hgb: 0.02
+  acc_tolerance: 0.2
+  stable_threshold: 0.02
+
+runtime:
+  deterministic: strict
+  cudnn_deterministic: true
+  cudnn_benchmark: false
+  tf32: false
+  matmul_precision: highest
+  cublas_workspace_config: ":4096:8"
+  sdpa_backend: math
+  mha_fastpath: false
+  pooling: mask_sum
+  selftest_repeat_steps: 20
+  selftest_atol: 1.0e-6
+  selftest_rtol: 1.0e-5
+
+reference_runtime:           # tham chieu cuc bo da nhap that (INPUT_MANIFEST_v1); khac tham chieu + self-test dat => nhan exploratory_env_drift
+  python: 3.13.9
+  torch: 2.7.1+cu118
+  numpy: 2.1.3
+  pandas: 2.3.3
+  pyarrow: 21.0.0
+
+budget:
+  soft_cap_seconds_per_horizon: 14400
+  soft_cap_seconds_per_fit: 600
+
+trial:                       # thu nghiem tam cuc bo (protocol muc 10); CPU-only
+  max_train_anchors: 4096
+  max_val_anchors: 512
+  cold_start_quota: 0.25
+  epochs: 1
+  seed: 20261122
+  capacity: S
+  families: [mlp_static, mlp_flat, lstm, transformer]
+  deadline_seconds: 300
+  rss_limit_bytes: 3221225472
+  threads: 6
+  interop_threads: 1
+  tiny_overfit_anchors: 64
+
+drive:
+  root: MyDrive/CAPSTONE/DeepLearning/v1

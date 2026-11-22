@@ -60,6 +60,9 @@ crawl_artifacts/
 /hotel-price-intelligence/ml/classification/models/
 /hotel-price-intelligence/ml/classification/results/
 /hotel-price-intelligence/ml/classification/colab/
+/hotel-price-intelligence/ml/deep_learning/models/
+/hotel-price-intelligence/ml/deep_learning/results/
+/hotel-price-intelligence/ml/deep_learning/colab/
 /hotel-price-intelligence/ml/.migration-check/
 
 # EDA: outputs sinh từ ~1,38 triệu observation (không commit); notebook nguồn trong eda/notebooks/ vẫn được theo dõi
