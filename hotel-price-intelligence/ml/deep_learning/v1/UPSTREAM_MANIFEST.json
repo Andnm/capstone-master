@@ -1,0 +1,72 @@
+{
+  "manifest_version": 1,
+  "note": "Ban copy toi thieu; khong import regression/shared luc chay. dest_sha256_lf/source_sha256_lf da chuan hoa xuong dong LF.",
+  "entries": [
+    {
+      "dest": "dl_training/upstream/cv.py",
+      "source": "ml/regression/training/cv.py",
+      "scope": [
+        "CVError",
+        "PurgedExpandingWindowSplit"
+      ],
+      "source_sha256_lf": "9e994343c257a1eed73076a39d2cb0abcbae1b3966be05eb534471c2797e117a",
+      "replacements": [],
+      "behavior_changed": false,
+      "dest_sha256_lf": "9d6af160d616dbc31906d567dbb41ead035773ad081a7319219767d9c7e35295"
+    },
+    {
+      "dest": "dl_training/upstream/feature_spec.py",
+      "source": "ml/shared/dataset_builder/feature_spec.py",
+      "scope": [
+        "HORIZONS",
+        "HOTEL_SEEN_COLUMNS",
+        "AUDIT_MATCH_COLUMNS",
+        "FORBIDDEN_FEATURES",
+        "LEAD_TIME_BUCKETS",
+        "CITIES",
+        "INFERENCE_MODES",
+        "CATEGORY_DOMAINS"
+      ],
+      "source_sha256_lf": "0605a93c940b52443bd44b512e231e88fb1800a813eb68596503e2f7e0f76872",
+      "replacements": [],
+      "behavior_changed": false,
+      "dest_sha256_lf": "85d06f7fc2068157a30486f142886f93ded9471a6d574f6f93ecdbb77df14f1a"
+    },
+    {
+      "dest": "dl_training/upstream/schema.py",
+      "source": "ml/regression/training/schema.py",
+      "scope": [
+        "NON_FEATURE_GROUPS",
+        "CATEGORICAL_COLUMNS",
+        "SchemaError",
+        "read_dictionary",
+        "select_features"
+      ],
+      "source_sha256_lf": "7f0e7dc7f84256f872367e043ab391e61cd3479aae182f4922bc4f27350ce590",
+      "replacements": [],
+      "behavior_changed": false,
+      "dest_sha256_lf": "64e4bd500e39a057e86122fe3f24a773120b8427321584d4ed92bcb4fe87091c"
+    },
+    {
+      "dest": "dl_training/upstream/ratio.py",
+      "source": "ml/regression/training/v3_contract.py",
+      "scope": [
+        "STABLE_SORT",
+        "DATE_COLUMNS",
+        "RATIO_BLOCK_COLUMNS",
+        "RATIO_BLOCK_DEFINITION",
+        "RATIO_BLOCK_SHA256",
+        "stable_sort",
+        "add_ratio_block",
+        "_threshold_fraction",
+        "strict_changed",
+        "_strict_changed_exact",
+        "strata_masks"
+      ],
+      "source_sha256_lf": "224c653c2bc282bbc98df9d4993877978d95455eea6f6d2fc432628c19cd0c62",
+      "replacements": [],
+      "behavior_changed": false,
+      "dest_sha256_lf": "f0542c4443c7a3dc42158fa606dc4cdfc8fc26176672e4512a4592c5242eff2b"
+    }
+  ]
+}
