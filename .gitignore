@@ -103,6 +103,12 @@ graphify-out/
 /outputs/aux-local-crawl-planner-20260901/previews
 outputs/vps-crawl-planner-*/.*.tmp*.inspect.ndjson
 
+# Báo cáo/luận văn đang soạn cục bộ (chưa push) và bằng chứng vận hành VPS (không commit)
+/documents/progress-report/
+/documents/thesis/
+/outputs/vps-cpu-steal-20261113/
+/outputs/vps-run85-import-20261114/
+
 # ---------- 5. Ngữ cảnh nội bộ AI / tài liệu nội bộ — không push ----------
 
 # Hội thoại Claude↔GPT và hướng dẫn ngữ cảnh
