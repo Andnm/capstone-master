@@ -1,0 +1,75 @@
+version: weighted_v1.0.0
+protocol: WL-PROTO-v4
+protocol_path: notes
+protocol_sha256: 259dd686b742578beb63d08efa567e423b226de23605a02627c184398c72dedd
+input_manifest_path: notes
+input_manifest_sha256: ebfd863f2c7f253bd037c064b2783e3e50de207093496de18f556823519de6c4
+
+seed: 20261008
+alphas: [1, 2, 4, 8]
+event_threshold: 0.02
+stable_threshold: 0.02
+tolerance_rel: 1.0e-12
+tie_atol: 1.0e-12
+accuracy_tolerance: 0.20
+
+cv:
+  min_train_days: 14
+  n_splits: {"1": 3, "3": 2}
+
+bootstrap:
+  n: 2000
+  seed: 20261008
+  percentiles: [2.5, 97.5]
+
+replay:
+  atol: 1.0e-6
+  rtol: 1.0e-10
+
+runtime:
+  threads: 4
+  low_priority: true
+
+budget:
+  max_fits: {"1": 19, "3": 14}
+
+hgb_fixed: {max_leaf_nodes: 31, max_bins: 255, l2_regularization: 0.0, max_features: 1.0, early_stopping: false, warm_start: false, categorical_features: null}
+hgb_fixed_source: ml/regression/configs/train_v3.yaml
+
+samples_rows: 146431
+
+v3_pinned_environment: {sklearn: "1.6.1", pandas: "2.2.3", numpy: "2.1.3", xgboost: "3.4.1"}
+
+horizons:
+  "1":
+    dataset: ds_20261010_nf1
+    samples: outputs/datasets/ds_20261010_nf1/samples.parquet
+    model: hgb_l1-08
+    matrix: tree
+    params: {learning_rate: 0.1, max_depth: 6, max_iter: 100, min_samples_leaf: 20}
+    frozen_report: hotel-price-intelligence/ml/regression/models/train_v3_nf/ds_20261010_nf1/run_20261010_152240/h1_report.json
+    frozen_predictions: hotel-price-intelligence/ml/regression/models/train_v3_nf/ds_20261010_nf1/run_20261010_152240/h1_predictions_v3.parquet
+    frozen_columns: {pure: "pred_hgb_l1-08", routed: "pred_routed:hgb_l1-08"}
+    routing: {cold_start: false, history_enriched: true}
+    expected:
+      train_rows: 74777
+      validation_all: 20414
+      validation_primary: 20414
+      oof_eligible: 34896
+      folds: [[37040, 12554, 12547], [49212, 14718, 14714], [63390, 7639, 7635]]
+  "3":
+    dataset: ds_20261010_nf3
+    samples: outputs/datasets/ds_20261010_nf3/samples.parquet
+    model: hgb_l1-ratio1
+    matrix: tree_block
+    params: {learning_rate: 0.1, max_depth: 6, max_iter: 300, min_samples_leaf: 100}
+    frozen_report: hotel-price-intelligence/ml/regression/models/train_v3_nf/ds_20261010_nf3/run_20261010_152421/h3_report.json
+    frozen_predictions: hotel-price-intelligence/ml/regression/models/train_v3_nf/ds_20261010_nf3/run_20261010_152421/h3_predictions_v3.parquet
+    frozen_columns: {pure: "pred_hgb_l1-ratio1", routed: "pred_routed:hgb_l1-ratio1"}
+    routing: {cold_start: true, history_enriched: true}
+    expected:
+      train_rows: 57015
+      validation_all: 10540
+      validation_primary: 10528
+      oof_eligible: 14809
+      folds: [[34391, 9352, 9348], [42200, 5463, 5461]]
