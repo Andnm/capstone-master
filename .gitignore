@@ -108,6 +108,7 @@ outputs/vps-crawl-planner-*/.*.tmp*.inspect.ndjson
 /documents/thesis/
 /outputs/vps-cpu-steal-20261113/
 /outputs/vps-run85-import-20261114/
+/outputs/vps-run*-import-*
 
 # ---------- 5. Ngữ cảnh nội bộ AI / tài liệu nội bộ — không push ----------
 
