@@ -1,0 +1,87 @@
+# classification v2 (CLS-PROTO-v2; PLAN-LOCK r1 SHA ac3b3e10... + GPT 48). config_sha256 = hash cua cau hinh DA PARSE (doi gia tri/khoa => hash moi; comment/dinh dang khong doi danh tinh).
+# 22 ung vien v1 GIU NGUYEN (tuning.candidate_set_sha256 63de924c... fail-closed); khong sqrt-balanced/dich nguong/hieu chinh trong lan chay nay.
+version: cls-v2.0.0
+protocol: CLS-PROTO-v2
+seed: 20261019
+horizons:
+  cv: [1, 3]
+  fixed: [14]                         # donor = ung vien h3 co macro-F1 pooled OOF TRAIN cao nhat giua cac ho HOAN TAT (khong champion validation)
+  research: []                        # h7: ngoai goi chinh (mode research_h7 rieng, mac dinh TAT)
+
+labels:
+  threshold: 0.02
+  classes: [down, stable, up]
+
+primary_requires_seen_hotel: true
+
+cv:
+  min_train_days: 14
+  n_splits: {"1": 3, "3": 2}
+
+panel:
+  momentum_threshold: 0.02
+  tie_atol: 1.0e-9
+  practical_gain_macro_f1: 0.02       # cỡ hiệu ứng thực tế đã đăng ký (khong chinh sau khi thay test)
+
+bootstrap: {n: 2000, seed: 20261019, min_valid_fraction: 0.99}
+
+tuning:
+  sampler_seed: 20261019
+  sampling_strategy: paired_weight
+  candidate_set_sha256: "63de924cdd2536f65d5081ecb0e139d70bcb0037122b82abe7b32d772e404723"
+  family_order: [lr, hgb, xgb]
+  families:
+    lr:
+      kind: linear
+      n_candidates: 6
+      n_configs: 3
+      weights: [none, balanced]
+      fixed: {max_iter: 2000, solver: lbfgs}
+      space: {C: [0.01, 0.1, 1, 10]}
+    hgb:
+      kind: tree
+      n_candidates: 8
+      n_configs: 4
+      weights: [none, balanced]
+      fixed: {loss: log_loss, early_stopping: false}
+      space: {max_depth: [3, 4, 6], learning_rate: [0.05, 0.1], max_iter: [100, 200, 300], min_samples_leaf: [20, 50, 100], l2_regularization: [0.0, 1.0]}
+    xgb:
+      kind: tree
+      n_candidates: 8
+      n_configs: 4
+      weights: [none, balanced]
+      fixed: {objective: "multi:softprob", tree_method: hist}
+      space: {max_depth: [2, 3, 4, 6], learning_rate: [0.05, 0.1], n_estimators: [100, 200, 300], min_child_weight: [5, 20, 50], subsample: [0.7, 1.0], colsample_bytree: [0.7, 1.0], reg_lambda: [1.0, 10.0]}
+
+ablation: {a1: a1_ratio, a2: a2_no_history, a2_n_features: 21}
+
+environment:
+  expected_versions: {scikit-learn: "1.7.2", numpy: "2.1.3", pandas: "2.3.3", xgboost: "3.4.1"}
+  record_only: [python, pyarrow, scipy, joblib, pyyaml]
+
+run:
+  device: cuda                        # xgb; 'cpu' cho test/may chinh. Yeu cau cuda ma khong co GPU => loi (khong am tham chay CPU)
+  wall_clock_soft_cap_seconds: {"1": 7200, "3": 7200, "14": 1800}
+  n_jobs: -1
+  probability_tolerance: 1.0e-5
+
+budget:                               # so fit toi da (khoa): h1 = 66 CV + 3 finalist + 2 ablation; h3 = 44 + 3 + 2; h14 = 1 (donor)
+  max_fits: {"1": 71, "3": 49, "14": 1}
+
+oracle:                               # TRAIN-only (GPT tai kiem 191.338/191.338 nhan, 5/5 fold): lop [down, stable, up]
+  "1": {train_rows: 89372, class_counts: [6395, 77586, 5391], oof_eligible: 49493, folds_eligible: [19705, 15193, 14595]}
+  "3": {train_rows: 76512, class_counts: [9080, 60471, 6961], oof_eligible: 34294, folds_eligible: [18134, 16160]}
+  "14": {train_rows: 25454, class_counts: [6636, 14936, 3882]}
+
+dataset_pin:                          # phai bang `dataset_pin` cua configs/train_v4.yaml (kiem fail-closed)
+  dataset_version: ds_20261201_off2
+  content_sha256: 073c7de7eee94721afddbf2b5aaf80aa60899dece34f7904ec20b738220b9394
+  output_checksums_sha256: 04f3f63c1e40b9a06d3ca56ec63e6bae2694902215cafa8780d31a50ba2e4bd0
+  file_count: 22
+
+upstream:
+  family: regression_v4
+  mode: official
+  config_sha256: fdfb9aa1de579fcff65a830267d80245c9402b13c6fed8badbcb8dd96e9c5da0
+  notebook_manifest_sha256: cf27c91aff9f398a81a680fba9780f5a064b899384bf9cb8d76ee1b03f7531d5   # NOTEBOOK_MANIFEST.json cua ban giao hoi quy d3_20261201 (PASS COLAB PACKAGE, GPT 52)
+  lineage_aggregate_sha256: 36f2fd8d459c59fea669f44061314b80e247eed13e0a7828dd20ede245b5284e  # lineage code aggregate cua d3

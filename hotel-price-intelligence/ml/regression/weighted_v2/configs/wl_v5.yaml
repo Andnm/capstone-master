@@ -1,0 +1,57 @@
+# weighted_v2 (WL-PROTO-v5; PLAN-LOCK r1 SHA c655181f... + erratum 1 SHA 4870d678...). config_sha256 = hash cua cau hinh DA PARSE (doi gia tri/khoa => hash moi).
+version: weighted-v2.0.0
+protocol: WL-PROTO-v5
+seed: 20261008                      # seed HGB = seed cua configs/train_v4.yaml (build_estimator); khong dung o dau khac
+alphas: [1, 2, 4, 8]
+event_threshold: 0.02               # strict_changed: |y-c|/c > 0.02 (dung 0.02 la stable)
+tolerance_rel: 1.0e-12              # tau so hoc (khong phai margin nghiep vu), nhu WL-PROTO-v4
+tie_atol: 1.0e-12
+accuracy_tolerance: 0.20            # chi chan doan (Acc@20%)
+bootstrap:
+  n: 2000
+  seed: 20261008
+  percentiles: [2.5, 97.5]
+parity:                             # |alpha=1 (toan-TRAIN) - hgb_pure upstream| <= atol + rtol*|price_upstream| (validation va TEST)
+  atol: 1.0e-6
+  rtol: 1.0e-10
+horizons:
+  evaluated: [1, 3]
+  not_evaluated: [14]               # h14: khong tim alpha (control alpha=1 da o hoi quy FIXED); h7 nghien cuu: ngoai goi nay
+cv:
+  min_train_days: 14
+  n_splits:
+    "1": 3
+    "3": 2
+budget:
+  fit_limits:                       # = 31 + I(winner_h1>1) + I(winner_h3>1) tong cong; h1 18+1, h3 13+1
+    "1": 19
+    "3": 14
+upstream:
+  family: regression_v4
+  mode: official
+  config_sha256: fdfb9aa1de579fcff65a830267d80245c9402b13c6fed8badbcb8dd96e9c5da0
+  required_branch: cv
+  role: hgb_pure
+  matrix: tree
+  notebook_manifest_sha256: cf27c91aff9f398a81a680fba9780f5a064b899384bf9cb8d76ee1b03f7531d5   # NOTEBOOK_MANIFEST.json cua ban giao hoi quy d3_20261201 (PASS COLAB PACKAGE, GPT 52)
+  lineage_aggregate_sha256: 36f2fd8d459c59fea669f44061314b80e247eed13e0a7828dd20ede245b5284e  # lineage code aggregate cua d3 (run hoi quy phai mang dung gia tri nay)
+oracle:                             # TRAIN-only, GPT tai kiem 5/5 fold (file 38): [n_fit, n_score_all, n_score_eligible]
+  "1":
+    train_rows: 89372
+    folds: [[37040, 19714, 19705], [55757, 15197, 15193], [71337, 14595, 14595]]
+    oof_eligible: 49493
+  "3":
+    train_rows: 76512
+    folds: [[34391, 18140, 18134], [51552, 16172, 16160]]
+    oof_eligible: 34294
+dataset_pin:                        # phai bang `dataset_pin` cua configs/train_v4.yaml (kiem fail-closed)
+  dataset_version: ds_20261201_off2
+  content_sha256: 073c7de7eee94721afddbf2b5aaf80aa60899dece34f7904ec20b738220b9394
+  output_checksums_sha256: 04f3f63c1e40b9a06d3ca56ec63e6bae2694902215cafa8780d31a50ba2e4bd0
+  file_count: 22
+environment:                        # moi truong hoi quy (weighted chay chung ghim voi hoi quy); xgboost khong dung
+  expected_versions:
+    scikit-learn: 1.6.1
+    numpy: 2.1.3
+    pandas: 2.2.3
+  record_only: [python, pyarrow, scipy, joblib, pyyaml, xgboost]

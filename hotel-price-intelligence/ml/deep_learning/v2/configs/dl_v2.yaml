@@ -1,0 +1,120 @@
+# deep_learning v2 (DL-PROTO-v2) — PLAN-LOCK candidate r1 (SHA 0229d17f70d3ed0299711632beeb9aa8fa954e990445b5a31b6f4ed8e39801f8; GPT PASS file 50). Moi tham so nam o day.
+# `config.py` kiem cac gia tri KHOA (fail-closed); doi bat ky dong nao => config_sha256 moi. config_sha256 = hash cua cau hinh DA PARSE (comment/dinh dang khong doi danh tinh).
+version: dl-v2.0.0
+
+protocol:
+  id: DL-PROTO-v2
+  plan_lock_sha256: 0229d17f70d3ed0299711632beeb9aa8fa954e990445b5a31b6f4ed8e39801f8
+
+seeds: [20261122, 20261123, 20261124]
+
+sequence: {length: 14, channels: 8}
+
+horizons:                       # nhanh: cv = chon bang CV TRAIN; fixed = donor h3 (khong CV/chon); research h7 TAT (§8)
+  cv: [1, 3]
+  fixed: [14]
+  research: []
+
+dataset_pin:                    # phai bang `dataset_pin` cua configs/train_v4.yaml (kiem fail-closed)
+  dataset_version: ds_20261201_off2
+  content_sha256: 073c7de7eee94721afddbf2b5aaf80aa60899dece34f7904ec20b738220b9394
+  output_checksums_sha256: 04f3f63c1e40b9a06d3ca56ec63e6bae2694902215cafa8780d31a50ba2e4bd0
+  file_count: 22
+
+static_matrix:                  # §1: h1 = T1 base 80; h3 = T1 base + ratio6 = 92; h14/h7 = T1 base 80 (khong ratio, khong A1). Donor KHONG mang so chieu input.
+  "1": {ratio_block: false, expected_static_dim: 80}
+  "3": {ratio_block: true, expected_static_dim: 92}
+  "14": {ratio_block: false, expected_static_dim: 80}
+
+cv:                             # PurgedExpandingWindowSplit nhu hoi quy v4 (TRAIN-only)
+  "1": {n_splits: 3, min_train_days: 14, gap_days: 1}
+  "3": {n_splits: 2, min_train_days: 14, gap_days: 3}
+
+oracle:                         # TRAIN-only, GPT tai kiem (file 38): [n_fit, n_score_all, n_score_eligible]; h14: hang/hotel/ngay anchor TRAIN
+  "1":
+    train_rows: 89372
+    folds: [[37040, 19714, 19705], [55757, 15197, 15193], [71337, 14595, 14595]]
+    oof_eligible: 49493
+  "3":
+    train_rows: 76512
+    folds: [[34391, 18140, 18134], [51552, 16172, 16160]]
+    oof_eligible: 34294
+  "14":
+    train_rows: 25454
+    hotels: 321
+    anchor_days: 18
+
+training:
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 512
+  grad_clip: 1.0
+  scheduler: cosine
+  eta_min: 0.00001
+  dropout: 0.1
+  loss: l1_z                    # l1 tren z = ln(y/current); mlp_l2 (control) dung mse_z
+  dtype: float32
+  amp: false
+
+candidates:                     # 24 = 4 ho x capacity {S,L} x epochs {20,30,60}; moi ung vien mot lich cosine rieng (T_max = epochs)
+  family_order: [mlp_static, mlp_flat, lstm, transformer]
+  capacity_order: [S, L]
+  epochs: [20, 30, 60]
+  capacity:
+    mlp_static: {S: [64, 32], L: [128, 64]}
+    mlp_flat: {S: [64, 32], L: [128, 64]}
+    lstm: {S: {hidden: 32}, L: {hidden: 64}}
+    transformer: {S: {d_model: 32, nhead: 2}, L: {d_model: 64, nhead: 4}}
+  static_projection: 64
+  head_hidden: 64
+
+selection:
+  tie_atol: 1.0e-12
+  ensemble: mean_price
+
+evaluation:
+  bootstrap: {draws: 2000, seed: 20261122, percentile_method: linear, ci_level: 0.95}
+  margin_vs_hgb: 0.02           # G_margin: 1 - MAE_NN/MAE_HGBpure >= 0.02 (so chua lam tron)
+  acc_tolerance: 0.2
+  stable_threshold: 0.02
+
+runtime:
+  deterministic: strict
+  cudnn_deterministic: true
+  cudnn_benchmark: false
+  tf32: false
+  matmul_precision: highest
+  cublas_workspace_config: ":4096:8"
+  sdpa_backend: math
+  mha_fastpath: false
+  pooling: mask_sum
+  selftest_repeat_steps: 20
+  selftest_atol: 1.0e-6
+  selftest_rtol: 1.0e-5
+
+environment:                    # fail-closed: torch/numpy/pandas/sklearn lech => loi; Python/pyarrow/yaml CHI ghi nhan
+  expected_versions:
+    torch: 2.7.1+cu118
+    numpy: 2.1.3
+    pandas: 2.3.3
+    pyarrow: 21.0.0
+    scikit-learn: 1.7.2         # chi de nap verifier hoi quy (`reg_v4`, `training.v3_contract`); khong dung huan luyen
+  record_only: [python, PyYAML]
+
+budget:                         # §5: cap 600 s/fit cuong che bang monotonic; tran mem horizon; 402 fit khoa
+  fit_seconds_cap: 600
+  check_every_batches: 50
+  soft_cap_seconds_per_horizon: {"1": 14400, "3": 14400, "14": 3600}
+  fit_counts: {"1": 234, "3": 162, "14": 6}    # CV 216/144 + refit 4 finalist x 3 seed + mlp_l2 3 + A1 3 (h1); h3 144+12+3+3; h14 nominee 3 + mlp_l2 3
+
+upstream:                       # ban giao hoi quy v4 DA KY (d3_20261201): hgb_pure = comparator xac nhan; champion_A = tham chieu phu; persistence
+  family: regression_v4
+  mode: official
+  config_sha256: fdfb9aa1de579fcff65a830267d80245c9402b13c6fed8badbcb8dd96e9c5da0
+  notebook_manifest_sha256: cf27c91aff9f398a81a680fba9780f5a064b899384bf9cb8d76ee1b03f7531d5
+  lineage_aggregate_sha256: 36f2fd8d459c59fea669f44061314b80e247eed13e0a7828dd20ede245b5284e
+  roles: {confirm: hgb_pure, reference: champion_A}
+
+drive:
+  root: MyDrive/CAPSTONE/DeepLearning
