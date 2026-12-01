@@ -1,11 +1,11 @@
 {
-  "warehouse_database": "warehouse_20261004_3src",
-  "batch_id": "b20261004_3src",
-  "source_manifest_sha256": "5c7207853a985a1331e7782ebd4fc0c098ae71626c8262a71368a29cba6c04fd",
+  "warehouse_database": "warehouse_20261130_final_3src",
+  "batch_id": "b20261130_final_3src",
+  "source_manifest_sha256": "2d5999cbb55e810c65dec5be009b61e34697a325f0cfb40d2161f5e19635c427",
   "canonicalization_version": "warehouse-canon-1.1.0",
   "cohort_manifest_sha256": "63ad92b51d185435563c3667626967efa7ff5057d9acec7b6a84423b9eae4581",
   "ownership_manifest_sha256": "ab31fcff2ae931dd84b241f4229ab28d173efb758a933161317e92d5fe88444c",
-  "batch_finished_at": "2026-10-05 16:29:31",
-  "canonicalization_git_commit": "24c639d3a5bc96af7da64fed1282b3861c6f4e50",
+  "batch_finished_at": "2026-11-30 21:13:27",
+  "canonicalization_git_commit": "60b8952f087c4de853f8e82b82f48acfa491e1b7",
   "exact_checksum_lech_ban_pin": []
 }

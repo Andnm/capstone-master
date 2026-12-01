@@ -164,3 +164,8 @@ warp-dns-repair-20260909
 .tmp
 tmp/
 /hotel-price-intelligence/backend/out*.txt
+
+# Workspace: outputs/, discuss/ và kế hoạch chốt sổ chỉ nằm trên máy này
+/outputs/
+/discuss/
+/PLAN_FINAL_20261130.md
