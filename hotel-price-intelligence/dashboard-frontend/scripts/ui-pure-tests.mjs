@@ -134,7 +134,7 @@ function pureTests() {
   const { load } = makeApi(async () => jsonResponse(200, {}));
   // guard sinh ra từ types.ts phải TƯƠI (không ai sửa tay / types.ts đổi mà quên sinh lại)
   ok(() => assert.equal(fs.readFileSync(path.join(root, "lib", "validate-schema.ts"), "utf8"), renderSchema(path.join(root, "types.ts")), "lib/validate-schema.ts lỗi thời: node scripts/gen-validate-schema.mjs"));
-  const view = load("lib/hotelier-view");
+  const view = load("hotelier/src/lib/hotelier-view");
   const labels = load("lib/labels").L;
   const sufficient = { groupSummary: { insufficient: false, reason: null }, alerts: [] };
   ok(() => same(view.alertsPanel(sufficient), { kind: "evaluated_none", badge: "0", message: labels.noAlerts }));
@@ -279,8 +279,22 @@ function responseTests(dir, validateOverride) {
   ok(() => assert.equal(validateBody("model-info", emptyChildren), true));             // mảng rỗng hợp lệ về cấu trúc; có/không child do hợp đồng backend (test API) chứ không do guard
 }
 
+async function rewriteTests() {
+  for (const [app, roleEndpoint] of [["hotelier", "hotelier"], ["customer", "forecast"]]) {
+    const load = makeLoader({ __dirname: path.join(root, app), URL, process: { env: {} } });
+    const config = load(`${app}/next.config`).default;
+    const expected = ["health", "config", "hotels", "model-info", roleEndpoint].map((endpoint) => ({
+      source: `/api/dashboard/${endpoint}`,
+      destination: `http://127.0.0.1:8100/api/dashboard/v1/${endpoint}`,
+    }));
+    const rewrites = await config.rewrites();
+    ok(() => same(rewrites, expected));
+  }
+}
+
 const args = process.argv.slice(2);
 await apiTests();
+await rewriteTests();
 pureTests();
 const idx = args.indexOf("--responses");
 if (idx >= 0) {

@@ -1,7 +1,7 @@
 /**
  * MỌI chuỗi người dùng thấy do FRONTEND tự định nghĩa (LABEL_POLICY v3). Chuỗi do API phát ra nằm ở backend `labels.py`.
  * Mức diễn đạt yếu nhất mà bằng chứng đỡ được: không "chính xác", "tối ưu", "nên đặt/chờ", "đã triển khai", "tin cậy cao/thấp".
- * `scripts/check-ui-labels.mjs` quét chuỗi/JSX text của app/, components/, lib/ theo cùng danh sách cụm cấm với backend.
+ * `scripts/check-ui-labels.mjs` quét chuỗi và JSX của hai ứng dụng cùng mã dùng chung theo danh sách cụm cấm của backend.
  */
 import type { Direction, ForecastResponse, HorizonPrediction, InferenceMode, PredictionMethod, UnsupportedHorizon } from "@/types";
 import { longDate, pct } from "./format";

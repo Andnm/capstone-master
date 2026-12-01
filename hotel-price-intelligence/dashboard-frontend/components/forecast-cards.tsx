@@ -1,7 +1,7 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, History, Info, Sparkles } from "lucide-react";
 import type { ApiWarning, Direction, ForecastResponse, Horizon, InferenceMode } from "@/types";
 import { longDate, pct, vnd } from "@/lib/format";
-import { directionShort, disagreement, horizonLabel, L, methodText, modeText, unsupportedText } from "@/lib/labels";
+import { directionShort, horizonLabel, L, methodText, modeText, unsupportedText } from "@/lib/labels";
 
 export function DirectionMark({ direction, change }: { direction: Direction; change: number }) {
   const Icon = direction === "up" ? ArrowUpRight : direction === "down" ? ArrowDownRight : ArrowRight;
@@ -42,17 +42,4 @@ export function WarningList({ warnings, extra = [] }: { warnings: ApiWarning[]; 
   const messages = [...warnings.map((w) => w.message), ...extra];
   if (messages.length === 0) return null;
   return <div className="forecast-caution"><Info size={16} aria-hidden="true" /><div>{messages.map((m) => <p key={m}>{m}</p>)}</div></div>;
-}
-
-export function ClassifierPanel({ forecast }: { forecast: ForecastResponse }) {
-  const { classifier } = forecast;
-  const mismatch = disagreement(forecast);
-  return <section className="panel classifier-panel">
-    <div className="section-title"><div><span className="section-kicker">{L.classifierTitle.toUpperCase()}</span><h2>Lớp hướng giá (phụ)</h2></div></div>
-    {!classifier.available || classifier.results.length === 0
-      ? <p className="muted">{L.classifierMissing}</p>
-      : <ul className="classifier-list">{classifier.results.map((r) => <li key={r.horizon}><span>{horizonLabel(r.horizon)}</span><strong>{directionShort(r.label)}</strong></li>)}</ul>}
-    {mismatch && <p className="field-hint">{mismatch}</p>}
-    <p className="field-hint">{L.classifierNote}</p>
-  </section>;
 }

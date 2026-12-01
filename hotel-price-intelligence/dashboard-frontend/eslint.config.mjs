@@ -6,7 +6,8 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   // Override default ignores of eslint-config-next.
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".npm-cache/**", ".tmp/**"]),
+  globalIgnores(["**/.next/**", "**/out/**", "**/build/**", "**/next-env.d.ts", ".npm-cache/**", ".tmp/**"]),
+  { settings: { next: { rootDir: ["hotelier/", "customer/"] } } },
 ]);
 
 export default eslintConfig;

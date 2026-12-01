@@ -1,5 +1,5 @@
 import type { HotelierResponse } from "@/types";
-import { L } from "./labels";
+import { L } from "@/lib/labels";
 
 export type AlertsPanel =
   | { kind: "not_evaluated"; badge: "—"; message: string }

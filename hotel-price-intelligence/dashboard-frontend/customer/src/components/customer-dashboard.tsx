@@ -4,19 +4,20 @@ import Link from "next/link";
 import { DayPicker } from "react-day-picker";
 import { vi } from "react-day-picker/locale";
 import { CalendarDays, Clock3, MapPin, ShieldCheck, Sparkles } from "lucide-react";
-import { getForecast, getHotels } from "@/lib/api";
+import { fetchEndpoint, getHotels } from "@/lib/api";
 import { calendarDate, fullDate, isoDay, longDate, reviewText, spanText, vnDateTime, vnd } from "@/lib/format";
 import { forecastMeaning, L, signalSentences } from "@/lib/labels";
 import { useApi } from "@/lib/use-api";
 import type { ForecastResponse, HotelsResponse, HotelWithCheckIns } from "@/types";
-import { HistoryChart } from "./charts";
-import { ClassifierPanel, ForecastCards, ModeBadge, WarningList } from "./forecast-cards";
-import { useSnapshot } from "./snapshot-provider";
-import { EmptyBlock, ErrorBlock, LoadingBlock } from "./state-views";
+import { HistoryChart } from "./history-chart";
+import { ClassifierPanel } from "./classifier-panel";
+import { ForecastCards, ModeBadge, WarningList } from "@/components/forecast-cards";
+import { useSnapshot } from "@/components/snapshot-provider";
+import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/state-views";
 
 const yesNo = (value: boolean | null, yes: string, no: string, unknown: string) => (value === null ? unknown : value ? yes : no);
 
-export function ConsumerDashboard() {
+export function CustomerDashboard() {
   const snapshot = useSnapshot();
   const hotelsState = useApi<HotelsResponse>("hotels", (signal) => getHotels(signal));
   const [city, setCity] = useState("");
@@ -31,7 +32,7 @@ export function ConsumerDashboard() {
   const supported = new Set(hotel?.checkIns.map((c) => c.date) ?? []);
   const dates = hotel?.checkIns.map((c) => c.date) ?? [];
   const checkIn = supported.has(pickedDate) ? pickedDate : (dates[0] ?? "");
-  const forecast = useApi<ForecastResponse>(hotel && checkIn ? `forecast|${hotel.id}|${checkIn}` : null, (signal) => getForecast({ hotelId: hotel!.id, checkIn }, signal));
+  const forecast = useApi<ForecastResponse>(hotel && checkIn ? `forecast|${hotel.id}|${checkIn}` : null, (signal) => fetchEndpoint("forecast", { hotelId: hotel!.id, checkIn }, signal));
   const month = monthOverride ?? (checkIn ? calendarDate(checkIn) : new Date());
 
   return <div className="dashboard consumer-dashboard">

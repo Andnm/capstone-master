@@ -1,7 +1,7 @@
 # RateScope — dashboard-frontend
 
-Dashboard Next.js (App Router, Next 16.2.12, React 19) cho **Hotel Room Rate Monitoring and Short-Term Forecasting in Vietnam**.
-Nối vào **dịch vụ dashboard thật** (`backend/dashboard_main.py`, cổng 8100) qua cùng-origin `/api/dashboard/*`. **Không còn dữ liệu mock.**
+Hai ứng dụng Next.js (App Router, Next 16.2.12, React 19) cho **Hotel Room Rate Monitoring and Short-Term Forecasting in Vietnam**.
+Mỗi ứng dụng có thư mục `src/`, build, tiến trình và trang chủ `/` riêng. Cả hai gọi dịch vụ dashboard (`backend/dashboard_main.py`, cổng 8100) qua `/api/dashboard/*` trên origin của ứng dụng.
 
 Mọi số liệu là **bản chụp hồi cứu** (hiện tới 04/10/2026) từ **mô hình thử nghiệm (dev)**: không phải giá hiện tại, không phải khuyến nghị đặt phòng/định giá,
 không phải trang đặt phòng. Mức diễn đạt và giới hạn do `lib/labels.ts` + backend `labels.py` quy định (chính sách nhãn trong thread
@@ -14,13 +14,29 @@ không phải trang đặt phòng. Mức diễn đạt và giới hạn do `lib/
 cd D:\MSE\CAPSTONE\hotel-price-intelligence\backend
 C:\Users\ADMIN\anaconda3\python.exe -B dashboard_main.py            # snapshot ở ..\data\serving\v1 (CURRENT.json)
 
-# 2) giao diện
+# 2) cài dependencies một lần tại thư mục workspace
 cd D:\MSE\CAPSTONE\hotel-price-intelligence\dashboard-frontend
-npm run dev                                                          # http://localhost:3100  ( / -> /hotelier )
+npm ci
+
+# 3) mở hai terminal để chạy đồng thời
+npm run dev:hotelier                                              # http://localhost:3100/
+npm run dev:customer                                              # http://localhost:3101/
 ```
 
-`npm run build` **không cần backend** (trang tĩnh; dữ liệu nạp ở trình duyệt). Lint: `npm run lint`. Kiểm nhãn hiển thị: `npm run check:labels`.
-Cổng frontend 3100 (không dùng 3000). Đích proxy là biến server `DASHBOARD_API_ORIGIN` (mặc định `http://127.0.0.1:8100`; chỉ chấp nhận loopback, không cổng 8000).
+`npm run build` build lần lượt cả hai ứng dụng. Build chỉ cần mã và dependencies vì trình duyệt nạp dữ liệu sau khi mở trang. `npm run dev` và `npm start` là lệnh tắt cho hotelier. Kiểm mã và nhãn bằng `npm run lint`, `npm run test:ui` và `npm run check:labels`.
+
+## Deploy theo subdomain
+
+Chạy lệnh từ thư mục `dashboard-frontend` và deploy mỗi ứng dụng thành một tiến trình riêng. Hai tiến trình có thể dùng chung bản checkout trên VPS hoặc dùng bản checkout riêng với cùng workspace lockfile.
+
+| Ứng dụng | Build | Start production | Reverse proxy ví dụ |
+|---|---|---|---|
+| Hotelier | `npm run build:hotelier` | `npm run start:hotelier` | `hotelier.example.com` → `127.0.0.1:3100` |
+| Customer | `npm run build:customer` | `npm run start:customer` | `customer.example.com` → `127.0.0.1:3101` |
+
+Trỏ từng hostname vào tiến trình tương ứng và giữ nguyên đường dẫn, kể cả `/api/dashboard/*` và `/_next/*`. Mỗi ứng dụng có trang `/model` trên chính subdomain đó. Bật TLS ở reverse proxy.
+
+`DASHBOARD_API_ORIGIN` được đọc phía server khi build, mặc định `http://127.0.0.1:8100`. Cấu hình hiện tại yêu cầu dịch vụ FastAPI dashboard ở loopback trên máy chạy frontend và cấm cổng 8000. Trình duyệt gọi API qua origin của từng frontend nên cấu hình này chạy với cả hai subdomain mà không cần thêm origin vào CORS của FastAPI.
 
 ## Cấu trúc
 
@@ -28,9 +44,10 @@ Cổng frontend 3100 (không dùng 3000). Đích proxy là biến server `DASHBO
 - `lib/api.ts`: **điểm truy cập dữ liệu duy nhất** (fetch thật + `ApiError`, timeout, hủy request). Không fallback giả khi lỗi.
 - `lib/use-api.ts`: hook nạp dữ liệu có hủy/bỏ phản hồi cũ khi đổi lựa chọn.
 - `lib/labels.ts`: mọi chuỗi hiển thị do frontend định nghĩa; `lib/format.ts`: định dạng (ngày VN theo cắt chuỗi, không lệch múi giờ).
-- `next.config.ts`: rewrites allowlist đúng 6 endpoint (`health, config, hotels, forecast, hotelier, model-info`) tới dịch vụ dashboard.
-- `components/`: `snapshot-provider`, `header` (banner dữ liệu cũ), `consumer-dashboard`, `hotelier-dashboard`, `model-info-view`, `forecast-cards`, `charts`, `state-views`.
-- `app/`: `/hotelier`, `/consumer`, `/model` (bằng chứng và giới hạn của mô hình), `error.tsx`.
+- `hotelier/src/`: trang chủ, bảng nhóm so sánh và biểu đồ check-in dành cho chủ khách sạn.
+- `customer/src/`: trang chủ, bộ chọn ngày và lịch sử dự báo dành cho khách đặt phòng.
+- `dashboard-next-config.ts`: cấu hình dùng chung cho rewrites. Hai ứng dụng đều có `health`, `config`, `hotels`, `model-info`. Hotelier thêm `hotelier`, customer thêm `forecast`.
+- `components/`, `styles/`: giao diện dùng chung, gồm layout, banner dữ liệu và trang Về mô hình.
 - `scripts/check-ui-labels.mjs`: quét chuỗi/JSX text theo danh sách cụm cấm (trùng backend) + negative control + dấu vết UI cũ.
 
 ## Phạm vi được hỗ trợ / chưa hỗ trợ

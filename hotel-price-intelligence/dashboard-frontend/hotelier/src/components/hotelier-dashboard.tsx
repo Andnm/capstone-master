@@ -2,16 +2,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowDownWideNarrow, ArrowUpWideNarrow, CalendarDays, ChartNoAxesColumnIncreasing, CircleAlert, Info, ListOrdered, MapPin, Users, Wallet } from "lucide-react";
-import { getHotelier, getHotels } from "@/lib/api";
+import { fetchEndpoint, getHotels } from "@/lib/api";
 import { fullDate, gapText, longDate, pct, reviewText, shortDate, vnd } from "@/lib/format";
-import { alertsPanel } from "@/lib/hotelier-view";
+import { alertsPanel } from "../lib/hotelier-view";
 import { horizonLabel, L } from "@/lib/labels";
 import { useApi } from "@/lib/use-api";
 import type { CompsetHotel, HotelierResponse, HotelsResponse, HotelWithCheckIns } from "@/types";
-import { CheckInChart } from "./charts";
-import { ForecastCards, ModeBadge, WarningList } from "./forecast-cards";
-import { useSnapshot } from "./snapshot-provider";
-import { EmptyBlock, ErrorBlock, LoadingBlock } from "./state-views";
+import { CheckInChart } from "./check-in-chart";
+import { ForecastCards, ModeBadge, WarningList } from "@/components/forecast-cards";
+import { useSnapshot } from "@/components/snapshot-provider";
+import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/state-views";
 
 type Sort = { key: "price" | "score"; ascending: boolean };
 const dash = L.unavailable;
@@ -31,7 +31,7 @@ export function HotelierDashboard() {
   const hotel = filtered.find((h) => h.id === pickedHotel) ?? filtered[0];
   const dates = hotel?.checkIns.map((c) => c.date) ?? [];
   const checkIn = dates.includes(pickedDate) ? pickedDate : (dates[0] ?? "");
-  const data = useApi<HotelierResponse>(hotel && checkIn ? `hotelier|${hotel.id}|${checkIn}` : null, (signal) => getHotelier({ hotelId: hotel!.id, checkIn }, signal));
+  const data = useApi<HotelierResponse>(hotel && checkIn ? `hotelier|${hotel.id}|${checkIn}` : null, (signal) => fetchEndpoint("hotelier", { hotelId: hotel!.id, checkIn }, signal));
 
   return <div className="dashboard">
     <section className="page-heading">

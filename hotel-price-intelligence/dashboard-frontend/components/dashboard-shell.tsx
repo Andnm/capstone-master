@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { Header } from "@/components/header";
+import { SnapshotProvider } from "@/components/snapshot-provider";
+import { L } from "@/lib/labels";
+
+export const sharedMetadata: Metadata = {
+  description: "Bảng theo dõi giá niêm yết và ước lượng thăm dò ngắn hạn từ mô hình thử nghiệm. Không phải trang đặt phòng.",
+  robots: { index: false, follow: false },
+};
+
+/** SnapshotProvider nạp dữ liệu trong trình duyệt. */
+export function DashboardShell({ children, audience }: Readonly<{ children: React.ReactNode; audience: "hotelier" | "customer" }>) {
+  return (
+    <SnapshotProvider>
+      <a href="#main-content" className="skip-link">{L.skipLink}</a>
+      <Header audience={audience} />
+      <main id="main-content" className="page-container">{children}</main>
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <span className="footer-brand">{L.brand} <span>{L.footerBrandNote}</span></span>
+          <p>{L.footerText}</p>
+        </div>
+      </footer>
+    </SnapshotProvider>
+  );
+}

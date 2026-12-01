@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "react-day-picker/style.css";
+@source "../components";
 
 :root {
   --background: #f8fafc;

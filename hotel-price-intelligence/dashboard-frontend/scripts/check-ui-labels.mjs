@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Quét NHÃN HIỂN THỊ của frontend (LABEL_POLICY v3, test U6): chuỗi + JSX text trong app/, components/, lib/ — KHÔNG quét comment, tên biến hay bundle minify.
+ * Quét chuỗi hiển thị và JSX trong mã của hai ứng dụng và các thành phần dùng chung.
  * Danh sách cụm cấm PHẢI trùng backend `app/dashboard/labels.py::BANNED_PATTERNS` (có test backend so khớp hai danh sách).
  * Kèm negative control (--selftest chạy mặc định): scanner phải CHẶN "Nên đặt ngay" v.v. Thoát mã 1 nếu có vi phạm hoặc còn dấu vết đã gỡ.
  *
@@ -76,7 +76,7 @@ function walk(dir, out = []) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   selftest();
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const files = ["app", "components", "lib"].flatMap((d) => walk(path.join(root, d)));
+  const files = ["components", "lib", "hotelier/src", "customer/src"].flatMap((d) => walk(path.join(root, d)));
   const problems = files.flatMap((f) => scanSource(fs.readFileSync(f, "utf8"), path.relative(root, f)));
   if (problems.length) {
     console.error(problems.join("\n"));
