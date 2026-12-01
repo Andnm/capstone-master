@@ -1,4 +1,5 @@
 "use client";
+// Shared error boundary view for the dashboard apps
 import { useEffect } from "react";
 import { L } from "@/lib/labels";
 

@@ -69,7 +69,7 @@ function walk(dir, out = []) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   selftest();
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const files = ["app", "components", "lib"].flatMap((d) => walk(path.join(root, d)));
+  const files = ["components", "lib", "hotelier/src", "customer/src"].flatMap((d) => walk(path.join(root, d)));
   const problems = files.flatMap((f) => scanSource(fs.readFileSync(f, "utf8"), path.relative(root, f)));
   if (problems.length) {
     console.error(problems.join("\n"));

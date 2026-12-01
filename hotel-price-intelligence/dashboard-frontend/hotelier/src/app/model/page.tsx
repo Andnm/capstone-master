@@ -1,3 +1,4 @@
+// Model information page of the hotelier app
 import type { Metadata } from "next";
 import { ModelInfoView } from "@/components/model-info-view";
 

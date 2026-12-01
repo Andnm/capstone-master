@@ -1,5 +1,5 @@
 // Typed client for the dashboard API
-import type { DashboardConfig, ForecastResponse, HotelierResponse, HotelsResponse, ModelInfoResponse } from "@/types";
+import type { DashboardConfig, HotelsResponse, ModelInfoResponse } from "@/types";
 import { L } from "./labels";
 import { validateBody, type Endpoint } from "./validate";
 
@@ -63,6 +63,4 @@ export async function fetchEndpoint<T>(endpoint: Endpoint, params: Record<string
 
 export const getDashboardConfig = (signal?: AbortSignal) => fetchEndpoint<DashboardConfig>("config", {}, signal);
 export const getHotels = (signal?: AbortSignal) => fetchEndpoint<HotelsResponse>("hotels", {}, signal);
-export const getForecast = (req: { hotelId: string; checkIn: string }, signal?: AbortSignal) => fetchEndpoint<ForecastResponse>("forecast", { hotelId: req.hotelId, checkIn: req.checkIn }, signal);
-export const getHotelier = (req: { hotelId: string; checkIn: string }, signal?: AbortSignal) => fetchEndpoint<HotelierResponse>("hotelier", { hotelId: req.hotelId, checkIn: req.checkIn }, signal);
 export const getModelInfo = (signal?: AbortSignal) => fetchEndpoint<ModelInfoResponse>("model-info", {}, signal);

@@ -6,7 +6,8 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".npm-cache/**", ".tmp/**"]),
+  globalIgnores(["**/.next/**", "**/out/**", "**/build/**", "**/next-env.d.ts", ".npm-cache/**", ".tmp/**"]),
+  { settings: { next: { rootDir: ["hotelier/", "customer/"] } } },
 ]);
 
 export default eslintConfig;
