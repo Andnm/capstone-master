@@ -115,3 +115,6 @@ warp-dns-repair-20260909
 .tmp
 tmp/
 /hotel-price-intelligence/backend/out*.txt
+
+/outputs/
+/PLAN_FINAL_20261130.md
