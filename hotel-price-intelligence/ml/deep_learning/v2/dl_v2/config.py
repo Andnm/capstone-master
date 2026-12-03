@@ -95,8 +95,8 @@ LOCKED: dict[str, Any] = {
     "upstream.family": "regression_v4",
     "upstream.mode": "official",
     "upstream.config_sha256": "fdfb9aa1de579fcff65a830267d80245c9402b13c6fed8badbcb8dd96e9c5da0",
-    "upstream.notebook_manifest_sha256": "cf27c91aff9f398a81a680fba9780f5a064b899384bf9cb8d76ee1b03f7531d5",
-    "upstream.lineage_aggregate_sha256": "36f2fd8d459c59fea669f44061314b80e247eed13e0a7828dd20ede245b5284e",
+    "upstream.notebook_manifest_sha256": "03d9416a891db890825f4ec8dabd9fede1d7d3a7a3b7cf3a04f34f3a15052ffc",
+    "upstream.lineage_aggregate_sha256": "6d5701389aceffecbf5c5385405d318e47c108f9b3e881d7030a9a5662a9db90",
     "upstream.roles": {"confirm": "hgb_pure", "reference": "champion_A"},
 }
 REQUIRED_SECTIONS = ("version", "protocol", "seeds", "sequence", "horizons", "dataset_pin", "static_matrix", "cv", "oracle", "training", "candidates", "selection", "evaluation", "runtime",

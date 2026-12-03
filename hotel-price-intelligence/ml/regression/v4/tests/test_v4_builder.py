@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -48,13 +49,14 @@ def _simulate_writefile(notebook, root: Path, *, crlf: bool = False, mutate: dic
         path.write_bytes(data.replace(b"\n", b"\r\n") if crlf else data)
 
 
-def test_notebook_structure_and_cell_order(built):
+def test_notebook_structure_and_cell_order(built, builder):
     notebook, lineage = built
     cells = notebook["cells"]
     assert notebook["nbformat"] == 4 and cells[0]["cell_type"] == "markdown"
     codes = [_src(c) for c in cells if c["cell_type"] == "code"]
     assert "pip" in codes[0] and "os.kill(os.getpid(), 9)" in codes[0]                      # cell 1: cai ghim
-    assert "md.version(n) != v" in codes[1] and "drive.mount" in codes[2] and "nvidia-smi" in codes[3]
+    assert "md.version(n) != v" in codes[1] and "drive.mount" in codes[2]
+    assert codes[3] == _src(builder.nvidia_gpu_info_cell())
     first_write = next(i for i, c in enumerate(codes) if c.startswith("%%writefile"))
     last_write = max(i for i, c in enumerate(codes) if c.startswith("%%writefile"))
     assert first_write > 3 and all(c.startswith("%%writefile") for c in codes[first_write:last_write + 1])
@@ -78,6 +80,24 @@ def test_pins_come_from_config_and_install_cell_compiles(built):
         src = _src(cell)
         if cell["cell_type"] == "code" and src.startswith("%%writefile") and src.split("\n", 1)[0].endswith(".py"):
             compile(src.split("\n", 1)[1], "<writefile>", "exec")
+
+
+@pytest.mark.parametrize(("stdout", "error", "expected"), [
+    ("GPU 0: Tesla T4\n", None, "GPU 0: Tesla T4"),
+    ("\n", None, "No GPU listed by nvidia-smi."),
+    ("", FileNotFoundError(), "NVIDIA GPU check unavailable."),
+    ("", subprocess.CalledProcessError(1, ["nvidia-smi", "-L"]), "NVIDIA GPU check unavailable."),
+])
+def test_nvidia_info_cell_is_optional(builder, monkeypatch, capsys, stdout, error, expected):
+    def run(args, *, capture_output, text, check):
+        assert args == ["nvidia-smi", "-L"] and capture_output and text and check
+        if error is not None:
+            raise error
+        return subprocess.CompletedProcess(args, 0, stdout=stdout)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    exec(_src(builder.nvidia_gpu_info_cell()), {})
+    assert expected in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("crlf", [False, True])

@@ -1,6 +1,12 @@
-# Chạy trên Google Colab (quy ước chốt 30/11/2026)
+# Chạy trên Google Colab
 
-## Nguyên tắc
+## Quy trình FinalBuild
+
+Mỗi lần sửa mã hoặc cấu hình huấn luyện, cập nhật nguồn trong `hotel-price-intelligence/ml/` trước. Kiểm bản sửa rồi đóng gói lại vào `outputs/FinalBuild/`. Khi ZIP đổi, cập nhật checksum trong notebook đi kèm và phát hành cả cặp để chạy từ `MyDrive/CAPSTONE/FinalBuild/`.
+
+Từ thư mục CAPSTONE, tạo bản để kiểm trước khi phát hành bằng `python hotel-price-intelligence/ml/finalbuild/build.py --out <thư-mục-mới>`. Mã cài thư viện, launcher và khôi phục Regression nằm cùng thư mục với builder. Các notebook FinalBuild cài phiên bản đã ghim vào một môi trường Python riêng trong runtime Colab.
+
+## Quy ước notebook tự chứa ngày 30/11/2026
 
 1. **Bản Colab = một notebook tự đủ.** Mã chạy nằm ngay trong notebook (các cell `%%writefile` + cell chạy), sinh tự động từ chính mã đã test
    trong repo bằng `build_colab_notebook.py` của từng họ (để mã Colab trùng mã local; hash + `CODE_MANIFEST` ghi trong cùng notebook).

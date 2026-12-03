@@ -9,6 +9,7 @@ ngoai cap (NOTEBOOK_MANIFEST/HANDOFF); trong notebook chi GHI delivery_id vao ru
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import subprocess
@@ -72,9 +73,54 @@ def _cell_md(source: str) -> dict[str, Any]:
     return {"cell_type": "markdown", "metadata": {}, "source": source.splitlines(keepends=True)}
 
 
+def nvidia_gpu_info_cell() -> dict[str, Any]:
+    return _cell_code(
+        "import subprocess\n\n"
+        "try:\n"
+        "    result = subprocess.run(\n"
+        "        [\"nvidia-smi\", \"-L\"], capture_output=True, text=True, check=True\n"
+        "    )\n"
+        "    print(result.stdout.strip() or \"No GPU listed by nvidia-smi. Training checks CUDA directly.\")\n"
+        "except (FileNotFoundError, subprocess.CalledProcessError):\n"
+        "    print(\"NVIDIA GPU check unavailable. Training checks CUDA directly.\")\n"
+    )
+
+
 def writefile_cell(rel: str, path: Path) -> dict[str, Any]:
     text = normalized_bytes(path.read_bytes()).decode("utf-8")
     return _cell_code(f"%%writefile {PKG_ROOT}/{rel}\n{text.rstrip(chr(10))}\n")
+
+
+def pinned_upstream_manifest(raw: bytes, expected: dict[str, Any]) -> dict[str, Any]:
+    manifest = json.loads(raw)
+    lineage = manifest["lineage"]
+    aggregate = lineage["code"]["aggregate_sha256"]
+    for key, value in (
+        ("config_sha256", lineage["config_sha256"]),
+        ("lineage_aggregate_sha256", aggregate),
+        ("notebook_manifest_sha256", hashlib.sha256(raw).hexdigest()),
+    ):
+        if value != expected[key]:
+            raise ValueError(f"NOTEBOOK_MANIFEST hoi quy khac ghim upstream.{key}")
+    return {
+        "delivery_id": manifest["delivery_id"],
+        "notebook_sha256": manifest["notebook_sha256"],
+        "lineage": {"code": {"aggregate_sha256": aggregate}, "config_sha256": lineage["config_sha256"]},
+    }
+
+
+def upstream_manifest_cell(pkg_root: str, raw: bytes) -> dict[str, Any]:
+    encoded = base64.b64encode(raw).decode("ascii")
+    return _cell_code(f"%%writefile {pkg_root}/upstream_notebook_manifest.json.b64\n{encoded}\n")
+
+
+# Preserve the exact manifest bytes independently of notebook line endings.
+UPSTREAM_MANIFEST_SETUP = (
+    "import base64\nfrom pathlib import Path\n"
+    "UP_MANIFEST = PKG + \"/upstream_notebook_manifest.json\"\n"
+    "encoded_manifest = Path(UP_MANIFEST + \".b64\").read_bytes().strip()\n"
+    "Path(UP_MANIFEST).write_bytes(base64.b64decode(encoded_manifest, validate=True))\n"
+)
 
 
 def build_notebook(delivery_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -93,7 +139,7 @@ def build_notebook(delivery_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
     cells.append(_cell_md(
         f"# Hoi quy train-v4 — h1/h3 (CV) + h14 (FIXED) — delivery `{delivery_id}`\n\n"
         "Notebook tu du (quy uoc `ml/COLAB.md`): ma duoc nhung bang `%%writefile`, lineage nhung va verify truoc khi chay; Drive CHI chua dataset + ket qua.\n\n"
-        "**Thu tu:** Cell 1 (cai ghim; session tu khoi dong lai neu cai) -> Cell 2 (kiem) -> Cell 3 (Drive + duong dan) -> Cell 4 (GPU) -> cac cell `%%writefile` -> Cell lineage -> Cell chay -> Cell ket qua.\n\n"
+        "**Thu tu:** Cell 1 (cai ghim; session tu khoi dong lai neu cai) -> Cell 2 (kiem) -> Cell 3 (Drive + duong dan) -> Cell 4 (thong tin GPU) -> cac cell `%%writefile` -> Cell lineage -> Cell chay -> Cell ket qua.\n\n"
         "Dataset: `ds_20261201_off2` (official; evaluation horizons 1,3,14). Khong chay smoke tren dataset nay. Chi tiet: `HANDOFF.md`.\n"))
     cells.append(_cell_code(
         "import os, sys, subprocess, importlib.metadata as md\n"
@@ -126,9 +172,7 @@ def build_notebook(delivery_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
         "import os\nassert os.path.isdir(DATASET_SRC), f\"khong thay {DATASET_SRC}\"\n"
         "if VERIFY_ONLY:\n    assert os.path.isdir(OUT_DRIVE), f\"VERIFY_ONLY=True nhung khong thay {OUT_DRIVE}\"\n"
         "else:\n    assert not os.path.exists(OUT_DRIVE), f\"{OUT_DRIVE} da ton tai - doi RUN_ID (kiem TRUOC khi chay; khong ghi de); neu chi muon xac minh lai ban da publish: VERIFY_ONLY = True\"\n"))
-    cells.append(_cell_code(
-        "import subprocess\n"
-        "print(subprocess.run([\"nvidia-smi\", \"-L\"], capture_output=True, text=True).stdout or \"KHONG co GPU (xgboost se chay CPU; chay lau hon)\")\n"))
+    cells.append(nvidia_gpu_info_cell())
     cells.append(_cell_code(
         "import os\n"
         f"for d in {json.dumps(sorted({str(Path(rel).parent) for rel in files}))}:\n"

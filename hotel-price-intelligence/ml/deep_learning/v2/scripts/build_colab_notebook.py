@@ -67,14 +67,11 @@ def _wf(rel: str, text: str) -> dict[str, Any]:
     return RB._cell_code(f"%%writefile {PKG_ROOT}/{rel}\n{text.rstrip(chr(10))}\n")
 
 
-def build_notebook(delivery_id: str, upstream_manifest: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+def build_notebook(delivery_id: str, upstream_manifest: bytes) -> tuple[dict[str, Any], dict[str, Any]]:
     reg_cfg = load_config_v4()
     cfg = load_config(reg_cfg=reg_cfg)
     files = code_files()
-    up_pin = {"delivery_id": upstream_manifest["delivery_id"], "notebook_sha256": upstream_manifest.get("notebook_sha256"),
-              "lineage": {"code": {"aggregate_sha256": upstream_manifest["lineage"]["code"]["aggregate_sha256"]}, "config_sha256": upstream_manifest["lineage"]["config_sha256"]}}
-    if up_pin["lineage"]["config_sha256"] != cfg["upstream"]["config_sha256"]:
-        raise SystemExit("NOTEBOOK_MANIFEST hoi quy co config_sha256 khac `upstream.config_sha256` cua DL")
+    up_pin = RB.pinned_upstream_manifest(upstream_manifest, cfg["upstream"])
     lineage = build_lineage(
         code_root=Path("/"), relative_files=[], family=FAMILY, delivery_id=delivery_id, config_sha256=cfg["config_sha256"], dataset_pin=cfg["dataset_pin"],
         protocol={"plan_lock": "DL_V2_PLAN_LOCK_CANDIDATE_r1.md SHA 0229d17f...01f8 + GPT 50", "upstream_delivery": up_pin,
@@ -99,8 +96,7 @@ def build_notebook(delivery_id: str, upstream_manifest: dict[str, Any]) -> tuple
     cells.append(RB._cell_code(
         "import importlib.metadata as md, platform\nbad = {n: (v, md.version(n)) for n, v in PINS.items() if md.version(n) != v}\nassert not bad, f\"Lech phien ban ghim: {bad}\"\n"
         "print(\"python\", platform.python_version(), \"(chi ghi nhan)\")\n"))
-    cells.append(RB._cell_code(
-        "import subprocess\nout = subprocess.run([\"nvidia-smi\", \"-L\"], capture_output=True, text=True).stdout\nassert out.strip(), \"KHONG co GPU: runtime phai la GPU (DL official bat buoc CUDA that; khong CPU fallback)\"\nprint(out)\n"))
+    cells.append(RB.nvidia_gpu_info_cell())
     cells.append(RB._cell_code(
         "from google.colab import drive\ndrive.mount(\"/content/drive\")\n"
         f"DATASET_NAME = \"{cfg['dataset_pin']['dataset_version']}\"\nDATASET_SRC = \"{DRIVE_DATASETS}/\" + DATASET_NAME\n"
@@ -116,14 +112,15 @@ def build_notebook(delivery_id: str, upstream_manifest: dict[str, Any]) -> tuple
     for rel, path in sorted(files.items()):
         cells.append(_wf(rel, normalized_bytes(path.read_bytes()).decode("utf-8")))
     cells.append(RB._cell_code(f"%%writefile {PKG_ROOT}/lineage.json\n{json.dumps(lineage, indent=1, sort_keys=True)}\n"))
-    cells.append(RB._cell_code(f"%%writefile {PKG_ROOT}/upstream_notebook_manifest.json\n{json.dumps(up_pin, indent=1, sort_keys=True)}\n"))
+    cells.append(RB.upstream_manifest_cell(PKG_ROOT, upstream_manifest))
     cells.append(RB._cell_code(
         "import json, shutil, os, sys\n" f"PKG = \"{PKG_ROOT}\"\nDATASET_DIR = \"/content/dataset/\" + DATASET_NAME\n"
         "if not os.path.isdir(DATASET_DIR):\n    shutil.copytree(DATASET_SRC, DATASET_DIR)\n"
         "lineage = json.load(open(PKG + \"/lineage.json\", encoding=\"utf-8\"))\n" f"assert lineage[\"delivery_id\"] == \"{delivery_id}\", lineage[\"delivery_id\"]\n"
         "sys.path[:0] = [PKG]\nfrom reg_v4.lineage import verify_lineage\n"
         f"info = verify_lineage(lineage, code_root=PKG, expect_family=\"{FAMILY}\", check_loaded_modules=False)\nprint(\"lineage OK:\", info[\"delivery_id\"], info[\"n_files\"], \"tep\", info[\"aggregate_sha256\"][:16])\n"
-        "from reg_v4.verify_run import verify_run_structure\nUP_MANIFEST = PKG + \"/upstream_notebook_manifest.json\"\n"
+        + RB.UPSTREAM_MANIFEST_SETUP
+        + "from reg_v4.verify_run import verify_run_structure\n"
         "up = verify_run_structure(REG_RUN, notebook_manifest=UP_MANIFEST, journal_root=REG_JOURNAL_DRIVE)     # CHI cau truc (khong doc Parquet du doan): khop goi hoi quy da ghim + journal hoi quy\n"
         "print(\"upstream cau truc OK:\", up[\"statuses\"], \"contract_complete=\", up[\"contract_complete\"])\n"))
     cells.append(RB._cell_code(
@@ -195,16 +192,19 @@ def main(argv: list[str] | None = None) -> int:
     if args.out.exists() and any(args.out.iterdir()):
         print(f"FAIL: {args.out} khong rong (khong ghi de ban giao): dung --out moi.", file=sys.stderr)
         return 2
-    up_manifest = json.loads(args.upstream_manifest.read_text(encoding="utf-8"))
-    notebook, lineage = build_notebook(args.delivery_id, up_manifest)
+    try:
+        notebook, lineage = build_notebook(args.delivery_id, args.upstream_manifest.read_bytes())
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    up_pin = lineage["protocol"]["upstream_delivery"]
     args.out.mkdir(parents=True, exist_ok=True)
     nb_path = args.out / f"dl_v2_{args.delivery_id}.ipynb"
     nb_path.write_text(json.dumps(notebook, ensure_ascii=False, indent=1), encoding="utf-8")
     nb_sha = hashlib.sha256(nb_path.read_bytes()).hexdigest()
     manifest = {"delivery_id": args.delivery_id, "notebook": nb_path.name, "notebook_sha256": nb_sha, "lineage": lineage, "n_cells": len(notebook["cells"]),
-                "upstream": {"delivery_id": up_manifest["delivery_id"], "notebook_sha256": up_manifest.get("notebook_sha256")}}
+                "upstream": {"delivery_id": up_pin["delivery_id"], "notebook_sha256": up_pin["notebook_sha256"]}}
     (args.out / "NOTEBOOK_MANIFEST.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
-    up_pin = {"delivery_id": up_manifest["delivery_id"], "lineage": {"code": {"aggregate_sha256": up_manifest["lineage"]["code"]["aggregate_sha256"]}, "config_sha256": up_manifest["lineage"]["config_sha256"]}}
     (args.out / "HANDOFF.md").write_text(handoff_text(args.delivery_id, manifest, load_config(reg_cfg=load_config_v4()), up_pin), encoding="utf-8")
     print(f"notebook: {nb_path}\nsha256: {nb_sha}\nlineage aggregate: {lineage['code']['aggregate_sha256']}")
     return 0

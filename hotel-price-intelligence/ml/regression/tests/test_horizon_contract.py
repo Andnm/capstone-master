@@ -258,6 +258,7 @@ def test_verify_dataset_reads_the_contract_and_exposes_whitelist(tmp_path):
     ds = make_dataset(tmp_path, n_days=30, n_series=4, version="ds_c1", evaluation_horizons=(7,))
     meta = verify_dataset(ds)
     assert meta["contract"]["evaluation_horizons"] == [7] and meta["contract"]["purge_gap_days"] == 7 and meta["contract"]["purpose"] == "rehearsal"
+    assert meta["contract"]["computed_label_horizons"] == [1, 3, 7, 14]
     assert len(meta["contract"]["sha256"]) == 64 and "dataset_contract.json" in meta["verified_file_sha256"]
 
 

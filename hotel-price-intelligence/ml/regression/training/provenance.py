@@ -189,7 +189,8 @@ def _read_contract(dataset_dir: Path, problems: list[str], *, calendar_sha: str 
     elif not isinstance(purge, int) or isinstance(purge, bool) or purge < max(horizons):
         problems.append(f"{CONTRACT_NAME}.purge_gap_days={purge!r} < max(evaluation_horizons)={max(horizons)}")
     problems.extend(f"{CONTRACT_NAME}: {p}" for p in _contract_content_problems(data, dataset_dir, calendar_sha=calendar_sha))
-    return {"evaluation_horizons": sorted(horizons) if isinstance(horizons, list) else [], "purge_gap_days": purge, "purpose": data.get("purpose"),
+    return {"evaluation_horizons": sorted(horizons) if isinstance(horizons, list) else [], "computed_label_horizons": data.get("computed_label_horizons"),
+            "purge_gap_days": purge, "purpose": data.get("purpose"),
             "split_plan": data.get("split_plan"), "sufficiency_status": data.get("sufficiency_status"), "n1_policy": data.get("n1_policy")}
 
 

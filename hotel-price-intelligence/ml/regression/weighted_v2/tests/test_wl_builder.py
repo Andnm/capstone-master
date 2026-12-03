@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import importlib.util
+import base64
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -9,13 +11,15 @@ from pathlib import Path
 import pytest
 
 from reg_v4.contract import load_config_v4
+from training.config import _with_hash as with_hash
 from reg_v4.lineage import LineageError, sha256_lf, verify_lineage
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "build_colab_notebook.py"
 
 
-def _up_manifest(cfg_sha: str) -> dict:
-    return {"delivery_id": "dREG", "notebook_sha256": "9" * 64, "lineage": {"code": {"aggregate_sha256": "a" * 64}, "config_sha256": cfg_sha}}
+def _up_manifest(cfg_sha: str) -> bytes:
+    data = {"delivery_id": "dREG", "notebook_sha256": "9" * 64, "lineage": {"code": {"aggregate_sha256": "a" * 64}, "config_sha256": cfg_sha}}
+    return (json.dumps(data, indent=2).replace("\n", "\r\n") + "\r\n").encode("utf-8")
 
 
 @pytest.fixture(scope="module")
@@ -24,7 +28,17 @@ def builder():
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
-    return mod
+    load_config = mod.load_config
+
+    def fixture_config(*args, **kwargs):
+        cfg = load_config(*args, **kwargs)
+        raw = _up_manifest(cfg["upstream"]["config_sha256"])
+        cfg["upstream"].update(notebook_manifest_sha256=hashlib.sha256(raw).hexdigest(), lineage_aggregate_sha256="a" * 64)
+        return with_hash(cfg)
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(mod, "load_config", fixture_config)
+        yield mod
 
 
 @pytest.fixture(scope="module")
@@ -62,7 +76,7 @@ def test_structure_and_cell_order(built):
             compile(c.replace("%%writefile", "#"), "<cell>", "exec")
 
 
-def test_pins_come_from_config_and_binds_the_regression_delivery(builder, built):
+def test_pins_come_from_config_and_binds_the_regression_delivery(builder, built, tmp_path):
     notebook, lineage = built
     cfg = builder.load_config(reg_cfg=load_config_v4())
     install = _src(notebook["cells"][1])
@@ -70,9 +84,15 @@ def test_pins_come_from_config_and_binds_the_regression_delivery(builder, built)
         assert f'"{name}": "{ver}"' in install
     assert lineage["protocol"]["upstream_delivery"]["delivery_id"] == "dREG" and lineage["family"] == "weighted_v2" and lineage["config_sha256"] == cfg["config_sha256"]
     up = next(_src(c) for c in notebook["cells"] if "upstream_notebook_manifest.json" in _src(c)[:120] and _src(c).startswith("%%writefile"))
-    assert json.loads(up.partition("\n")[2])["lineage"]["code"]["aggregate_sha256"] == "a" * 64
-    with pytest.raises(SystemExit):                                                                   # config hoi quy khac `upstream.config_sha256` => tu choi
+    raw = _up_manifest(cfg["upstream"]["config_sha256"])
+    assert base64.b64decode(up.partition("\n")[2].strip(), validate=True) == raw
+    (tmp_path / "upstream_notebook_manifest.json.b64").write_bytes(up.partition("\n")[2].encode("ascii"))
+    exec(builder.RB.UPSTREAM_MANIFEST_SETUP, {"PKG": str(tmp_path)})
+    assert (tmp_path / "upstream_notebook_manifest.json").read_bytes() == raw
+    with pytest.raises(ValueError, match="upstream.config_sha256"):
         builder.build_notebook("wd_x", _up_manifest("0" * 64))
+    with pytest.raises(ValueError, match="upstream.notebook_manifest_sha256"):
+        builder.build_notebook("wd_x", raw + b" ")
 
 
 def test_simulated_writefile_passes_lineage_and_any_one_byte_change_fails(built, tmp_path):
@@ -118,7 +138,7 @@ def test_copy_and_verify_flow_uses_readonly_journal_root_and_verify_only_flag(bu
 def test_handoff_pins_notebook_upstream_and_explains_verify_only(builder, tmp_path):
     out = tmp_path / "wd"
     mf = tmp_path / "up.json"
-    mf.write_text(json.dumps(_up_manifest(load_config_v4()["config_sha256"])), encoding="utf-8")
+    mf.write_bytes(_up_manifest(load_config_v4()["config_sha256"]))
     assert builder.main(["--out", str(out), "--delivery-id", "wd_h", "--upstream-manifest", str(mf)]) == 0
     manifest = json.loads((out / "NOTEBOOK_MANIFEST.json").read_text(encoding="utf-8"))
     text = (out / "HANDOFF.md").read_text(encoding="utf-8")
