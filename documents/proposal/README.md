@@ -4,7 +4,7 @@ The current proposal is built from `proposal.tex` and `sections/*.tex`.
 
 Current title:
 
-> A Web-Based System for Continuous Hotel Room Rate Monitoring and Short-Term Forecasting in Vietnam Using Machine Learning
+> A Learning-Based System for Continuous Hotel Room Rate Monitoring and Short-Term Forecasting in Vietnam
 
 Build from this directory with:
 
