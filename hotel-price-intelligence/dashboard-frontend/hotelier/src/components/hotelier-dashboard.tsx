@@ -11,6 +11,7 @@ import { useApi } from "@/lib/use-api";
 import type { CompsetHotel, HotelierResponse, HotelsResponse, HotelWithCheckIns } from "@/types";
 import { CheckInChart } from "./check-in-chart";
 import { ForecastCards, ModeBadge, WarningList } from "@/components/forecast-cards";
+import { PreviewSection, usePreview, type PreviewControl } from "@/components/preview-panel";
 import { useSnapshot } from "@/components/snapshot-provider";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/state-views";
 
@@ -20,6 +21,7 @@ const pctOrDash = (value: number | null) => (value === null ? dash : pct(value))
 
 export function HotelierDashboard() {
   const snapshot = useSnapshot();
+  const preview = usePreview();
   const hotelsState = useApi<HotelsResponse>("hotels", (signal) => getHotels(signal));
   const [city, setCity] = useState("");
   const [pickedHotel, setPickedHotel] = useState("");
@@ -52,13 +54,13 @@ export function HotelierDashboard() {
       <div aria-busy={data.status === "loading"}>
         {data.status === "loading" && <LoadingBlock />}
         {data.status === "error" && <ErrorBlock error={data.error} onRetry={data.reload} />}
-        {data.status === "ready" && <HotelierResult data={data.data} sort={sort} onSort={(key) => setSort((old) => ({ key, ascending: old.key === key ? !old.ascending : key === "price" }))} />}
+        {data.status === "ready" && <HotelierResult data={data.data} sort={sort} onSort={(key) => setSort((old) => ({ key, ascending: old.key === key ? !old.ascending : key === "price" }))} preview={preview} />}
       </div>
     </>}
   </div>;
 }
 
-function HotelierResult({ data, sort, onSort }: { data: HotelierResponse; sort: Sort; onSort: (key: Sort["key"]) => void }) {
+function HotelierResult({ data, sort, onSort, preview }: { data: HotelierResponse; sort: Sort; onSort: (key: Sort["key"]) => void; preview: PreviewControl }) {
   const g = data.groupSummary;
   const rows: CompsetHotel[] = [data.anchor, ...data.compset].sort((a, b) => {
     const delta = sort.key === "price" ? a.currentPrice - b.currentPrice : (a.reviewScore ?? -1) - (b.reviewScore ?? -1);
@@ -90,6 +92,7 @@ function HotelierResult({ data, sort, onSort }: { data: HotelierResponse; sort: 
         <WarningList warnings={data.warnings} extra={data.anchorForecast?.warnings.map((w) => w.message)} />
       </section>
     </div>
+    {data.anchorForecast && <PreviewSection preview={preview} forecast={data.anchorForecast} role="hotelier" />}
     <div className="detail-grid">
       <section className="panel competitors-panel"><div className="section-title"><div><span className="section-kicker">NHÓM SO SÁNH</span><h2>Vị thế trong nhóm tương đồng <span className="count-badge">{data.compset.length}</span></h2><p>Cùng thành phố · check-in {shortDate(data.checkIn)} · điểm đánh giá lệch ≤ 0,5</p></div></div>
         <div className="mobile-sort"><span>Sắp xếp:</span><button type="button" onClick={() => onSort("price")} aria-pressed={sort.key === "price"}>Giá {sort.key === "price" && sortIcon}</button><button type="button" onClick={() => onSort("score")} aria-pressed={sort.key === "score"}>Điểm {sort.key === "score" && sortIcon}</button></div>

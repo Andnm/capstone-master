@@ -13,6 +13,7 @@ import type { ForecastResponse, HotelsResponse, HotelWithCheckIns } from "@/type
 import { HistoryChart } from "./history-chart";
 import { ClassifierPanel } from "./classifier-panel";
 import { ForecastCards, ModeBadge, WarningList } from "@/components/forecast-cards";
+import { PreviewSection, usePreview, type PreviewControl } from "@/components/preview-panel";
 import { useSnapshot } from "@/components/snapshot-provider";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/state-views";
 
@@ -20,6 +21,7 @@ const yesNo = (value: boolean | null, yes: string, no: string, unknown: string) 
 
 export function CustomerDashboard() {
   const snapshot = useSnapshot();
+  const preview = usePreview();
   const hotelsState = useApi<HotelsResponse>("hotels", (signal) => getHotels(signal));
   const [city, setCity] = useState("");
   const [pickedHotel, setPickedHotel] = useState("");
@@ -60,13 +62,13 @@ export function CustomerDashboard() {
         {forecast.status === "idle" && hotelsState.status !== "error" && <section className="panel empty-result"><h2>{L.consumerHeading}</h2><p>Chọn khách sạn và ngày check-in để xem lịch sử giá đã quan sát.</p></section>}
         {forecast.status === "loading" && <section className="panel"><LoadingBlock /></section>}
         {forecast.status === "error" && <ErrorBlock error={forecast.error} onRetry={forecast.reload} />}
-        {forecast.status === "ready" && <ForecastResult forecast={forecast.data} />}
+        {forecast.status === "ready" && <ForecastResult forecast={forecast.data} preview={preview} />}
       </div>
     </div>
   </div>;
 }
 
-function ForecastResult({ forecast }: { forecast: ForecastResponse }) {
+function ForecastResult({ forecast, preview }: { forecast: ForecastResponse; preview: PreviewControl }) {
   const room = forecast.roomSummary;
   const span = spanText(forecast.historySpanDays);
   const baseline = isBaselineForecast(forecast);
@@ -88,6 +90,7 @@ function ForecastResult({ forecast }: { forecast: ForecastResponse }) {
       <ul className="signal-list">{signalSentences(forecast.predictions).map((s) => <li key={s}>{s}</li>)}</ul><p>{L.signalDisclaimer}</p></div></section>}
     <WarningList warnings={forecast.warnings} extra={baseline && forecast.predictions.length > 0 ? [L.baselineConsumerNote] : []} />
     {!baseline && <ClassifierPanel forecast={forecast} />}
+    <PreviewSection preview={preview} forecast={forecast} role="customer" />
     <p className="field-hint">{baseline ? L.baselineEvidenceLine : L.evidenceLine} <Link href="/model" className="inline-link">{baseline ? L.baselineAboutCta : L.aboutModelCta}</Link>. {L.notBookingSite}</p>
   </>;
 }

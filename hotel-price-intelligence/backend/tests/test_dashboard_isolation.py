@@ -68,6 +68,29 @@ def test_api_runs_all_endpoints_under_audit_hook_without_env_db_or_heavy_imports
     assert sorted(set(statuses.values())) == [200, 404]
 
 
+def test_preview_endpoints_run_under_the_same_audit_hook(tmp_path):
+    body = f'''
+        import json, sys
+        from pathlib import Path
+        sys.path.insert(0, {str(TESTS)!r})
+        sys.path.insert(0, {str(BACKEND)!r})
+        import dashboard_fixtures as F
+        from app.dashboard.store import load_store
+        root = Path({str(tmp_path / "serving")!r})
+        F.write_snapshot(root, baseline=True)
+        F.write_preview(Path({str(tmp_path / "preview")!r}), load_store(root))
+        from app.dashboard.app import create_app
+        from app.dashboard.settings import Settings
+        client = F.SyncClient(create_app(Settings(serving_root=root, cors_origins=(), preview_root=Path({str(tmp_path / "preview")!r}))))
+        P = "/api/dashboard/v1/preview"
+        params = {{"hotelId": "anchor-hotel", "checkIn": "2026-10-12"}}
+        print("STATUSES " + json.dumps([client.get(P + "/info").json()["available"], client.get(P + "/forecast", params=params).status_code, client.get(P + "/hotelier", params=params).status_code]))
+    '''
+    out = run(body)
+    assert out.returncode == 0, out.stderr[-1500:]
+    assert json.loads(out.stdout.split("STATUSES ", 1)[1]) == [True, 200, 200]
+
+
 @pytest.mark.parametrize("snippet, expect", [
     ("open('.env')", "AUDIT_BLOCK open_env"),
     ("open(r'C:\\\\somewhere\\\\backend\\\\.env', 'rb')", "AUDIT_BLOCK open_env"),

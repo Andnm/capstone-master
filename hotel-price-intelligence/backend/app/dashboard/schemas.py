@@ -318,6 +318,186 @@ class ModelInfoResponse(ApiModel):
     notes: list[str]
 
 
+# ---------------------------------------------------------------- chế độ XEM THỬ mô hình (không đổi dự báo phục vụ)
+PreviewStatus = Literal["trial", "exploratory", "fixed_not_tuned"]
+PreviewSignalCode = Literal["wait", "book", "insufficient"]
+PreviewReason = Literal["preview_unavailable"]
+
+
+class PreviewLift(ApiModel):
+    lift_pct: float
+    ci95_pct: list[float]
+    rows: int
+    hotels: int
+    days: int
+    mae_vnd: float
+    persistence_mae_vnd: float
+
+
+class PreviewHorizonInfo(ApiModel):
+    horizon: Horizon
+    model_name: str
+    family: str
+    status: PreviewStatus
+    validation: PreviewLift
+    test: PreviewLift
+
+
+class PreviewDecision(ApiModel):
+    horizons: list[ServedHorizon]
+    threshold_pct: float
+    window_start: str
+    window_end: str
+    series: int
+    waited: int
+    resolved: int
+    hotels: int
+    mean_saving_vnd: float
+    mean_saving_ci95_vnd: list[float]
+    median_saving_vnd: float
+    common_with_mean7: int
+    mean_difference_vs_mean7_vnd: float
+    difference_ci95_vnd: list[float]
+
+
+class PreviewH14Comparison(ApiModel):
+    split: Literal["validation"]
+    rows: int
+    hotels: int
+    days: int
+    persistence_mae_vnd: float
+    fixed_model: str
+    fixed_mae_vnd: float
+    fixed_lift_pct: float
+    fixed_ci95_pct: list[float]
+    xgb_model: str
+    xgb_source_horizon: int
+    xgb_mae_vnd: float
+    xgb_lift_pct: float
+    xgb_ci95_pct: list[float]
+    difference_vnd: float
+    difference_ci95_vnd: list[float]
+
+
+class PreviewSignalFrequencyAsOf(ApiModel):
+    """Tín hiệu trên lát as-of đang xem: mẫu số là các cặp lead >= 1 đủ dự báo cần; `insufficient` đếm riêng."""
+    date: str
+    rows: int
+    wait: int
+    insufficient: int
+
+
+class PreviewSignalFrequencyValidation(ApiModel):
+    """Cùng luật trên dự đoán validation niêm phong: mẫu số là các dòng lead >= 1 đủ dự báo cần; ngày là ngày quan sát thực của mẫu số."""
+    window_start: str
+    window_end: str
+    rows: int
+    wait: int
+
+
+class PreviewSignalFrequency(ApiModel):
+    as_of: PreviewSignalFrequencyAsOf
+    validation: PreviewSignalFrequencyValidation
+
+
+class PreviewInfo(ApiModel):
+    available: bool
+    reason: Optional[PreviewReason]
+    preview_id: Optional[str]
+    snapshot_id: str
+    data_as_of: str
+    train_start: Optional[str]
+    train_end: Optional[str]
+    horizons: list[PreviewHorizonInfo]
+    decision: Optional[PreviewDecision]
+    h14_comparison: Optional[PreviewH14Comparison]
+    signal_frequency: Optional[PreviewSignalFrequency]
+
+
+class PreviewEvaluation(ApiModel):
+    """Nội dung `evaluation.json` (trừ khóa `schema`). Store nạp bằng chế độ strict; không phải kiểu của API."""
+    train_start: str
+    train_end: str
+    horizons: list[PreviewHorizonInfo]
+    decision: PreviewDecision
+    h14_comparison: PreviewH14Comparison
+    signal_frequency: PreviewSignalFrequency
+
+
+class PreviewStoredHorizon(ApiModel):
+    """Một mốc của một cặp trong `predictions.json`."""
+    predicted_price: float
+    expected_delta: float
+    expected_pct_change: float
+    direction: Direction
+    hotel_seen_in_train: bool
+    target_observation_date: str
+
+
+class PreviewHorizonForecast(PreviewStoredHorizon):
+    horizon: Horizon
+    model_name: str
+    status: PreviewStatus
+
+
+class PreviewSignal(ApiModel):
+    code: PreviewSignalCode
+    horizons: list[ServedHorizon]
+
+
+class PreviewStoredPair(ApiModel):
+    hotel_id: str
+    check_in: str
+    record_id: int
+    current_price: float
+    lead_days: int
+    horizons: dict[str, PreviewStoredHorizon]
+    signal: PreviewSignal
+
+
+class PreviewStoredPredictions(ApiModel):
+    """Nội dung `predictions.json` (trừ khóa `schema`)."""
+    data_as_of: str
+    pairs: list[PreviewStoredPair]
+
+
+class PreviewForecast(ApiModel):
+    preview_id: str
+    snapshot_id: str
+    data_as_of: str
+    hotel_id: str
+    check_in: str
+    record_id: int
+    lead_days: int
+    current_price: float
+    horizons: list[PreviewHorizonForecast]
+    after_check_in: list[Horizon]
+    signal: PreviewSignal
+
+
+class PreviewGroupHorizon(ApiModel):
+    horizon: ServedHorizon
+    n_matched: int
+    n_unseen: int
+    current_median_price: float
+    model_median_price: float
+    median_pct_change: float
+
+
+class PreviewGroup(ApiModel):
+    insufficient: bool
+    reason: Optional[Literal["group_too_small", "anchor_review_missing"]]
+    n: int
+    per_horizon: list[PreviewGroupHorizon]
+
+
+class PreviewHotelier(ApiModel):
+    preview_id: str
+    snapshot_id: str
+    forecast: PreviewForecast
+    group: PreviewGroup
+
+
 class HealthResponse(ApiModel):
     status: Literal["ok", "unavailable"]
     snapshot_id: Optional[str]

@@ -11,7 +11,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { shapesFor } from "./ts-shape-lib.mjs";
 
-export const ENDPOINT_ROOTS = { config: "DashboardConfig", hotels: "HotelsResponse", forecast: "ForecastResponse", hotelier: "HotelierResponse", "model-info": "ModelInfoResponse" };
+export const ENDPOINT_ROOTS = {
+  config: "DashboardConfig", hotels: "HotelsResponse", forecast: "ForecastResponse", hotelier: "HotelierResponse", "model-info": "ModelInfoResponse",
+  "preview/info": "PreviewInfo", "preview/forecast": "PreviewForecast", "preview/hotelier": "PreviewHotelier",
+};
 
 export function render(typesPath) {
   const shapes = shapesFor(typesPath, Object.values(ENDPOINT_ROOTS));

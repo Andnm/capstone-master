@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import ts from "typescript";
+import { bannedHits } from "./check-ui-labels.mjs";
 import { CSV_PATH, OUT_PATH, render as renderHolidays } from "./gen-holidays.mjs";
 import { ENDPOINT_ROOTS, render as renderSchema } from "./gen-validate-schema.mjs";
 import { shapesFor } from "./ts-shape-lib.mjs";
@@ -24,13 +25,15 @@ let assertions = 0;
 const ok = (fn) => { assertions += 1; return fn(); };
 const same = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));          // đối tượng sinh trong VM khác prototype: so theo JSON
 
-function makeLoader(globals) {
+function makeLoader(globals, overrides = {}) {
   const context = vm.createContext(globals);
   const cache = new Map();
   const load = (rel) => {
+    if (overrides[rel]) return overrides[rel];
     if (cache.has(rel)) return cache.get(rel).exports;
-    const file = path.join(root, `${rel}.ts`);
-    const { outputText } = ts.transpileModule(fs.readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } });
+    const plain = path.join(root, `${rel}.ts`);
+    const file = fs.existsSync(plain) ? plain : path.join(root, `${rel}.tsx`);
+    const { outputText } = ts.transpileModule(fs.readFileSync(file, "utf8"), { fileName: file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true, jsx: ts.JsxEmit.ReactJSX } });
     const mod = { exports: {} };
     cache.set(rel, mod);
     const dir = path.posix.dirname(rel);
@@ -187,6 +190,35 @@ function pureTests() {
   ok(() => assert.throws(() => renderHolidays(csvOf("2027-02-30", "city", "Đà Lạt")), /ngày không có trong lịch/));
   ok(() => assert.throws(() => renderHolidays(csvOf("2027-02-28", "city", "Somewhere")), /thành phố không thuộc/));
   ok(() => assert.ok(renderHolidays(csvOf("2028-02-29", "city", "Đà Lạt")).includes('["2028-02-29","Đà Lạt","Event",false]')));
+  previewLabelTests(load);
+}
+
+function previewLabelTests(load) {
+  const pv = load("lib/preview-labels");
+  ok(() => same(pv.PREVIEW_SIGNAL_TEXT, { wait: "Tín hiệu thử nghiệm · Có thể chờ", book: "Tín hiệu thử nghiệm · Đặt ngay theo quy tắc", insufficient: "Chưa đủ dự báo để tạo tín hiệu" }));
+  ok(() => assert.equal(pv.evidenceUnderLabel({ waited: 85, series: 9585, medianSavingVnd: 0 }),
+    "Dựa trên các mốc 1 và 3 ngày còn khả dụng. Mô phỏng hồi cứu: 85/9.585 chuỗi đã chờ, trung vị tiết kiệm 0 đồng."));
+  ok(() => assert.equal(pv.statusText("trial", 20), "thử nghiệm"));
+  ok(() => assert.equal(pv.statusText("exploratory", 14), "thăm dò"));
+  ok(() => assert.equal(pv.statusText("fixed_not_tuned", 7), "cấu hình cố định, TEST 7 ngày"));
+  ok(() => same([pv.pct2(2.083), pv.pct2(-1.06), pv.pct2(-0.001), pv.pct2(0)], ["+2,08%", "−1,06%", "0,00%", "0,00%"]));
+  ok(() => same([pv.dong(-1234.6), pv.dong(-0.4), pv.dong(3_062.7)], ["−1.235", "0", "3.063"]));
+  ok(() => same(pv.frequencyLines({ asOf: { date: "2026-11-30", rows: 4738, wait: 495, insufficient: 0 }, validation: { windowStart: "2026-10-06", windowEnd: "2026-10-25", rows: 64532, wait: 1489 } }), [
+    "Ngày 30/11/2026, quy tắc cho tín hiệu chờ ở 495/4.738 cặp (10,4%).",
+    "Trên validation (giá quan sát 06/10/2026–25/10/2026), tỷ lệ là 1.489/64.532 dòng có đủ dự báo (2,3%).",
+    "Dữ liệu thu thập kết thúc ngày 30/11/2026, nên chưa đối chiếu được tín hiệu ngày này với giá quan sát sau đó.",
+  ]));
+  ok(() => assert.ok(pv.frequencyLines({ asOf: { date: "2026-11-30", rows: 10, wait: 1, insufficient: 3 }, validation: { windowStart: "2026-10-06", windowEnd: "2026-10-25", rows: 5, wait: 0 } })[0].endsWith("3 cặp thiếu dự báo cần nên không tính.")));
+  const build = { previewId: "p", snapshotId: "s", dataAsOf: "2026-11-30" };
+  ok(() => assert.equal(pv.sameBuild(build, { ...build }), true));
+  for (const key of ["previewId", "snapshotId", "dataAsOf"]) ok(() => assert.equal(pv.sameBuild(build, { ...build, [key]: "x" }), false, `khác ${key} là khác bản`));
+  ok(() => assert.equal(pv.unseenNote([{ horizon: 1, hotelSeenInTrain: true }]), null));
+  ok(() => assert.equal(pv.unseenNote([{ horizon: 1, hotelSeenInTrain: true }, { horizon: 7, hotelSeenInTrain: false }]), "Khách sạn này không có trong dữ liệu huấn luyện của mốc 7 ngày."));
+  const forecast = { snapshotId: "s", hotel: { id: "a" }, checkIn: "2026-12-09", provenance: { recordId: 7 }, currentPrice: 100 };
+  const preview = { snapshotId: "s", hotelId: "a", checkIn: "2026-12-09", recordId: 7, currentPrice: 100 };
+  ok(() => assert.equal(pv.previewMatches(preview, forecast), true));
+  for (const [key, value] of [["snapshotId", "t"], ["hotelId", "b"], ["checkIn", "2026-12-10"], ["recordId", 8], ["currentPrice", 101]])
+    ok(() => assert.equal(pv.previewMatches({ ...preview, [key]: value }, forecast), false, `lệch ${key} thì không gắn`));
 }
 
 const RENDER_CRITICAL = {
@@ -195,6 +227,9 @@ const RENDER_CRITICAL = {
   forecast: ["hotel", "roomSummary", "supportedHorizons", "unsupportedHorizons", "predictions", "classifier", "warnings", "history"],
   hotelier: ["anchor", "compset", "groupSummary", "checkInPrices", "alerts", "warnings"],
   "model-info": ["snapshot", "horizons", "classifier", "rules", "notes", "unsupportedHorizons"],
+  "preview/info": ["available", "snapshotId", "dataAsOf", "horizons"],
+  "preview/forecast": ["previewId", "snapshotId", "hotelId", "checkIn", "recordId", "currentPrice", "horizons", "afterCheckIn", "signal"],
+  "preview/hotelier": ["previewId", "snapshotId", "forecast", "group"],
 };
 
 const isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -230,7 +265,7 @@ function responseTests(dir, validateOverride) {
 
   let mutations = 0;
   for (const file of files) {
-    const endpoint = file.split("__")[0];
+    const endpoint = file.split("__")[0].replace(/^preview-/, "preview/");             // tên tệp không chứa được "/"
     const body = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
     const shape = oracle[ENDPOINT_ROOTS[endpoint]];
     ok(() => assert.equal(validateBody(endpoint, body), true, `${file} phải qua guard`));
@@ -304,13 +339,81 @@ function responseTests(dir, validateOverride) {
   ok(() => assert.equal(validateBody("model-info", nested), false));
   const emptyChildren = clone(withClassifier); emptyChildren.classifier.horizons = [];
   ok(() => assert.equal(validateBody("model-info", emptyChildren), true));             // mảng rỗng hợp lệ về cấu trúc; có/không child do hợp đồng backend (test API) chứ không do guard
+
+  // Xem thử: độ dài cặp khoảng 95%, và phản hồi thật chỉ gắn được lên đúng cặp đang hiển thị
+  const previewInfo = pick("preview-info__", "available");
+  for (const [label, mutate] of [["validation", (b) => { b.horizons[0].validation.ci95Pct = [1]; }], ["test", (b) => { b.horizons[3].test.ci95Pct = [1, 2, 3]; }],
+    ["decision", (b) => { b.decision.meanSavingCi95Vnd = []; }], ["h14", (b) => { b.h14Comparison.differenceCi95Vnd = [1]; }]]) {
+    const mutated = clone(previewInfo); mutate(mutated);
+    ok(() => assert.equal(validateBody("preview/info", mutated), false, `khoảng 95% sai độ dài: ${label}`));
+  }
+  const labelsModule = makeApi(async () => jsonResponse(200, {})).load("lib/preview-labels");
+  const served = pick("forecast__", "baseline");
+  const previewForecast = pick("preview-forecast__", "normal");
+  ok(() => assert.equal(labelsModule.previewMatches(previewForecast, served), true, "phản hồi xem thử thật phải khớp dự báo phục vụ cùng cặp"));
+  ok(() => assert.equal(labelsModule.previewMatches(pick("preview-forecast__", "lead1"), served), false));
+  ok(() => assert.equal(labelsModule.previewMatches(pick("preview-hotelier__", "ok").forecast, pick("hotelier__", "baseline").anchorForecast), true));
+  const composed = [...labelsModule.evidenceDetails(previewInfo.decision), labelsModule.evidenceUnderLabel(previewInfo.decision),
+    ...labelsModule.h14Lines(previewInfo.h14Comparison), labelsModule.trainNote(previewInfo.trainStart, previewInfo.trainEnd, previewInfo.dataAsOf),
+    ...labelsModule.frequencyLines(previewInfo.signalFrequency),
+    ...previewInfo.horizons.flatMap((h) => [labelsModule.liftText(h.validation), labelsModule.sampleText(h.test), labelsModule.statusText(h.status, h.test.days)])];
+  ok(() => same(composed.flatMap((line) => bannedHits(line)), []));
+  previewRenderTests(pick);
+}
+
+/** Dựng đúng nhánh render của hai ứng dụng (`PreviewSection`, vai khách và vai khách sạn) từ phản hồi API thật; chỉ thay `useApi` bằng phản hồi cho sẵn. */
+function renderPreview(role, info, served, body) {
+  const keys = [];
+  const useApi = (key) => { keys.push(key); return { status: "ready", data: body, error: null, reload() {} }; };
+  const load = makeLoader({ Intl, URLSearchParams, AbortController, setTimeout, clearTimeout, console }, { "lib/use-api": { useApi } });
+  const { PreviewSection } = load("components/preview-panel");
+  const React = nodeRequire("react");
+  const preview = { info: { status: "ready", data: info, error: null, reload() {} }, enabled: true, setEnabled() {} };
+  const html = nodeRequire("react-dom/server").renderToStaticMarkup(React.createElement(PreviewSection, { preview, forecast: served, role }));
+  return { html, keys, P: load("lib/preview-labels").P };
+}
+
+function previewRenderTests(pick) {
+  const builds = {
+    first: { info: pick("preview-info__", "__available"), customer: pick("preview-forecast__", "normal"), hotelier: pick("preview-hotelier__", "__ok"), waited: "9/900" },
+    second: { info: pick("preview-info__", "second_build"), customer: pick("preview-forecast__", "second_build"), hotelier: pick("preview-hotelier__", "second_build"), waited: "11/900" },
+  };
+  const served = { customer: pick("forecast__", "baseline"), hotelier: pick("hotelier__", "baseline").anchorForecast };
+  const { first, second } = builds;
+  ok(() => assert.ok(first.info.previewId !== second.info.previewId && first.info.snapshotId === second.info.snapshotId && first.info.dataAsOf === second.info.dataAsOf, "hai bản xem thử trên cùng snapshot"));
+  ok(() => same([first.customer.hotelId, first.customer.checkIn, first.customer.currentPrice], [second.customer.hotelId, second.customer.checkIn, second.customer.currentPrice]));
+  for (const role of ["customer", "hotelier"]) {
+    for (const build of [first, second]) {
+      const out = renderPreview(role, build.info, served[role], build[role]);
+      ok(() => assert.ok(out.html.includes("preview-table") && out.html.includes("xgb_abs-g13") && !out.html.includes(out.P.mismatch), `${role}: cùng bản thì hiện`));
+      ok(() => assert.ok(out.html.includes(out.P.frequencyHeading) && out.html.includes("quy tắc cho tín hiệu chờ ở"), `${role}: có dòng tần suất`));
+      ok(() => assert.ok(out.keys.length === 1 && out.keys[0].includes(`|${build.info.previewId}|`), `${role}: khóa request gồm mã bản xem thử`));
+      if (role === "customer") ok(() => assert.ok(out.html.includes(build.waited) && out.html.includes(out.P.testTag), "khách: số mô phỏng của đúng bản, gắn nhãn TEST"));
+    }
+    const hidden = (info, body, why) => {
+      const out = renderPreview(role, info, served[role], body);
+      ok(() => assert.ok(out.html.includes(out.P.mismatch) && out.html.includes(out.P.reload), `${role}: ${why} thì báo và cho tải lại`));
+      ok(() => assert.ok(!["preview-table", "xgb_abs-g13", "preview-signal", "preview-frequency", "group-forecast", "/900"].some((mark) => out.html.includes(mark)), `${role}: ${why} thì ẩn mọi kết quả`));
+    };
+    hidden(first.info, second[role], "info bản cũ với dự báo bản mới");
+    hidden(second.info, first[role], "info bản mới với dự báo bản cũ");
+    hidden({ ...first.info, snapshotId: "serve-v2-2026-10-04-00000000" }, first[role], "khác snapshot nền");
+    hidden({ ...first.info, dataAsOf: "2026-10-03" }, first[role], "khác ngày dữ liệu");
+  }
+  {
+    const mixed = { ...first.hotelier, forecast: second.hotelier.forecast };
+    for (const info of [first.info, second.info]) {
+      const out = renderPreview("hotelier", info, served.hotelier, mixed);
+      ok(() => assert.ok(out.html.includes(out.P.mismatch) && !out.html.includes("preview-table"), "lớp bọc và dự báo bên trong khác bản thì ẩn"));
+    }
+  }
 }
 
 async function rewriteTests() {
   for (const [app, roleEndpoint] of [["hotelier", "hotelier"], ["customer", "forecast"]]) {
     const load = makeLoader({ __dirname: path.join(root, app), URL, process: { env: {} } });
     const config = load(`${app}/next.config`).default;
-    const expected = ["health", "config", "hotels", "model-info", roleEndpoint].map((endpoint) => ({
+    const expected = ["health", "config", "hotels", "model-info", roleEndpoint, "preview/info", `preview/${roleEndpoint}`].map((endpoint) => ({
       source: `/api/dashboard/${endpoint}`,
       destination: `http://127.0.0.1:8100/api/dashboard/v1/${endpoint}`,
     }));

@@ -5,7 +5,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Query, Request
 
-from . import labels, service
+from . import labels, preview_service, service
 from . import schemas as S
 from .service import ApiError
 from .store import SnapshotStore
@@ -53,3 +53,21 @@ def hotelier(request: Request, hotel_id: Optional[str] = Query(default=None, ali
 @router.get("/model-info", response_model=S.ModelInfoResponse, response_model_by_alias=True)
 def model_info(request: Request) -> S.ModelInfoResponse:
     return service.get_model_info(_store(request))
+
+
+# Chế độ xem thử mô hình: đường riêng, không đụng các đường ở trên. Không có/hỏng bản xem thử ⇒ info báo available=false, hai đường còn lại 503.
+@router.get("/preview/info", response_model=S.PreviewInfo, response_model_by_alias=True)
+def preview_info(request: Request) -> S.PreviewInfo:
+    return preview_service.get_info(_store(request), getattr(request.app.state, "preview", None))
+
+
+@router.get("/preview/forecast", response_model=S.PreviewForecast, response_model_by_alias=True)
+def preview_forecast(request: Request, hotel_id: Optional[str] = Query(default=None, alias="hotelId", max_length=200),
+                     check_in: Optional[str] = Query(default=None, alias="checkIn", max_length=20)) -> S.PreviewForecast:
+    return preview_service.get_forecast(_store(request), getattr(request.app.state, "preview", None), hotel_id, check_in)
+
+
+@router.get("/preview/hotelier", response_model=S.PreviewHotelier, response_model_by_alias=True)
+def preview_hotelier(request: Request, hotel_id: Optional[str] = Query(default=None, alias="hotelId", max_length=200),
+                     check_in: Optional[str] = Query(default=None, alias="checkIn", max_length=20)) -> S.PreviewHotelier:
+    return preview_service.get_hotelier(_store(request), getattr(request.app.state, "preview", None), hotel_id, check_in)

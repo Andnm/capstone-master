@@ -75,11 +75,13 @@ def test_every_ts_interface_with_a_pydantic_twin_has_identical_keys():
 
 
 def test_key_endpoints_are_covered_by_the_comparison():
-    for name in ("DashboardConfig", "HotelsResponse", "ForecastResponse", "HotelierResponse", "ModelInfoResponse", "CompsetHotel", "GroupSummary", "HorizonModelInfo", "HotelierAlert"):
+    for name in ("DashboardConfig", "HotelsResponse", "ForecastResponse", "HotelierResponse", "ModelInfoResponse", "CompsetHotel", "GroupSummary", "HorizonModelInfo", "HotelierAlert",
+                 "PreviewInfo", "PreviewForecast", "PreviewHotelier", "PreviewDecision", "PreviewH14Comparison",
+                 "PreviewSignalFrequency", "PreviewSignalFrequencyAsOf", "PreviewSignalFrequencyValidation"):
         assert name in SHARED, name
 
 
-@pytest.mark.parametrize("name", ["WarningCode", "Direction", "InferenceMode", "PredictionMethod", "PredictionSource", "ClassifierReason"])
+@pytest.mark.parametrize("name", ["WarningCode", "Direction", "InferenceMode", "PredictionMethod", "PredictionSource", "ClassifierReason", "PreviewStatus", "PreviewSignalCode", "PreviewReason"])
 def test_string_enumerations_match(name):
     ts = literal_members(TYPES_TS.read_text(encoding="utf-8"), name)
     py = set(typing.get_args(getattr(S, name)))
@@ -107,7 +109,7 @@ def test_frontend_label_scanner_uses_the_same_banned_patterns_as_backend():
 
 # ---------------------------------------------------------------- A1 đệ quy: TypeScript compiler thật ↔ pydantic JSON schema (mọi tầng)
 SHAPE_SCRIPT = ROOT / "dashboard-frontend" / "scripts" / "ts-contract-shape.mjs"
-ROOTS = ["DashboardConfig", "HotelsResponse", "ForecastResponse", "HotelierResponse", "ModelInfoResponse"]
+ROOTS = ["DashboardConfig", "HotelsResponse", "ForecastResponse", "HotelierResponse", "ModelInfoResponse", "PreviewInfo", "PreviewForecast", "PreviewHotelier"]
 needs_node = pytest.mark.skipif(shutil.which("node") is None or not SHAPE_SCRIPT.exists() or not (ROOT / "dashboard-frontend" / "node_modules" / "typescript").exists(),
                                 reason="thiếu node/typescript của dashboard-frontend")
 

@@ -8,7 +8,7 @@
  */
 import { SCHEMA } from "./validate-schema";
 
-export type Endpoint = "config" | "hotels" | "forecast" | "hotelier" | "model-info";
+export type Endpoint = "config" | "hotels" | "forecast" | "hotelier" | "model-info" | "preview/info" | "preview/forecast" | "preview/hotelier";
 
 type Base = { nullable: boolean; optional?: boolean };
 export type Shape =
@@ -23,6 +23,13 @@ export const LENGTHS: Record<string, number> = {
   "horizons[].evidence.validationLiftPct": 3,
   "horizons[].evidence.testLiftPct": 3,
   "horizons[].routing[].ci95": 2,
+  "horizons[].validation.ci95Pct": 2,
+  "horizons[].test.ci95Pct": 2,
+  "decision.meanSavingCi95Vnd": 2,
+  "decision.differenceCi95Vnd": 2,
+  "h14Comparison.fixedCi95Pct": 2,
+  "h14Comparison.xgbCi95Pct": 2,
+  "h14Comparison.differenceCi95Vnd": 2,
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

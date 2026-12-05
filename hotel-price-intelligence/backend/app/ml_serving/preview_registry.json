@@ -1,0 +1,546 @@
+{
+ "schema": "ml-preview-registry-1",
+ "note": "Ghim cho snapshot XEM THỬ mô hình (không thuộc đường phục vụ mặc định). Mỗi tệp đúng đường dẫn tương đối workspace + sha256, kiểm trước khi đọc/nạp.",
+ "dataset": {
+  "id": "ds_20261201_off2",
+  "contract": {
+   "path": "outputs/datasets/ds_20261201_off2/dataset_contract.json",
+   "sha256": "359c3d9a175d73d624fb4934bd2d823ca80aa65b60c9f18a1ef0fdd572a213d4"
+  },
+  "samples": {
+   "path": "outputs/datasets/ds_20261201_off2/samples.parquet",
+   "sha256": "969ad1f2a7899fe15a9fcb3a0ae85d2040bacbdc84fd19d1fcc52ba5e59cfadb"
+  },
+  "rows": 403899
+ },
+ "coverage": {
+  "path": "outputs/final-retrain-20261130/b3/dossier/off1/sufficiency_report.json",
+  "sha256": "84ffaf7ed11209c532ef21e967fef8d4c351fee5bc7cea8c4036b4b95d66df24"
+ },
+ "decision": {
+  "path": "outputs/DecisionD0_20261205/validation/test_once/results_test.json",
+  "sha256": "cdeb0370c9cb44ab7ecaede0a47bbe67a6051281385241be82f340f40b81199d"
+ },
+ "trainedEnvironment": {
+  "python": "3.13.18",
+  "scikit-learn": "1.6.1",
+  "numpy": "2.1.3",
+  "pandas": "2.2.3",
+  "joblib": "1.6.0",
+  "xgboost": "3.4.1"
+ },
+ "validatedRuntime": {
+  "python": "3.13.9",
+  "scikit-learn": "1.7.2",
+  "numpy": "2.1.3",
+  "pandas": "2.3.3",
+  "joblib": "1.5.2",
+  "xgboost": "3.4.1"
+ },
+ "compatibility": {
+  "status": "preview_replay_checked",
+  "evidence": [
+   "discuss/model-preview-20261205/16-gpt-pass-v3-results-and-v4-design.md",
+   "full validation replay of every bundle at each build, tolerance 0.01 VND"
+  ]
+ },
+ "nullableFeatures": [
+  "days_since_last_price_change",
+  "discount_percent",
+  "free_cancellation",
+  "history_span_days",
+  "max_occupancy",
+  "price_lag_1",
+  "price_lag_14",
+  "price_lag_3",
+  "price_lag_7",
+  "price_max_trailing_14",
+  "price_min_trailing_14",
+  "price_rolling_mean_14",
+  "price_rolling_mean_7",
+  "price_rolling_std_7",
+  "price_velocity",
+  "price_vs_own_mean_30",
+  "room_area_m2",
+  "rooms_left"
+ ],
+ "extraLibs": [
+  {
+   "distribution": "xgboost",
+   "path": "hotel-price-intelligence/data/serving/libs/xgboost-3.4.1",
+   "version": "3.4.1",
+   "recordSha256": "d6591567b8005732bfa2d132bbc0dff34b43bf7d0cb25223b631f98f8a915ab5",
+   "wheelTag": "py3-none-win_amd64"
+  }
+ ],
+ "codeDependencies": [
+  {
+   "path": "hotel-price-intelligence/ml/regression/training/__init__.py",
+   "sha256": "9ca810b7690f9fe2809510d46bc125d38a9df3855dc150fdb8a44cc2c1a4814b"
+  },
+  {
+   "path": "hotel-price-intelligence/ml/regression/training/config.py",
+   "sha256": "0f034197cc8b7f25ad96fecbc8eee7a72a171ff20fe1c8f47ec51a740c7acdf2"
+  },
+  {
+   "path": "hotel-price-intelligence/ml/regression/training/encoder.py",
+   "sha256": "8b1c37890b217633ba2082289df07fea9cea0cbf8c68c302e23c05d6f3aebfcf"
+  },
+  {
+   "path": "hotel-price-intelligence/ml/regression/training/schema.py",
+   "sha256": "7f0e7dc7f84256f872367e043ab391e61cd3479aae182f4922bc4f27350ce590"
+  },
+  {
+   "path": "hotel-price-intelligence/ml/regression/training/v3_contract.py",
+   "sha256": "224c653c2bc282bbc98df9d4993877978d95455eea6f6d2fc432628c19cd0c62"
+  },
+  {
+   "path": "hotel-price-intelligence/ml/shared/dataset_builder/__init__.py",
+   "sha256": "71eac73ef024496b7a7143eecc021d6960d962b104eb79a7c5c05aa612ef3588"
+  },
+  {
+   "path": "hotel-price-intelligence/ml/shared/dataset_builder/feature_spec.py",
+   "sha256": "0605a93c940b52443bd44b512e231e88fb1800a813eb68596503e2f7e0f76872"
+  },
+  {
+   "path": "hotel-price-intelligence/ml/regression/v4/reg_v4/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "hotel-price-intelligence/ml/regression/v4/reg_v4/locks.py",
+   "sha256": "1121066c2bf11b3ff43716af740aaa20f62690411cbbbb54f40ecfa901cd088e"
+  },
+  {
+   "path": "hotel-price-intelligence/ml/evaluation/decision_d0.py",
+   "sha256": "2228f95e619f8c7df97a3312b81b1d23a84344854d7bc70dbc51eda5271963ce"
+  }
+ ],
+ "runs": {
+  "phaseD": {
+   "root": "outputs/PhaseD_pd3_20261204/PhaseD/phased_run_1",
+   "manifest": {
+    "path": "outputs/PhaseD_pd3_20261204/PhaseD/phased_run_1/run_manifest.json",
+    "sha256": "50cf59974946274abc23c3bf321169231a8ac81c21db8d85bcd66dbf9ad11f73"
+   },
+   "schema": "phase-d-run-1",
+   "lineage": "3f0b91b26bc8610af550fa2dd373746f8e31cf448846895c351f96c516fc0135"
+  },
+  "preview14": {
+   "root": "outputs/ModelPreview_pv1_20261205/ModelPreview_pv1/preview_run_1",
+   "manifest": {
+    "path": "outputs/ModelPreview_pv1_20261205/ModelPreview_pv1/preview_run_1/run_manifest.json",
+    "sha256": "b7fc29d5dce5f5b190d03cb6867f6e2cac0c869d5736aab8c55730b165681026"
+   },
+   "schema": "preview-x1-run-1",
+   "lineage": "4898fa354112ec0f326f9c3e28a55de3aebb71e4eb3afda8302fe7848f4a5d86"
+  }
+ },
+ "models": [
+  {
+   "horizon": 1,
+   "run": "phaseD",
+   "role": "champion_A",
+   "modelName": "xgb_abs-g13",
+   "family": "xgb_abs",
+   "kind": "xgb",
+   "spec": {
+    "path": "outputs/PhaseD_pd3_20261204/PhaseD/phased_run_1/h1/bundle/champion_A.spec.json",
+    "sha256": "d084fb812f30bd654a5381444a6ac357df1f6b72ba770caeb03e9d88ce2f01f0"
+   },
+   "model": {
+    "path": "outputs/PhaseD_pd3_20261204/PhaseD/phased_run_1/h1/bundle/champion_A.booster.json",
+    "sha256": "e05132b64c3634ef31f2689226d11a3796c6c741615653e594299bcf21a991c8"
+   },
+   "features": [
+    "inference_mode",
+    "city",
+    "max_occupancy",
+    "room_area_m2",
+    "breakfast_included",
+    "free_cancellation",
+    "current_price",
+    "price_lag_1",
+    "price_lag_3",
+    "price_lag_7",
+    "price_lag_14",
+    "price_rolling_mean_7",
+    "price_rolling_mean_14",
+    "price_rolling_std_7",
+    "price_velocity",
+    "price_min_trailing_14",
+    "price_max_trailing_14",
+    "price_vs_own_mean_30",
+    "days_since_last_price_change",
+    "history_observation_count",
+    "history_span_days",
+    "day_of_week",
+    "is_weekend",
+    "month",
+    "week_of_year",
+    "quarter",
+    "is_public_holiday",
+    "is_holiday_eve",
+    "days_to_nearest_holiday",
+    "is_tet_period",
+    "is_festival_period",
+    "lead_time",
+    "lead_time_bucket",
+    "is_last_minute",
+    "rooms_left",
+    "discount_percent"
+   ],
+   "encoderCategories": {
+    "city": [
+     "Hồ Chí Minh",
+     "Hà Nội",
+     "Vũng Tàu",
+     "Đà Lạt",
+     "Phú Quốc"
+    ],
+    "lead_time_bucket": [
+     "lt3",
+     "3-7",
+     "7-14",
+     "14-30",
+     "30-60",
+     "gt60"
+    ],
+    "inference_mode": [
+     "cold_start",
+     "history_enriched"
+    ]
+   },
+   "params": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.1,
+    "max_depth": 3,
+    "min_child_weight": 5,
+    "n_estimators": 300,
+    "reg_lambda": 10,
+    "subsample": 1.0
+   },
+   "sealed": {
+    "receipt": {
+     "path": "outputs/FinalBuild/Regression/run_1/h1_val_pred_receipt.json",
+     "sha256": "86d3544ec2021e1ed2b9a9a23b8498ef941cd77c968d49d872854200510f1886"
+    },
+    "predictions": {
+     "path": "outputs/FinalBuild/Regression/run_1/val_pred/h1/champion_A.parquet",
+     "sha256": "23d5a3d3dccd0b829b79bb98b8f9c82fd5fb4314329594c039f43e06da6136c3"
+    },
+    "receiptRole": "champion_A",
+    "rows": 80985,
+    "rowKeysSha256": "09f4fac33852ce624517b661bd735cdd50bf08281d15e3fceaecbae0a954fe73"
+   },
+   "report": {
+    "path": "outputs/FinalBuild/Regression/run_1/h1_report.json",
+    "sha256": "0f209295c9aaf12338da11d64fbe06c70ef9eccc535e8b7e80577e7440348081"
+   },
+   "validationKey": "xgb_abs-g13",
+   "testKey": "champion_A"
+  },
+  {
+   "horizon": 3,
+   "run": "phaseD",
+   "role": "champion_A",
+   "modelName": "xgb_abs-g04",
+   "family": "xgb_abs",
+   "kind": "xgb",
+   "spec": {
+    "path": "outputs/PhaseD_pd3_20261204/PhaseD/phased_run_1/h3/bundle/champion_A.spec.json",
+    "sha256": "9f2ce1f0d42a81d533462639064c477af60f723a0051410592454cbb416bb3db"
+   },
+   "model": {
+    "path": "outputs/PhaseD_pd3_20261204/PhaseD/phased_run_1/h3/bundle/champion_A.booster.json",
+    "sha256": "d3521a34e1763992c9ff65621bc443d905612a6380e7845691053bfaea94dc1a"
+   },
+   "features": [
+    "inference_mode",
+    "city",
+    "max_occupancy",
+    "room_area_m2",
+    "breakfast_included",
+    "free_cancellation",
+    "current_price",
+    "price_lag_1",
+    "price_lag_3",
+    "price_lag_7",
+    "price_lag_14",
+    "price_rolling_mean_7",
+    "price_rolling_mean_14",
+    "price_rolling_std_7",
+    "price_velocity",
+    "price_min_trailing_14",
+    "price_max_trailing_14",
+    "price_vs_own_mean_30",
+    "days_since_last_price_change",
+    "history_observation_count",
+    "history_span_days",
+    "day_of_week",
+    "is_weekend",
+    "month",
+    "week_of_year",
+    "quarter",
+    "is_public_holiday",
+    "is_holiday_eve",
+    "days_to_nearest_holiday",
+    "is_tet_period",
+    "is_festival_period",
+    "lead_time",
+    "lead_time_bucket",
+    "is_last_minute",
+    "rooms_left",
+    "discount_percent"
+   ],
+   "encoderCategories": {
+    "city": [
+     "Hồ Chí Minh",
+     "Hà Nội",
+     "Vũng Tàu",
+     "Đà Lạt",
+     "Phú Quốc"
+    ],
+    "lead_time_bucket": [
+     "lt3",
+     "3-7",
+     "7-14",
+     "14-30",
+     "30-60",
+     "gt60"
+    ],
+    "inference_mode": [
+     "cold_start",
+     "history_enriched"
+    ]
+   },
+   "params": {
+    "colsample_bytree": 1.0,
+    "learning_rate": 0.1,
+    "max_depth": 2,
+    "min_child_weight": 5,
+    "n_estimators": 200,
+    "reg_lambda": 10,
+    "subsample": 1.0
+   },
+   "sealed": {
+    "receipt": {
+     "path": "outputs/FinalBuild/Regression/run_1/h3_val_pred_receipt.json",
+     "sha256": "ba8d57b8cb2cf46930cb866f06c76914f8cd05066d3db21fd3baab1e6f4ca39d"
+    },
+    "predictions": {
+     "path": "outputs/FinalBuild/Regression/run_1/val_pred/h3/champion_A.parquet",
+     "sha256": "639679efd550571effaf72d832f639a2b2ac76eb090b8a9c76829338cf242457"
+    },
+    "receiptRole": "champion_A",
+    "rows": 65031,
+    "rowKeysSha256": "3bea7c7db78c386068e8705d9a1abb8a9ead25cd927ecf4c8d3e0d9767605b42"
+   },
+   "report": {
+    "path": "outputs/FinalBuild/Regression/run_1/h3_report.json",
+    "sha256": "8fb28523acb149b1332c99ccfa89bfef203de14e400544ad6ff7889008a8409b"
+   },
+   "validationKey": "xgb_abs-g04",
+   "testKey": "champion_A"
+  },
+  {
+   "horizon": 7,
+   "run": "phaseD",
+   "role": "champion_A",
+   "modelName": "hgb_l1-g15",
+   "family": "hgb_l1",
+   "kind": "hgb",
+   "spec": {
+    "path": "outputs/PhaseD_pd3_20261204/PhaseD/phased_run_1/h7/bundle/champion_A.spec.json",
+    "sha256": "f630e3420e720b1e0f75a0467264d41557fc51dd84c4bda9a25d88b56cda800f"
+   },
+   "model": {
+    "path": "outputs/PhaseD_pd3_20261204/PhaseD/phased_run_1/h7/bundle/champion_A.joblib",
+    "sha256": "c3bba9f2bd66201d35a22ac7ab283094d861ce6360cd9989fa907b499abceae8"
+   },
+   "features": [
+    "inference_mode",
+    "city",
+    "max_occupancy",
+    "room_area_m2",
+    "breakfast_included",
+    "free_cancellation",
+    "current_price",
+    "price_lag_1",
+    "price_lag_3",
+    "price_lag_7",
+    "price_lag_14",
+    "price_rolling_mean_7",
+    "price_rolling_mean_14",
+    "price_rolling_std_7",
+    "price_velocity",
+    "price_min_trailing_14",
+    "price_max_trailing_14",
+    "price_vs_own_mean_30",
+    "days_since_last_price_change",
+    "history_observation_count",
+    "history_span_days",
+    "day_of_week",
+    "is_weekend",
+    "month",
+    "week_of_year",
+    "quarter",
+    "is_public_holiday",
+    "is_holiday_eve",
+    "days_to_nearest_holiday",
+    "is_tet_period",
+    "is_festival_period",
+    "lead_time",
+    "lead_time_bucket",
+    "is_last_minute",
+    "rooms_left",
+    "discount_percent"
+   ],
+   "encoderCategories": {
+    "city": [
+     "Hồ Chí Minh",
+     "Hà Nội",
+     "Vũng Tàu",
+     "Đà Lạt",
+     "Phú Quốc"
+    ],
+    "lead_time_bucket": [
+     "lt3",
+     "3-7",
+     "7-14",
+     "14-30",
+     "30-60",
+     "gt60"
+    ],
+    "inference_mode": [
+     "cold_start",
+     "history_enriched"
+    ]
+   },
+   "params": {
+    "learning_rate": 0.03,
+    "max_depth": 3,
+    "max_iter": 150,
+    "min_samples_leaf": 50
+   },
+   "sealed": {
+    "receipt": {
+     "path": "outputs/FinalBuild/Regression/run_1_h7/h7_val_pred_receipt.json",
+     "sha256": "5efc762a9258ed341e02e220d0bcc4d6a62acf934fd0084c7f22e039a82b821b"
+    },
+    "predictions": {
+     "path": "outputs/FinalBuild/Regression/run_1_h7/val_pred/h7/champion_A.parquet",
+     "sha256": "334d4b8a0f58493d6f9fd7fa9c66595b73ccf718f8d1d84b9ca5c8c91599e467"
+    },
+    "receiptRole": "champion_A",
+    "rows": 40555,
+    "rowKeysSha256": "0b9bee39d42c4ee3fd0787192fb64ff12a9028e335b6ce1ed7137ca81590cbce"
+   },
+   "report": {
+    "path": "outputs/FinalBuild/Regression/run_1_h7/h7_report.json",
+    "sha256": "95305ce906a1882f66b49968c29d0d73f3cc14a90c92c23f852f1c5cf288c127"
+   },
+   "validationKey": "hgb_l1-g15",
+   "testKey": "champion_A"
+  },
+  {
+   "horizon": 14,
+   "run": "preview14",
+   "role": "pipeline_fixed",
+   "modelName": "hgb_l1_fixed",
+   "family": "hgb_l1",
+   "kind": "hgb",
+   "spec": {
+    "path": "outputs/ModelPreview_pv1_20261205/ModelPreview_pv1/preview_run_1/h14/bundle/pipeline_fixed.spec.json",
+    "sha256": "705631b406d667898db49005ee6dbf9c38524cd974088e17ffc5b6ae6a216af3"
+   },
+   "model": {
+    "path": "outputs/ModelPreview_pv1_20261205/ModelPreview_pv1/preview_run_1/h14/bundle/pipeline_fixed.joblib",
+    "sha256": "ed3322108f1a062c4eb86bf954ca680afb8d2478be7bb4534b79b8852c13ae9b"
+   },
+   "features": [
+    "inference_mode",
+    "city",
+    "max_occupancy",
+    "room_area_m2",
+    "breakfast_included",
+    "free_cancellation",
+    "current_price",
+    "price_lag_1",
+    "price_lag_3",
+    "price_lag_7",
+    "price_lag_14",
+    "price_rolling_mean_7",
+    "price_rolling_mean_14",
+    "price_rolling_std_7",
+    "price_velocity",
+    "price_min_trailing_14",
+    "price_max_trailing_14",
+    "price_vs_own_mean_30",
+    "days_since_last_price_change",
+    "history_observation_count",
+    "history_span_days",
+    "day_of_week",
+    "is_weekend",
+    "month",
+    "week_of_year",
+    "quarter",
+    "is_public_holiday",
+    "is_holiday_eve",
+    "days_to_nearest_holiday",
+    "is_tet_period",
+    "is_festival_period",
+    "lead_time",
+    "lead_time_bucket",
+    "is_last_minute",
+    "rooms_left",
+    "discount_percent"
+   ],
+   "encoderCategories": {
+    "city": [
+     "Hồ Chí Minh",
+     "Hà Nội",
+     "Vũng Tàu",
+     "Đà Lạt",
+     "Phú Quốc"
+    ],
+    "lead_time_bucket": [
+     "lt3",
+     "3-7",
+     "7-14",
+     "14-30",
+     "30-60",
+     "gt60"
+    ],
+    "inference_mode": [
+     "cold_start",
+     "history_enriched"
+    ]
+   },
+   "params": {
+    "learning_rate": 0.1,
+    "max_depth": 6,
+    "max_iter": 300,
+    "min_samples_leaf": 100
+   },
+   "sealed": {
+    "receipt": {
+     "path": "outputs/FinalBuild/Regression/run_1/h14_val_pred_receipt.json",
+     "sha256": "562da1633fe47f00ead6292ac4d82004d175526c5c79ddbf24e3a66164dab932"
+    },
+    "predictions": {
+     "path": "outputs/FinalBuild/Regression/run_1/val_pred/h14/pipeline__hgb_l1_fixed.parquet",
+     "sha256": "8c046facf3bb5dc2d103a44982c6815d5b6936bd2e28f3b0339adbb012d2fe49"
+    },
+    "receiptRole": "pipeline:hgb_l1_fixed",
+    "rows": 11795,
+    "rowKeysSha256": "a2663a54e9a401db991baa103d36e66de86ca06bc17e4f8a0fd43b71b57591ed"
+   },
+   "report": {
+    "path": "outputs/FinalBuild/Regression/run_1/h14_report.json",
+    "sha256": "c42d233834b706977e96186a8cd36911c9069d2d123cdc999a295c8b3747a387"
+   },
+   "validationKey": "hgb_l1_fixed",
+   "testKey": "pipeline:hgb_l1_fixed"
+  }
+ ]
+}

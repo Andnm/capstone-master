@@ -138,6 +138,89 @@ def write_snapshot(root: Path, *, pairs: list[dict[str, Any]] | None = None, hot
     return directory
 
 
+PREVIEW_ID = "preview-v1-2026-10-04-0badc0de"
+OTHER_PREVIEW_ID = "preview-v1-2026-10-04-0ddba115"
+PREVIEW_PCT = {1: 0.5, 3: 1.0, 7: 3.0, 14: 5.0}                                      # % đổi giá mặc định của bản xem thử tổng hợp
+
+
+def preview_evaluation(pairs: list[dict[str, Any]] = (), data_as_of: str = "2026-10-04") -> dict[str, Any]:
+    """Số đánh giá tổng hợp, tự nhất quán; số đếm tín hiệu tại as-of lấy từ `pairs` của chính bản xem thử."""
+    codes = [(p["leadDays"], p["signal"]["code"]) for p in pairs]
+    as_of = {"date": data_as_of, "rows": sum(lead >= 1 and code != "insufficient" for lead, code in codes), "wait": sum(code == "wait" for _, code in codes),
+             "insufficient": sum(code == "insufficient" for _, code in codes)}
+
+    def lift(rows: int, days: int) -> dict[str, Any]:
+        return {"liftPct": 1.5, "ci95Pct": [-0.5, 3.5], "rows": rows, "hotels": 30, "days": days, "maeVnd": 98_500.0, "persistenceMaeVnd": 100_000.0}
+
+    def info(h: int, name: str, status: str) -> dict[str, Any]:
+        return {"horizon": h, "modelName": name, "family": name.split("-")[0], "status": status, "validation": lift(500, 20), "test": lift(480, 7 if h == 14 else 20)}
+
+    return {"schema": "preview-evaluation-2", "signalFrequency": {"asOf": as_of, "validation": {"windowStart": "2026-09-28", "windowEnd": "2026-10-03", "rows": 400, "wait": 8}},
+            "trainStart": "2026-08-21", "trainEnd": "2026-09-21",
+            "horizons": [info(1, "xgb_abs-g13", "trial"), info(3, "xgb_abs-g04", "trial"), info(7, "hgb_l1-g15", "exploratory"), info(14, "hgb_l1_fixed", "fixed_not_tuned")],
+            "decision": {"horizons": [1, 3], "thresholdPct": 2.0, "windowStart": "2026-11-10", "windowEnd": "2026-11-30", "series": 900, "waited": 9, "resolved": 897, "hotels": 30,
+                         "meanSavingVnd": 1500.0, "meanSavingCi95Vnd": [100.0, 4000.0], "medianSavingVnd": 0.0, "commonWithMean7": 890,
+                         "meanDifferenceVsMean7Vnd": -4200.0, "differenceCi95Vnd": [-7000.0, -1700.0]},
+            "h14Comparison": {"split": "validation", "rows": 500, "hotels": 30, "days": 7, "persistenceMaeVnd": 100_000.0, "fixedModel": "hgb_l1_fixed", "fixedMaeVnd": 99_000.0,
+                              "fixedLiftPct": 1.0, "fixedCi95Pct": [-1.0, 3.0], "xgbModel": "xgb_abs-g04", "xgbSourceHorizon": 3, "xgbMaeVnd": 104_000.0, "xgbLiftPct": -4.0,
+                              "xgbCi95Pct": [-8.0, 0.0], "differenceVnd": -5000.0, "differenceCi95Vnd": [-8000.0, -1500.0]}}
+
+
+def preview_signal(lead: int, current: float, horizons: dict[str, Any]) -> dict[str, Any]:
+    """Cài đặt ĐỘC LẬP của luật tín hiệu (không dùng mã sản phẩm), cho fixture."""
+    needed = [h for h in (1, 3) if h <= lead]
+    if any(str(h) not in horizons for h in needed):
+        return {"code": "insufficient", "horizons": needed}
+    wait = any((horizons[str(h)]["predictedPrice"] - current) / current < -0.02 for h in needed)
+    return {"code": "wait" if wait else "book", "horizons": needed}
+
+
+def preview_pairs(base_pairs: list[dict[str, Any]], *, price=None, seen=None) -> list[dict[str, Any]]:
+    """`price(pair, h)` -> giá dự báo hoặc None (bỏ mốc đó); `seen(pair, h)` -> hotelSeenInTrain."""
+    from app.dashboard.rules import direction_from_pct, pct_change
+
+    price = price or (lambda p, h: p["currentPrice"] * (1 + PREVIEW_PCT[h] / 100.0))
+    out = []
+    for p in base_pairs:
+        current, lead, horizons = p["currentPrice"], p["leadDays"], {}
+        for h in (1, 3, 7, 14):
+            value = price(p, h) if h <= lead else None
+            if value is None:
+                continue
+            pct = pct_change(current, value)
+            horizons[str(h)] = {"predictedPrice": value, "expectedDelta": value - current, "expectedPctChange": pct, "direction": direction_from_pct(pct),
+                                "hotelSeenInTrain": True if seen is None else seen(p, h), "targetObservationDate": f"2026-10-{4 + h:02d}"}
+        out.append({"hotelId": p["hotelId"], "checkIn": p["checkIn"], "recordId": p["recordId"], "currentPrice": current, "leadDays": lead, "horizons": horizons,
+                    "signal": preview_signal(lead, current, horizons)})
+    return out
+
+
+def write_preview(root: Path, base, *, price=None, seen=None, mutate=None, preview_id: str = PREVIEW_ID) -> Path:
+    """Bản xem thử TỔNG HỢP cho một `SnapshotStore` nền. `mutate(manifest, predictions, evaluation)` sửa nội dung TRƯỚC khi băm (giả mạo tự nhất quán)."""
+    from app.dashboard import preview_rules
+
+    pairs = preview_pairs(base.pairs, price=price, seen=seen)
+    predictions = {"schema": "preview-predictions-1", "dataAsOf": base.data_as_of, "pairs": pairs}
+    evaluation = preview_evaluation(pairs, base.data_as_of)
+    manifest = {"schema": preview_rules.SNAPSHOT_SCHEMA, "previewId": preview_id, "dataAsOf": base.data_as_of, "baseSnapshotId": base.snapshot_id,
+                "baseManifestSha256": sha((base.root / "manifest.json").read_bytes()), "semanticConfig": preview_rules.semantic_config(),
+                "counts": {"pairs": len(pairs), "forecasts": {str(h): sum(str(h) in p["horizons"] for p in pairs) for h in (1, 3, 7, 14)}}}
+    if mutate:
+        mutate(manifest, predictions, evaluation)
+    directory = root / preview_id
+    directory.mkdir(parents=True)
+    files = {}
+    for name, payload in (("predictions.json", predictions), ("evaluation.json", evaluation)):
+        data = canonical(payload)
+        (directory / name).write_bytes(data)
+        files[name] = {"sha256": sha(data), "bytes": len(data)}
+    manifest["files"] = files
+    manifest_bytes = json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True).encode("utf-8")
+    (directory / "manifest.json").write_bytes(manifest_bytes)
+    (root / "CURRENT.json").write_text(json.dumps({"previewId": preview_id, "manifestSha256": sha(manifest_bytes)}), encoding="utf-8")
+    return directory
+
+
 class SyncClient:
     """Client đồng bộ mỏng trên httpx.ASGITransport (starlette 0.35 TestClient hỏng với httpx >= 0.28). Mỗi request chạy trong event loop riêng; lỗi ứng dụng trả 500 như server thật."""
 
