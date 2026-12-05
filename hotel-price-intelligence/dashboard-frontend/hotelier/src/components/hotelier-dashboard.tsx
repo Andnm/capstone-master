@@ -5,7 +5,8 @@ import { ArrowDownWideNarrow, ArrowUpWideNarrow, CalendarDays, ChartNoAxesColumn
 import { fetchEndpoint, getHotels } from "@/lib/api";
 import { fullDate, gapText, longDate, pct, reviewText, shortDate, vnd } from "@/lib/format";
 import { alertsPanel } from "../lib/hotelier-view";
-import { horizonLabel, L } from "@/lib/labels";
+import { holidaysOn } from "@/lib/holidays";
+import { holidayContextText, horizonLabel, isBaselineForecast, L } from "@/lib/labels";
 import { useApi } from "@/lib/use-api";
 import type { CompsetHotel, HotelierResponse, HotelsResponse, HotelWithCheckIns } from "@/types";
 import { CheckInChart } from "./check-in-chart";
@@ -66,8 +67,11 @@ function HotelierResult({ data, sort, onSort }: { data: HotelierResponse; sort: 
   const sortIcon = sort.ascending ? <ArrowDownWideNarrow size={14} aria-hidden="true" /> : <ArrowUpWideNarrow size={14} aria-hidden="true" />;
   const vs = data.anchor.pctVsGroupMedian;
   const alerts = alertsPanel(data);
+  const baseline = data.anchorForecast !== null && isBaselineForecast(data.anchorForecast);
+  const holiday = holidayContextText(holidaysOn(data.checkIn, data.anchor.city));
   return <>
     <div className="context-line"><span>{fullDate(data.checkIn)}</span><span className="context-status">{data.anchor.name} · <MapPin size={13} aria-hidden="true" /> {data.anchor.city} · Dữ liệu tới {longDate(data.dataAsOf)}</span></div>
+    {holiday && <p className="field-hint">{holiday}</p>}
     {g.insufficient && <p className="error-message" role="status">{g.reason === "anchor_review_missing" ? L.anchorReviewMissing : L.groupInsufficient} (n = {g.n})</p>}
     <section className="kpi-grid" aria-label="Chỉ số vị thế giá">
       <Kpi icon={<Wallet size={18} />} label={L.kpiYourPrice} value={vnd(data.anchor.currentPrice)} note="Giá niêm yết đã quan sát / phòng / đêm" primary />
@@ -78,8 +82,8 @@ function HotelierResult({ data, sort, onSort }: { data: HotelierResponse; sort: 
     <div className="market-grid">
       <section className="panel chart-panel"><div className="section-title"><div><span className="section-kicker">MẶT BẰNG GIÁ</span><h2>Giá niêm yết đã quan sát theo ngày check-in</h2><p>Các ngày được hỗ trợ của khách sạn · VND / phòng / đêm</p></div></div>
         <CheckInChart points={data.checkInPrices} /><p className="chart-note">So sánh ngày lưu trú tại ngày dữ liệu, không phải ước lượng. Điều kiện phòng/giá có thể khác nhau.</p></section>
-      <section className="panel forecast-panel"><div className="section-title"><div><span className="section-kicker">ƯỚC LƯỢNG THĂM DÒ</span><h2>Thay đổi ước lượng của nhóm so sánh</h2><p>Trung vị theo từng khách sạn, cùng ngày check-in {shortDate(data.checkIn)}</p></div></div>
-        {g.perHorizon.length === 0 ? <p className="muted">{g.insufficient ? L.groupInsufficient : L.noData}</p>
+      <section className="panel forecast-panel"><div className="section-title"><div><span className="section-kicker">{baseline ? "MỐC THAM CHIẾU" : "ƯỚC LƯỢNG THĂM DÒ"}</span><h2>{baseline ? L.baselineGroupTitle : "Thay đổi ước lượng của nhóm so sánh"}</h2><p>{baseline ? "Giá ở mỗi mốc là giá quan sát gần nhất" : "Trung vị theo từng khách sạn"}, cùng ngày check-in {shortDate(data.checkIn)}</p></div></div>
+        {baseline ? <p className="muted">{L.baselineNoGroupEstimate}</p> : g.perHorizon.length === 0 ? <p className="muted">{g.insufficient ? L.groupInsufficient : L.noData}</p>
           : <ul className="group-forecast">{g.perHorizon.map((h) => <li key={h.horizon}><strong>{horizonLabel(h.horizon)}</strong><span>n = {h.nMatched} (mô hình {h.nModel} · giữ giá {h.nPersistence})</span>
             <span>Trung vị giá hiện tại {vnd(h.currentMedianPrice)} → trung vị giá ước lượng {vnd(h.predictedMedianPrice)}</span><span>Trung vị % thay đổi: <b>{pct(h.medianPctChange)}</b></span></li>)}</ul>}
         {data.anchorForecast && <div className="anchor-forecast"><div className="forecast-meta"><span>Khách sạn của bạn</span><ModeBadge mode={data.anchorForecast.inferenceMode} /></div><ForecastCards forecast={data.anchorForecast} /></div>}
@@ -98,10 +102,10 @@ function HotelierResult({ data, sort, onSort }: { data: HotelierResponse; sort: 
           <div className="competitor-card-price"><strong>{vnd(h.currentPrice)}</strong></div><div className="competitor-card-stats"><span>So với trung vị <strong>{pctOrDash(h.pctVsGroupMedian)}</strong></span><span>7 ngày <strong>{pctOrDash(h.change7DaysPct)}</strong></span></div></article>)}</div>
         <p className="table-note"><Info size={14} aria-hidden="true" />{L.groupNote} {L.noSoldOut}</p>
       </section>
-      <aside className="panel alerts-panel"><div className="section-title"><div><span className="section-kicker">ĐÁNG CHÚ Ý</span><h2>Tín hiệu <span className="count-badge">{alerts.badge}</span></h2><p>Luật so sánh trên giá đã quan sát và ước lượng thăm dò</p></div></div>
+      <aside className="panel alerts-panel"><div className="section-title"><div><span className="section-kicker">ĐÁNG CHÚ Ý</span><h2>Tín hiệu <span className="count-badge">{alerts.badge}</span></h2><p>{baseline ? L.baselineAlertsSub : "Luật so sánh trên giá đã quan sát và ước lượng thăm dò"}</p></div></div>
         {alerts.message !== null ? <p className="muted">{alerts.message}</p> : <ul className="alert-list">{data.alerts.map((a) => <li key={a.id}><span className={`alert-icon ${a.severity}`}>{a.severity === "attention" ? <CircleAlert size={18} aria-hidden="true" /> : <Info size={18} aria-hidden="true" />}</span>
           <div><span className={`severity-label ${a.severity}`}>{a.severity === "attention" ? "Lưu ý" : "Thông tin"}</span><h3>{a.title}</h3><p>{a.description}</p></div></li>)}</ul>}
-        <div className="aside-note">{L.alertsNote} <Link href="/model" className="inline-link">{L.aboutModelCta}</Link>.</div>
+        <div className="aside-note">{L.alertsNote} <Link href="/model" className="inline-link">{baseline ? L.baselineAboutCta : L.aboutModelCta}</Link>.</div>
       </aside>
     </div>
   </>;

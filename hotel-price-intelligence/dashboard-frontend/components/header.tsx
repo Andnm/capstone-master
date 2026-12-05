@@ -13,6 +13,7 @@ export function Header({ audience }: { audience: "hotelier" | "customer" }) {
   const isHotelier = audience === "hotelier";
   const AudienceIcon = isHotelier ? Building2 : Compass;
   const asOf = snapshot.status === "ready" ? snapshot.data.snapshot.dataAsOf : null;
+  const baseline = snapshot.status === "ready" && snapshot.data.snapshot.predictionSource === "persistence_baseline";
   return <header className="site-header">
     <div className="header-inner">
       <Link href="/" className="brand" aria-label="RateScope — trang chủ">
@@ -27,7 +28,7 @@ export function Header({ audience }: { audience: "hotelier" | "customer" }) {
     </div>
     <div className={`sample-banner ${snapshot.status === "error" ? "banner-error" : ""}`} role="status">
       {snapshot.status === "error" ? <><CircleAlert size={14} aria-hidden="true" /><span>{snapshot.error.message}</span><button type="button" className="link-button" onClick={snapshot.reload}>{L.retry}</button></>
-        : asOf ? <><FlaskConical size={14} aria-hidden="true" /><span>{stalenessBanner(asOf, daysSince(asOf))}</span></>
+        : asOf ? <><FlaskConical size={14} aria-hidden="true" /><span>{stalenessBanner(asOf, daysSince(asOf), baseline)}</span></>
         : <span>{L.loading}</span>}
     </div>
   </header>;

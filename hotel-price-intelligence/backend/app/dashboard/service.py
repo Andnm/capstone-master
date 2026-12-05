@@ -68,8 +68,9 @@ def _long_date(iso_date: str) -> str:
 
 def _snapshot_info(store: SnapshotStore) -> S.SnapshotInfo:
     m = store.manifest
-    return S.SnapshotInfo(snapshot_id=m["snapshotId"], data_as_of=m["dataAsOf"], generated_at=m["generatedAt"], claim_level=m["claimLevel"],
-                          dataset_versions=m["datasetVersions"], label=labels.render("snapshot_label", data_as_of=_long_date(m["dataAsOf"])))
+    label_id = "snapshot_label_baseline" if store.is_baseline else "snapshot_label"
+    return S.SnapshotInfo(snapshot_id=m["snapshotId"], data_as_of=m["dataAsOf"], generated_at=m["generatedAt"], claim_level=m["claimLevel"], prediction_source=store.prediction_source,
+                          dataset_versions=m["datasetVersions"], label=labels.render(label_id, data_as_of=_long_date(m["dataAsOf"])))
 
 
 def _classifier_capability(store: SnapshotStore) -> dict[str, Any]:
@@ -117,11 +118,14 @@ def _forecast(store: SnapshotStore, pair: dict[str, Any]) -> S.ForecastResponse:
                                        expected_pct_change=pair["horizons"][str(h)]["expectedPctChange"], direction=pair["horizons"][str(h)]["direction"],
                                        target_observation_date=pair["horizons"][str(h)]["targetObservationDate"]) for h in served]
     warnings: list[S.ApiWarning] = []
-    if pair["inferenceMode"] == "cold_start":
-        warnings.append(S.ApiWarning(code="cold_start_preliminary", message=labels.render("cold_start_preliminary")))
-    for h in served:
-        if pair["horizons"][str(h)]["method"] == "persistence":
-            warnings.append(S.ApiWarning(code="persistence_routed", message=labels.render("persistence_routed", horizon=h)))
+    if store.is_baseline:                                                     # không có mô hình: không nói "đánh giá sơ bộ" hay "mô hình không được bật"
+        warnings.append(S.ApiWarning(code="persistence_baseline", message=labels.render("persistence_baseline")))
+    else:
+        if pair["inferenceMode"] == "cold_start":
+            warnings.append(S.ApiWarning(code="cold_start_preliminary", message=labels.render("cold_start_preliminary")))
+        for h in served:
+            if pair["horizons"][str(h)]["method"] == "persistence":
+                warnings.append(S.ApiWarning(code="persistence_routed", message=labels.render("persistence_routed", horizon=h)))
     hotel = _hotel(store, pair["hotelId"])
     if not store.hotels[pair["hotelId"]].get("metadata"):
         warnings.append(S.ApiWarning(code="metadata_missing", message=labels.render("metadata_missing")))
@@ -137,7 +141,8 @@ def _forecast(store: SnapshotStore, pair: dict[str, Any]) -> S.ForecastResponse:
         snapshot_id=store.snapshot_id, data_as_of=store.data_as_of, hotel=hotel, check_in=pair["checkIn"], lead_days=pair["leadDays"], current_price=pair["currentPrice"],
         current_observed_at=pair["currentObservedAt"], inference_mode=pair["inferenceMode"], history_observation_count=pair["historyObservationCount"],
         history_span_days=pair["historySpanDays"], room_summary=S.RoomSummary(max_occupancy=room["maxOccupancy"], area_m2=room["areaM2"], breakfast_included=room["breakfastIncluded"], free_cancellation=room["freeCancellation"]),
-        evidence=S.Evidence(level="dev_exploratory", claim="exploratory"), supported_horizons=served, unsupported_horizons=unsupported, predictions=predictions,
+        evidence=S.Evidence(level="baseline_only", claim="none") if store.is_baseline else S.Evidence(level="dev_exploratory", claim="exploratory"),
+        supported_horizons=served, unsupported_horizons=unsupported, predictions=predictions,
         classifier=S.ClassifierBlock(available=cap["available"], reason=cap["reason"], results=results, claim="none"), warnings=warnings,
         history=[S.HistoryPoint(date=d, price=p) for d, p in store.history[pair["canonicalSeriesId"]]],
         provenance=S.Provenance(canonical_series_id=pair["canonicalSeriesId"], record_id=pair["recordId"], bundles=bundles))
@@ -254,7 +259,30 @@ def _triple(values: list[float]) -> list[float]:
     return [round(100.0 * v, 4) for v in values]
 
 
+def _compset_rules() -> list[S.RuleInfo]:
+    return [
+        S.RuleInfo(name="position_alert", description=labels.render("rule_position_alert", threshold=labels.fmt_plain(rules.POSITION_ALERT_PCT)), threshold=rules.POSITION_ALERT_PCT),
+        S.RuleInfo(name="group", description=labels.render("rule_group", max_peers=rules.MAX_PEERS, min_n=rules.MIN_GROUP_SIZE), threshold=float(rules.MIN_GROUP_SIZE)),
+    ]
+
+
+def _model_info_notes(store: SnapshotStore, *first: str) -> list[str]:
+    exported = _vn_date((store.manifest.get("hotelsMeta") or {}).get("exportedAtUtc"))
+    return [labels.render(key) for key in (*first, "note_snapshot_scope")] + \
+           [labels.render("metadata_date_note", exported_at=exported), labels.render("no_soldout"), labels.render("not_booking_site")]
+
+
+def _baseline_model_info(store: SnapshotStore) -> S.ModelInfoResponse:
+    """Không mô hình: không bảng bằng chứng, không phân loại, chỉ các luật so sánh trên giá đã quan sát."""
+    cap = _classifier_capability(store)
+    return S.ModelInfoResponse(snapshot=_snapshot_info(store), horizons=[], unsupported_horizons=[S.UnsupportedHorizonConfig(horizon=h, reason="model_not_available") for h, _ in UNSUPPORTED],
+                               classifier=S.ClassifierModelInfo(available=False, reason=cap["reason"], claim="none", note=labels.render("classifier_baseline"), horizons=[]),
+                               rules=_compset_rules(), notes=_model_info_notes(store, "note_baseline_meaning", "note_baseline_models"))
+
+
 def get_model_info(store: SnapshotStore) -> S.ModelInfoResponse:
+    if store.is_baseline:
+        return _baseline_model_info(store)
     info = store.model_info
     horizons = []
     for item in info["horizons"]:
@@ -281,14 +309,12 @@ def get_model_info(store: SnapshotStore) -> S.ModelInfoResponse:
     classifier = S.ClassifierModelInfo(available=cap["available"], reason=cap["reason"], claim="none",
                                        note=labels.render("classifier_note") if cap["available"] else labels.render("classifier_missing"),
                                        horizons=[S.ClassifierHorizonModelInfo(**{**h, "limitations": cls_limits}) for h in cls.get("horizons", [])] if cap["available"] else [])
+    position, group = _compset_rules()
     rule_infos = [
         S.RuleInfo(name="direction", description=labels.render("rule_direction", threshold=labels.fmt_plain(rules.DIRECTION_THRESHOLD_PCT)), threshold=rules.DIRECTION_THRESHOLD_PCT),
-        S.RuleInfo(name="position_alert", description=labels.render("rule_position_alert", threshold=labels.fmt_plain(rules.POSITION_ALERT_PCT)), threshold=rules.POSITION_ALERT_PCT),
+        position,
         S.RuleInfo(name="market_alert", description=labels.render("rule_market_alert", threshold=labels.fmt_plain(rules.MARKET_ALERT_PCT), min_n=rules.MIN_GROUP_SIZE), threshold=rules.MARKET_ALERT_PCT),
-        S.RuleInfo(name="group", description=labels.render("rule_group", max_peers=rules.MAX_PEERS, min_n=rules.MIN_GROUP_SIZE), threshold=float(rules.MIN_GROUP_SIZE)),
+        group,
     ]
-    exported = _vn_date((store.manifest.get("hotelsMeta") or {}).get("exportedAtUtc"))
-    notes = [labels.render("note_meaning"), labels.render("note_unsupported_horizon"), labels.render("note_snapshot_scope"),
-             labels.render("metadata_date_note", exported_at=exported), labels.render("no_soldout"), labels.render("not_booking_site")]
     return S.ModelInfoResponse(snapshot=_snapshot_info(store), horizons=horizons, unsupported_horizons=[S.UnsupportedHorizonConfig(horizon=h, reason="model_not_available") for h, _ in UNSUPPORTED],
-                               classifier=classifier, rules=rule_infos, notes=notes)
+                               classifier=classifier, rules=rule_infos, notes=_model_info_notes(store, "note_meaning", "note_unsupported_horizon"))

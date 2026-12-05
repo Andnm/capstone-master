@@ -1,7 +1,7 @@
 "use client";
 import { getModelInfo } from "@/lib/api";
 import { longDate, pct, vnDateTime } from "@/lib/format";
-import { horizonLabel, L, modeText } from "@/lib/labels";
+import { horizonLabel, L, modeText, unsupportedText } from "@/lib/labels";
 import { useApi } from "@/lib/use-api";
 import type { ClassifierHorizonModelInfo, HorizonModelInfo, ModelInfoResponse } from "@/types";
 import { ErrorBlock, LoadingBlock } from "./state-views";
@@ -10,9 +10,10 @@ const triple = (v: number[]) => `${pct(v[0])} (CI95 theo khách sạn ${pct(v[1]
 
 export function ModelInfoView() {
   const state = useApi<ModelInfoResponse>("model-info", (signal) => getModelInfo(signal));
+  const baseline = state.status === "ready" && state.data.snapshot.predictionSource === "persistence_baseline";
   return <div className="dashboard">
-    <section className="page-heading"><div><div className="eyebrow"><span className="small-line" />VỀ MÔ HÌNH</div><h1>Bằng chứng và giới hạn.</h1>
-      <p>Mô hình thử nghiệm (dev) · số liệu sao chép từ báo cáo huấn luyện đã ghim hash, không tính lại.</p></div></section>
+    <section className="page-heading"><div><div className="eyebrow"><span className="small-line" />VỀ MÔ HÌNH</div><h1>{baseline ? L.baselineModelHeading : "Bằng chứng và giới hạn."}</h1>
+      {state.status === "ready" && <p>{baseline ? L.baselineModelSub : "Mô hình thử nghiệm (dev) · số liệu sao chép từ báo cáo huấn luyện đã ghim hash, không tính lại."}</p>}</div></section>
     {state.status === "loading" && <LoadingBlock />}
     {state.status === "error" && <ErrorBlock error={state.error} onRetry={state.reload} />}
     {state.status === "ready" && <ModelInfoBody info={state.data} />}
@@ -32,10 +33,10 @@ function ModelInfoBody({ info }: { info: ModelInfoResponse }) {
       <ul className="note-list">{info.notes.map((n) => <li key={n}>{n}</li>)}</ul></section>
     {info.horizons.map((h) => <HorizonCard key={h.horizon} h={h} />)}
     <section className="panel"><div className="section-title"><div><span className="section-kicker">MỐC CHƯA HỖ TRỢ</span><h2>{L.unsupportedPanel}</h2></div></div>
-      <ul className="note-list">{info.unsupportedHorizons.map((u) => <li key={u.horizon}>Chưa có mô hình cho {u.horizon} ngày.</li>)}</ul></section>
-    <section className="panel"><div className="section-title"><div><span className="section-kicker">{L.classifierTitle.toUpperCase()}</span><h2>Lớp hướng giá (phụ)</h2></div></div>
+      <ul className="note-list">{info.unsupportedHorizons.map((u) => <li key={u.horizon}>{unsupportedText(u, info.snapshot.predictionSource === "persistence_baseline")}</li>)}</ul></section>
+    {info.snapshot.predictionSource === "model_bundle" && <section className="panel"><div className="section-title"><div><span className="section-kicker">{L.classifierTitle.toUpperCase()}</span><h2>Lớp hướng giá (phụ)</h2></div></div>
       <p>{info.classifier.note}</p>
-      {info.classifier.available && info.classifier.horizons.map((c) => <ClassifierCard key={c.horizon} c={c} />)}</section>
+      {info.classifier.available && info.classifier.horizons.map((c) => <ClassifierCard key={c.horizon} c={c} />)}</section>}
     <section className="panel"><div className="section-title"><div><span className="section-kicker">LUẬT</span><h2>Quy tắc hiển thị</h2></div></div>
       <ul className="note-list">{info.rules.map((r) => <li key={r.name}>{r.description}</li>)}</ul></section>
   </div>;

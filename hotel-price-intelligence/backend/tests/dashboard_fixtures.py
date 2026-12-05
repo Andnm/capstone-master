@@ -87,18 +87,35 @@ def with_classifier(pairs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{**p, "classifier": {h: labels[h] for h in p["horizons"]}} for p in pairs]
 
 
+BASELINE_ID = "serve-v2-2026-10-04-abcdef12"
+
+
+def as_baseline(pairs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Đổi mọi mốc thành giữ nguyên giá quan sát (đúng dạng builder `--baseline-only` phát ra)."""
+    def keep(price: float, item: dict[str, Any]) -> dict[str, Any]:
+        return {**item, "method": "persistence", "routingReason": "baseline_only", "predictedPrice": price, "expectedDelta": 0.0, "expectedPctChange": 0.0, "direction": "stable"}
+
+    return [{**p, "horizons": {h: keep(p["currentPrice"], item) for h, item in p["horizons"].items()}} for p in pairs]
+
+
 def write_snapshot(root: Path, *, pairs: list[dict[str, Any]] | None = None, hotels: list[dict[str, Any]] | None = None, classifier_available: bool = False,
-                   schema: str = "serving-snapshot-2", snapshot_id: str = SNAPSHOT_ID, drop_files: tuple[str, ...] = (), semantic: dict | None = None) -> Path:
+                   schema: str = "serving-snapshot-2", snapshot_id: str = SNAPSHOT_ID, drop_files: tuple[str, ...] = (), semantic: dict | None = None,
+                   baseline: bool = False, manifest_overrides: dict[str, Any] | None = None) -> Path:
     if pairs is None or hotels is None:
         pairs, hotels = default_world()
+        if baseline:
+            pairs = as_baseline(pairs)
     if classifier_available:
         pairs = with_classifier(pairs)
+    if baseline and snapshot_id == SNAPSHOT_ID:
+        snapshot_id = BASELINE_ID
     history = {p["canonicalSeriesId"]: [["2026-09-27", p["currentPrice"] * 0.98], ["2026-10-02", p["currentPrice"] * 0.99], ["2026-10-04", p["currentPrice"]]] for p in pairs}
     root.mkdir(parents=True, exist_ok=True)
     directory = root / snapshot_id
     directory.mkdir()
     payloads = {"catalog.json": {"schema": "serving-catalog-1", "dataAsOf": AS_OF, "pairs": pairs}, "history.json": history, "hotels.json": {"schema": "serving-hotels-1", "hotels": hotels},
-                "modelinfo.json": model_info(classifier_available)}
+                "modelinfo.json": {"schema": "serving-modelinfo-1", "horizons": [], "classifier": {"available": False, "reason": "not_validated", "horizons": []}} if baseline
+                else model_info(classifier_available)}
     files = {}
     for name, payload in payloads.items():
         data = canonical(payload)
@@ -111,6 +128,10 @@ def write_snapshot(root: Path, *, pairs: list[dict[str, Any]] | None = None, hot
                 "hotelsMeta": {"exportedAtUtc": "2026-10-22T17:51:57Z", "hotelsSha256": "f" * 64, "rowCount": len(hotels)}, "files": files,
                 "semanticConfig": semantic if semantic is not None else __import__("app.dashboard.rules", fromlist=["semantic_config"]).semantic_config(),
                 "builder": {"version": "test", "codeSha256": "0" * 64}}
+    if baseline:
+        manifest.update({"claimLevel": "baseline_only_retrospective", "bundles": [], "datasetVersions": {"h1": "ds_test_off", "h3": "ds_test_off"},
+                         "capabilities": {"horizons": [1, 3], "classifier": {"available": False, "reason": "not_validated"}, "predictionSource": "persistence_baseline"}})
+    manifest.update(manifest_overrides or {})
     manifest_bytes = json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True).encode("utf-8")
     (directory / "manifest.json").write_bytes(manifest_bytes)
     (root / "CURRENT.json").write_text(json.dumps({"snapshotId": snapshot_id, "manifestSha256": sha(manifest_bytes)}), encoding="utf-8")

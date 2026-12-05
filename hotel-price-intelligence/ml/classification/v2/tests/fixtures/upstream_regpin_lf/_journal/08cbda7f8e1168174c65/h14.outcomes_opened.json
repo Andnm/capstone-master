@@ -1,0 +1,28 @@
+{
+ "attempt": "0c6e35eb18c84ecaa3eff9fe6d4fecce",
+ "files": {
+  "h14_eval_lock.json": "34a1921e9dd13afa38d0787252745a773db8af1d45154027e3d701e417bd8c26",
+  "h14_test_lock.json": "b6fc4af8e474f391ef0bfc28fc8c7497f194908cc52824ffb17578abc4398f1c",
+  "h14_test_pred_receipt.json": "679a9570361e255d9f9d509144333ac1acd6955e44c7155cf8462e9827147ea7",
+  "h14_tune_lock.json": "f5af5e70131b468f2c6658a393aac05de8a80e930c5306d576a4c1fc143e2d63",
+  "h14_val_pred_receipt.json": "262edf15c8aef0d603f8cd251388a9179ed128f3fc763ada0303b2cda5bb9d90",
+  "test_pred/h14/control__hgb_l2.parquet": "8eac88b520e18debde6bcddade820aad85e3b86d269158f6309fc62ac1994cb3",
+  "test_pred/h14/control__rf_l2.parquet": "11938620e71b75143feb34da1fcbf81df57cfa2d34da415e1256b13566349bc8",
+  "test_pred/h14/control__ridge.parquet": "289d089dd51966c8969cb36949fe809f1362c1ba7739635306c3f9160b40df6f",
+  "test_pred/h14/control__xgb_l2.parquet": "468c8849382f99926af64985ab99cb860fba6f9905e1a82cfa1e16841fab810c",
+  "test_pred/h14/hgb_pure.parquet": "ab6bfef4ae34d007672eb40eee3d0795322bef093aeefe1f582d2fd0017a359d",
+  "test_pred/h14/persistence.parquet": "9563873ea8fe806d5808326e9af7113399d620f870ac3d7e5997aa4370e66807",
+  "test_pred/h14/pipeline__hgb_l1_fixed.parquet": "ab6bfef4ae34d007672eb40eee3d0795322bef093aeefe1f582d2fd0017a359d",
+  "val_pred/h14/control__hgb_l2.parquet": "ebbc82084904f3c4358c8a7c25fbef88d4c4a1004a0043d023b4b3c92ce03dee",
+  "val_pred/h14/control__rf_l2.parquet": "0971652174fb29088907af8626a2e86fdbf3a1ee2bfb0695c286f9a107483046",
+  "val_pred/h14/control__ridge.parquet": "135f532e3485e1495265aef49b79a8a1e219c53e2dc128634e4cb616be6e5b1f",
+  "val_pred/h14/control__xgb_l2.parquet": "b961874000e8d3a41b2798b8da6e022c9fc3cb9fc8880690019b41dd8eedf195",
+  "val_pred/h14/hgb_pure.parquet": "0d16d6befae1a16cd2ffc39f6ca2e8627e519fac092e973a4a652a9228bdf01c",
+  "val_pred/h14/persistence.parquet": "b3bb48b97500b4cc1e3a678ac7a030026947af08c107d772fb6897d305285034",
+  "val_pred/h14/pipeline__hgb_l1_fixed.parquet": "0d16d6befae1a16cd2ffc39f6ca2e8627e519fac092e973a4a652a9228bdf01c"
+ },
+ "horizon": 14,
+ "identity_sha256": "08cbda7f8e1168174c65569e71de9e6654b5ca87ff7382b2a9609d5df2725e49",
+ "kind": "outcomes_opened",
+ "marker_sha256": "9e02aefdbc69e9f5c01560645b9f53c74e16dc6d2d4d825c98129b35d7928d48"
+}

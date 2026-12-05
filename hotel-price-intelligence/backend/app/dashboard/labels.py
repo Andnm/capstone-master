@@ -13,6 +13,7 @@ from typing import Mapping
 TEMPLATES: dict[str, str] = {
     # --- snapshot / bằng chứng ---
     "snapshot_label": "Dữ liệu hồi cứu tới {data_as_of}. Mô hình thử nghiệm (dev). Không phải giá hiện tại.",
+    "snapshot_label_baseline": "Dữ liệu hồi cứu tới {data_as_of}. Bản demo chưa dùng mô hình học máy: giá ở mốc 1 và 3 ngày bằng giá quan sát gần nhất. Không phải giá hiện tại.",
     "evidence_level": "Bằng chứng: mô hình thử nghiệm (dev). Chưa có hiệu chỉnh độ tin cậy cho từng dự báo.",
     "test_exposed": "Phần test đã lộ cho giai đoạn chọn mô hình; số liệu chỉ có giá trị minh họa, không phải bằng chứng độc lập.",
     "concentration": "Phần lớn cải thiện gộp tập trung ở một số khách sạn, không phân bố đều.",
@@ -26,6 +27,7 @@ TEMPLATES: dict[str, str] = {
     # --- cảnh báo theo dự báo ---
     "cold_start_preliminary": "Chưa đủ lịch sử giá riêng của chuỗi này — đây là đánh giá sơ bộ.",
     "persistence_routed": "Với mốc {horizon} ngày và chuỗi chưa đủ lịch sử, mô hình không được bật theo kiểm định trước; hệ thống dùng giá đã quan sát làm mốc giữ nguyên (không phải dự đoán ổn định của mô hình).",
+    "persistence_baseline": "Giá ở mốc 1 và 3 ngày được lấy bằng giá niêm yết quan sát gần nhất (mốc giữ nguyên), không phải dự đoán của mô hình. Mức thay đổi 0% là do cách tính này, không phải nhận định rằng giá sẽ ổn định.",
     "metadata_missing": "Thiếu tên hoặc điểm đánh giá của khách sạn này trong metadata; hiển thị mã khách sạn.",
     # --- nhóm so sánh ---
     "group_insufficient": "Chưa đủ khách sạn tương đồng (cùng thành phố, điểm đánh giá lệch ≤ 0,5) để tổng hợp.",
@@ -40,6 +42,7 @@ TEMPLATES: dict[str, str] = {
     "classifier_limit_up_recall": "Lớp tăng giá được nhận ra rất ít trên tập kiểm định (recall thấp).",
     "classifier_limit_concentration": "Lợi thế so với đường cơ sở tập trung ở một số ít khách sạn.",
     "classifier_limit_uncalibrated": "Xác suất chưa được hiệu chỉnh nên chỉ hiển thị lớp, không hiển thị xác suất.",
+    "classifier_baseline": "Bản demo này không hiển thị mô hình phân loại hướng giá.",
     # --- alert ---
     "alert_position_title": "Giá của bạn lệch so với trung vị nhóm",
     "alert_position_desc": "Giá niêm yết hiện tại lệch {pct}% so với trung vị {n} khách sạn tương đồng. Đây là luật so sánh giá đã quan sát, không phải khuyến nghị định giá.",
@@ -53,6 +56,8 @@ TEMPLATES: dict[str, str] = {
     # --- ghi chú model-info ---
     "note_meaning": "Dự báo là ước lượng thay đổi của giá niêm yết cho cùng ngày nhận phòng, quan sát sau 1 hoặc 3 ngày kể từ ngày dữ liệu; không phải giá đêm nhận phòng và không phải khuyến nghị giao dịch.",
     "note_unsupported_horizon": "Chưa có mô hình cho mốc 7 và 14 ngày.",
+    "note_baseline_meaning": "Mỗi mốc hiển thị giá niêm yết quan sát gần nhất của cùng phòng và điều kiện bán, cùng ngày nhận phòng, làm mốc tham chiếu giữ nguyên; không phải khuyến nghị giao dịch.",
+    "note_baseline_models": "Chưa có mô hình học máy nào được đưa vào phục vụ trong bản demo này.",
     "note_snapshot_scope": "Dữ liệu là bản chụp hồi cứu; không phản ánh giá sau ngày dữ liệu.",
     # --- lỗi ---
     "err_hotel_not_found": "Không tìm thấy khách sạn trong dữ liệu hiện có.",

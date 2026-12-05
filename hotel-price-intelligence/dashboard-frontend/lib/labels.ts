@@ -13,7 +13,7 @@ export const L = {
   navConsumer: "Khách đặt phòng",
   navModel: "Về mô hình",
   skipLink: "Chuyển đến nội dung",
-  footerBrandNote: "· Mô hình thử nghiệm",
+  footerBrandNote: "· Bản demo hồi cứu",
   footerText: "Thông tin tham khảo dựa trên giá niêm yết Booking.com đã quan sát. Đây không phải trang đặt phòng và không cam kết tiết kiệm.",
   loading: "Đang tải dữ liệu…",
   loadingShort: "Đang tải…",
@@ -75,18 +75,43 @@ export const L = {
   alertsNotEvaluated: "Chưa đủ dữ liệu nhóm để đánh giá tín hiệu.",
   alertsNotEvaluatedNoReview: "Chưa lập được nhóm so sánh (thiếu điểm đánh giá của khách sạn này) nên chưa đánh giá tín hiệu.",
   alertsNote: "Các tín hiệu hỗ trợ quan sát, không đề xuất mức giá bán hay cam kết doanh thu.",
+  // --- snapshot chỉ giữ nguyên giá (không mô hình) ---
+  methodBaseline: "Giữ nguyên giá quan sát gần nhất",
+  baselineBadge: "Mốc tham chiếu giữ nguyên giá",
+  baselineEvidenceLine: "Bản demo hồi cứu chưa dùng mô hình học máy; giá ở mỗi mốc là giá quan sát gần nhất.",
+  baselineAboutCta: "Xem phạm vi và giới hạn của bản demo",
+  chartReference: "Mốc giữ nguyên giá",
+  baselineGroupTitle: "Nhóm so sánh chưa có ước lượng",
+  baselineNoGroupEstimate: "Bản demo chưa dùng mô hình nên không có ước lượng thay đổi giá của nhóm so sánh.",
+  baselineAlertsSub: "Luật so sánh trên giá đã quan sát",
+  baselineModelHeading: "Phạm vi và giới hạn.",
+  baselineModelSub: "Bản demo hồi cứu · chưa có mô hình học máy được đưa vào phục vụ.",
+  baselineConsumerNote: "Với người đặt phòng: giá ở các mốc lấy bằng giá quan sát gần nhất. Bản demo chưa có đủ căn cứ để khuyên đặt phòng lúc này hay đợi giá khác.",
 } as const;
 
-export const unsupportedText = (u: UnsupportedHorizon): string =>
-  u.reason === "model_not_available" ? `Chưa có mô hình cho ${u.horizon} ngày.` : `Ngày nhận phòng trước mốc ${u.horizon} ngày kể từ dữ liệu — không có dự báo.`;
+/** Nhãn ngữ cảnh từ lịch lễ/sự kiện; chuỗi rỗng khi ngày đó không có mục nào. */
+export const holidayContextText = (events: { name: string; provisional: boolean }[]): string =>
+  events.length === 0 ? ""
+    : `Lịch lễ/sự kiện của ngày nhận phòng: ${events.map((e) => (e.provisional ? `${e.name} (lịch tạm)` : e.name)).join("; ")}. Đây là thông tin ngữ cảnh từ lịch, không phải cảnh báo hay dự báo giá.`;
 
-export const stalenessBanner = (dataAsOf: string, days: number): string => {
-  const age = days > 0 ? `cách hôm nay ${days} ngày` : days === 0 ? "là hôm nay" : "nằm sau ngày máy của bạn";
-  return `Dữ liệu tới ${longDate(dataAsOf)} — ${age}. Đây là ước lượng thăm dò từ mô hình thử nghiệm, không phải khuyến nghị đặt phòng hay định giá.`;
+export const isBaselineForecast = (forecast: Pick<ForecastResponse, "evidence">): boolean => forecast.evidence.level === "baseline_only";
+
+export const unsupportedText = (u: UnsupportedHorizon, baseline = false): string => {
+  if (u.reason !== "model_not_available") return `Ngày nhận phòng trước mốc ${u.horizon} ngày kể từ dữ liệu — không có dự báo.`;
+  return baseline ? `Bản demo chưa hỗ trợ mốc ${u.horizon} ngày.` : `Chưa có mô hình cho ${u.horizon} ngày.`;
 };
 
-export const forecastMeaning = (checkIn: string, horizons: number[], dataAsOf: string): string =>
-  `Ước lượng thay đổi của giá niêm yết cho ngày nhận phòng ${longDate(checkIn)}, quan sát sau ${horizons.join(" và ")} ngày kể từ ${longDate(dataAsOf)}.`;
+export const stalenessBanner = (dataAsOf: string, days: number, baseline = false): string => {
+  const age = days > 0 ? `cách hôm nay ${days} ngày` : days === 0 ? "là hôm nay" : "nằm sau ngày máy của bạn";
+  const meaning = baseline ? "Giá ở các mốc là giá quan sát gần nhất, không phải dự đoán" : "Đây là ước lượng thăm dò từ mô hình thử nghiệm";
+  return `Dữ liệu tới ${longDate(dataAsOf)} — ${age}. ${meaning}, không phải khuyến nghị đặt phòng hay định giá.`;
+};
+
+export const forecastMeaning = (checkIn: string, horizons: number[], dataAsOf: string, baseline = false): string => {
+  const marks = `${horizons.join(" và ")} ngày kể từ ${longDate(dataAsOf)}`;
+  return baseline ? `Giá niêm yết cho ngày nhận phòng ${longDate(checkIn)}; mốc sau ${marks} lấy bằng giá quan sát gần nhất.`
+    : `Ước lượng thay đổi của giá niêm yết cho ngày nhận phòng ${longDate(checkIn)}, quan sát sau ${marks}.`;
+};
 
 export const directionText = (direction: Direction): string =>
   direction === "up" ? "Giá niêm yết có thể tăng" : direction === "down" ? "Giá niêm yết có thể giảm" : "Giá niêm yết ít biến động";

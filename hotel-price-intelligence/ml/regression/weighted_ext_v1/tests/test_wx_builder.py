@@ -47,9 +47,27 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+# Tep ma chung doi SAU luot d4 (sua hau kiem Windows: `row_key_hash` ghi LF). Builder wx dung phai tu choi cay hien tai (test rieng ben duoi);
+# cac test dung goi nap dung byte d4 cua tep do, SHA kiem theo manifest d4.
+CHANGED_AFTER_RUN = {"reg_v4/locks.py": PKG / "tests" / "fixtures" / "d4_reg_v4_locks.py.txt"}
+
+
 @pytest.fixture(scope="module")
 def builder():
-    return _load("build_wx_delivery_under_test", SCRIPT)
+    mod = _load("build_wx_delivery_under_test", SCRIPT)
+    shared = json.loads(D4.read_bytes())["lineage"]["code"]["files"]
+    for rel, path in CHANGED_AFTER_RUN.items():
+        assert sha256_lf(path) == shared[rel], f"tai san test khac byte d4: {rel}"
+    real = mod.code_files
+    mod.code_files = lambda: {**real(), **CHANGED_AFTER_RUN}
+    return mod
+
+
+def test_builder_refuses_the_current_tree_that_moved_past_the_run(tmp_path):
+    current = _load("build_wx_delivery_current_tree", SCRIPT)
+    with pytest.raises(SystemExit, match="reg_v4/locks.py"):
+        current.build(tmp_path / "FinalBuild_v2", "wx_x")
+    assert list(tmp_path.iterdir()) == []
 
 
 @pytest.fixture(scope="module")

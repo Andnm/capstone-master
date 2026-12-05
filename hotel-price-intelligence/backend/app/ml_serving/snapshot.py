@@ -187,6 +187,36 @@ def _history(samples: pd.DataFrame, series_ids: set[str], as_of: str) -> dict[st
     return out
 
 
+def pair_record(row: Any, history: Mapping[str, list[list[Any]]], week_ago: str, horizons: dict[str, Any]) -> dict[str, Any]:
+    """Một cặp (hotel, check-in) tại as-of trong catalog; chỉ field quan sát được allowlist."""
+    current = float(row.current_price)
+    past = [price for date, price in history[row.canonical_series_id] if date == week_ago]
+    # change7DaysPct = thay đổi (điểm %) của giá hiện tại so với giá ĐÚNG as-of−7 của cùng series: 100*(current−past)/past; thiếu ngày đó ⇒ None (không ffill)
+    change7 = None if not past or past[0] <= 0 else pct_change(past[0], current)
+    return {
+        "hotelId": row.hotel_id, "city": row.city, "checkIn": str(row.checkin_date), "canonicalSeriesId": row.canonical_series_id, "recordId": int(row.warehouse_record_id),
+        "leadDays": int(row.lead_time), "currentPrice": current, "currentObservedAt": _iso_utc(row.prediction_time), "inferenceMode": row.inference_mode,
+        "historyObservationCount": int(row.history_observation_count), "historySpanDays": _clean(row.history_span_days),
+        "roomSummary": {"maxOccupancy": _clean(row.max_occupancy), "areaM2": _clean(row.room_area_m2), "breakfastIncluded": _clean(row.breakfast_included), "freeCancellation": _clean(row.free_cancellation)},
+        "change7DaysPct": change7, "horizons": horizons,
+    }
+
+
+def hotel_catalog(pairs: list[dict[str, Any]], hotels_meta: Mapping[str, Mapping[str, Any]]) -> tuple[list[dict[str, Any]], int, int]:
+    """hotels.json cho đúng các hotel có cặp; thiếu metadata ⇒ hiển thị mã, không bịa điểm. Trả (hotels, số thiếu metadata, số lệch city)."""
+    city_of = {p["hotelId"]: p["city"] for p in pairs}
+    hotels, missing_meta, city_mismatch = [], 0, 0
+    for hid in sorted(city_of):
+        meta = hotels_meta.get(hid)
+        if meta is None:
+            missing_meta += 1
+            hotels.append({"hotelId": hid, "name": hid, "city": city_of[hid], "reviewScoreTenths": None, "metadata": False})
+            continue
+        city_mismatch += int(meta["city"] != city_of[hid])
+        hotels.append({"hotelId": hid, "name": meta["name"], "city": city_of[hid], "reviewScoreTenths": meta["reviewScoreTenths"], "metadata": True})
+    return hotels, missing_meta, city_mismatch
+
+
 def build_snapshot_payload(registry: Registry, hotels_meta: Mapping[str, Mapping[str, Any]], *, dataset_dirs: Mapping[int, Path],
                            bundle_ids: Mapping[int, str], classifier_bundle_ids: Mapping[int, str] | None = None, generated_at: datetime | None = None) -> dict[str, Any]:
     """Tính toàn bộ nội dung snapshot (chưa ghi). Mọi lỗi hợp đồng ⇒ exception, không trả snapshot nửa vời.
@@ -264,30 +294,12 @@ def build_snapshot_payload(registry: Registry, hotels_meta: Mapping[str, Mapping
                                     "expectedDelta": float(p["expected_delta"]), "expectedPctChange": pct, "direction": str(p["direction"]),
                                     "targetObservationDate": (datetime.strptime(as_of, "%Y-%m-%d") + timedelta(days=h)).strftime("%Y-%m-%d")}
         classifier_labels = {str(h): str(cls_labels[h].loc[record_id]) for h in SUPPORTED_HORIZONS if h in cls_labels and str(h) in horizons}
-        series = history[row.canonical_series_id]
-        past = [price for date, price in series if date == week_ago]
-        # change7DaysPct = thay đổi (điểm %) của giá hiện tại so với giá ĐÚNG as-of−7 của cùng series: 100*(current−past)/past; thiếu ngày đó ⇒ None (không ffill)
-        change7 = None if not past or past[0] <= 0 else pct_change(past[0], current)
-        pairs.append({
-            "hotelId": row.hotel_id, "city": row.city, "checkIn": str(row.checkin_date), "canonicalSeriesId": row.canonical_series_id, "recordId": record_id,
-            "leadDays": int(row.lead_time), "currentPrice": current, "currentObservedAt": _iso_utc(row.prediction_time), "inferenceMode": row.inference_mode,
-            "historyObservationCount": int(row.history_observation_count), "historySpanDays": _clean(row.history_span_days),
-            "roomSummary": {"maxOccupancy": _clean(row.max_occupancy), "areaM2": _clean(row.room_area_m2), "breakfastIncluded": _clean(row.breakfast_included), "freeCancellation": _clean(row.free_cancellation)},
-            "change7DaysPct": change7, "horizons": horizons,
-            **({"classifier": classifier_labels} if cls_labels else {}),
-        })
+        pair = pair_record(row, history, week_ago, horizons)
+        if cls_labels:
+            pair["classifier"] = classifier_labels
+        pairs.append(pair)
 
-    hotel_ids = sorted({p["hotelId"] for p in pairs})
-    city_of = {p["hotelId"]: p["city"] for p in pairs}
-    hotels, missing_meta, city_mismatch = [], 0, 0
-    for hid in hotel_ids:
-        meta = hotels_meta.get(hid)
-        if meta is None:
-            missing_meta += 1
-            hotels.append({"hotelId": hid, "name": hid, "city": city_of[hid], "reviewScoreTenths": None, "metadata": False})
-            continue
-        city_mismatch += int(meta["city"] != city_of[hid])
-        hotels.append({"hotelId": hid, "name": meta["name"], "city": city_of[hid], "reviewScoreTenths": meta["reviewScoreTenths"], "metadata": True})
+    hotels, missing_meta, city_mismatch = hotel_catalog(pairs, hotels_meta)
 
     catalog = {"schema": "serving-catalog-1", "dataAsOf": as_of, "pairs": pairs}
     inventory = code_inventory()
@@ -324,7 +336,7 @@ def build_snapshot_payload(registry: Registry, hotels_meta: Mapping[str, Mapping
             "modelinfo": modelinfo}
 
 
-def publish_snapshot(root: Path, payload: Mapping[str, Any], *, hotels_info: Mapping[str, Any], registry_sha256: str) -> Path:
+def publish_snapshot(root: Path, payload: Mapping[str, Any], *, hotels_info: Mapping[str, Any], registry_sha256: str | None) -> Path:
     """Ghi vào thư mục tạm cùng volume rồi `os.replace` -> `<root>/<snapshotId>`; KHÔNG ghi đè; `CURRENT.json` đổi cuối cùng."""
     manifest = dict(payload["manifest"])
     snapshot_id = manifest["snapshotId"]

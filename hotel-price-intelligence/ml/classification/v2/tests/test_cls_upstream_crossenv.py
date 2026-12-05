@@ -22,7 +22,8 @@ from test_v4_cli import cli  # noqa: F401
 from test_v4_verify_run import full_run  # noqa: F401
 from v4_fixtures import FEATURES
 
-FIXTURE = Path(__file__).resolve().parent / "fixtures" / "upstream_regpin"
+# `upstream_regpin` (cu) sinh khi `row_key_hash` con dung xuong dong cua Windows nen khoa hang khong con khop; test lien moi truong doc ban sinh lai voi LF.
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "upstream_regpin_lf"
 RUN_NAME = "smoke_full"
 
 

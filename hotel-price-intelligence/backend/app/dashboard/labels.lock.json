@@ -7,6 +7,7 @@
   "alert_position_desc": "b9a3ec6360f5bff4ba843279c2d5f2408c5176baea6763407bde3f680e63f141",
   "alert_position_title": "96dde97195f24bf057589f87fcdeee0e83230de9403f3e76624d9596f8550f5c",
   "anchor_review_missing": "86233c41368b51effda16e35f5d013b6d6add9dfbdbdb911df89badba4cc7382",
+  "classifier_baseline": "a48f3a0bdd8631548736b6f008ddcd6cc7443776ca8d3a89979a36dab18ba4a9",
   "classifier_limit_claim": "421cf8fc4f79f0f59f1aa0ab3e5327d91c0b27e76dd6f8c0a1ed087f98ff951e",
   "classifier_limit_concentration": "8fdb3f3b4548bd032ba7099c1ceffe84168909c637e446e4bee3165a96c0e1cc",
   "classifier_limit_uncalibrated": "bceb5b07a1ce86e0165080ab2f120d03a0a3fa984d9cceb5e0db1290541d5579",
@@ -30,11 +31,14 @@
   "metadata_missing": "4f18c63741a535f0971f8fa354e71bade8e789ad72c6579ac0930d4c31903a0d",
   "no_soldout": "00c45c559f9122181820b1ea3b18365d48fb8798717a0d12aebc388b62252601",
   "not_booking_site": "730bae1e64831e327484fc8eef46bba8d335add73b487f70e61914325196e050",
+  "note_baseline_meaning": "30f1197e2c8992fa9e9fc8898f7d17ed37bbbc3de9ef64276db70894c3e43620",
+  "note_baseline_models": "3b288b35937963532f74ab9527ba410d52c33bb0e30e1f079d43359c6188c296",
   "note_meaning": "21821453f1d042c6ea8866ae03947d6d463db048e5b90769c38df329c96fe94b",
   "note_snapshot_scope": "027c0c983eb5458fc7176a6d461609fbe9eb1e0e85c34e25ab9a21ffdce50bc4",
   "note_unsupported_horizon": "b6bdc91d816fca0b51434e3b5cf1652db13cdfb3cff32dff303a0a4d217620a9",
   "ordinary_note": "6bb5e017758542559bf6c79e7e05aefba346edb6a0c80e9c2eca955e2669e45d",
   "ordinary_warning": "6dda8dbd7de970089892bd81f4eddbfb00dcf9983112368024dea22e680a116d",
+  "persistence_baseline": "9dceb04fcfd65e69798f1eb80e16c540f5ec4a41c9a34e4eea21913366fbbb01",
   "persistence_routed": "1e694d5e98e7f402d28c1d7afcb7ec36e01b15a5a3197d1d82a6b1c69f80cb37",
   "review_gap_wide": "1c03f56dccb83856278b2f4122c334f1c4f6ed8030d6b06fabb72793fdb0fbed",
   "rule_direction": "42be51991026bd9ba639a273920e632e513be8c4af8d53e27b2a04f587afdc29",
@@ -43,6 +47,7 @@
   "rule_position_alert": "728094543d4528c3946429064befc46f71301d7d7c289a56165f9e1a11a8ec7d",
   "served_variant_note": "278f6874d07a2feb16bd0cbc4b7f87e464b46ce8c5d931b1b589dce56c1e5a4b",
   "snapshot_label": "e568ecea24d2258b7eb3514988063fdbbe00cc7a5971c2c6652f166a2be8c1b3",
+  "snapshot_label_baseline": "ed724170c17756640775b485f5f29c87897f979ed1c623f9ee15f8601f70e8d3",
   "test_exposed": "a70397af3bbb4d34ba507147de1f3161d18125de739b9ef8eda3c9dc4812b426"
  }
 }

@@ -11,7 +11,8 @@ ServedHorizon = Literal[1, 3]
 Direction = Literal["up", "down", "stable"]
 InferenceMode = Literal["cold_start", "history_enriched"]
 PredictionMethod = Literal["model", "persistence"]
-WarningCode = Literal["cold_start_preliminary", "persistence_routed", "review_gap_wide", "group_small", "metadata_missing"]
+PredictionSource = Literal["model_bundle", "persistence_baseline"]
+WarningCode = Literal["cold_start_preliminary", "persistence_routed", "persistence_baseline", "review_gap_wide", "group_small", "metadata_missing"]
 ClassifierReason = Literal["dependency_missing", "not_validated"]
 
 
@@ -28,7 +29,8 @@ class SnapshotInfo(ApiModel):
     snapshot_id: str
     data_as_of: str
     generated_at: str
-    claim_level: Literal["dev_research_exploratory"]
+    claim_level: Literal["dev_research_exploratory", "baseline_only_retrospective"]
+    prediction_source: PredictionSource
     dataset_versions: dict[str, str]
     label: str
 
@@ -116,8 +118,8 @@ class ClassifierBlock(ApiModel):
 
 
 class Evidence(ApiModel):
-    level: Literal["dev_exploratory"]
-    claim: Literal["exploratory"]
+    level: Literal["dev_exploratory", "baseline_only"]
+    claim: Literal["exploratory", "none"]
 
 
 class HistoryPoint(ApiModel):

@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import ts from "typescript";
+import { CSV_PATH, OUT_PATH, render as renderHolidays } from "./gen-holidays.mjs";
 import { ENDPOINT_ROOTS, render as renderSchema } from "./gen-validate-schema.mjs";
 import { shapesFor } from "./ts-shape-lib.mjs";
 
@@ -72,7 +73,7 @@ const hangUntilAbort = (url, init) => new Promise((_, reject) => {
 async function apiTests() {
   // 1) thành công + dọn timer
   {
-    const body = { snapshot: { snapshotId: "s", dataAsOf: "2026-10-04", generatedAt: "2026-10-23T00:00:00Z", claimLevel: "dev_research_exploratory", datasetVersions: { h1: "ds1" }, label: "l" }, horizons: [1, 3], classifier: { available: false, reason: "dependency_missing" }, unsupportedHorizons: [{ horizon: 7, reason: "model_not_available" }], limits: { minGroupSize: 5, positionAlertPct: 10, marketAlertPct: 5 } };
+    const body = { snapshot: { snapshotId: "s", dataAsOf: "2026-10-04", generatedAt: "2026-10-23T00:00:00Z", claimLevel: "dev_research_exploratory", predictionSource: "model_bundle", datasetVersions: { h1: "ds1" }, label: "l" }, horizons: [1, 3], classifier: { available: false, reason: "dependency_missing" }, unsupportedHorizons: [{ horizon: 7, reason: "model_not_available" }], limits: { minGroupSize: 5, positionAlertPct: 10, marketAlertPct: 5 } };
     const { api, timers } = makeApi(async () => jsonResponse(200, body));
     const out = await api.fetchEndpoint("config", {}, undefined, 5000);
     ok(() => assert.equal(out.horizons.length, 2));
@@ -160,6 +161,32 @@ function pureTests() {
   ok(() => assert.ok(lbl.stalenessBanner("2026-10-04", 19).includes("cách hôm nay 19 ngày")));
   ok(() => assert.equal(lbl.directionPlain("up"), "Có thể tăng"));
   ok(() => assert.ok(lbl.signalSentences([{ horizon: 1, direction: "stable", expectedPctChange: 0 }])[0].includes("ít biến động")));
+  // snapshot chỉ giữ nguyên giá: không câu nào được nói như thể có mô hình hay đọc 0% thành "ít biến động"
+  ok(() => assert.equal(lbl.isBaselineForecast({ evidence: { level: "baseline_only" } }), true));
+  ok(() => assert.equal(lbl.isBaselineForecast({ evidence: { level: "dev_exploratory" } }), false));
+  const banner = lbl.stalenessBanner("2026-11-30", 4, true);
+  ok(() => assert.ok(banner.includes("giá quan sát gần nhất") && !banner.includes("mô hình thử nghiệm")));
+  ok(() => assert.ok(lbl.forecastMeaning("2026-12-05", [1, 3], "2026-11-30", true).includes("lấy bằng giá quan sát gần nhất")));
+  ok(() => assert.ok(lbl.forecastMeaning("2026-12-05", [1], "2026-11-30").startsWith("Ước lượng thay đổi")));
+  ok(() => assert.equal(lbl.unsupportedText({ horizon: 7, reason: "model_not_available" }, true), "Bản demo chưa hỗ trợ mốc 7 ngày."));
+  ok(() => assert.equal(lbl.unsupportedText({ horizon: 7, reason: "model_not_available" }), "Chưa có mô hình cho 7 ngày."));
+  // nhãn ngữ cảnh ngày lễ: lịch toàn quốc + đúng thành phố; không có mục thì không có câu; tệp sinh khớp CSV (khi máy có CSV)
+  const holidays = load("lib/holidays");
+  const rows = [["2027-01-01", null, "Sự kiện chung", false], ["2027-01-01", "Đà Lạt", "Sự kiện riêng", true]];
+  ok(() => same(holidays.holidaysOn("2027-01-01", "Đà Lạt", rows).map((e) => e.name), ["Sự kiện chung", "Sự kiện riêng"]));
+  ok(() => same(holidays.holidaysOn("2027-01-01", "Hà Nội", rows).map((e) => e.name), ["Sự kiện chung"]));
+  ok(() => same(holidays.holidaysOn("2027-01-02", "Hà Nội", rows), []));
+  ok(() => assert.ok(holidays.holidaysOn("2027-01-01", "Hà Nội").some((e) => e.name === "Tết Dương lịch")));
+  ok(() => assert.equal(lbl.holidayContextText([]), ""));
+  const note = lbl.holidayContextText([{ name: "Sự kiện riêng", provisional: true }]);
+  ok(() => assert.ok(note.includes("Sự kiện riêng (lịch tạm)") && note.includes("không phải cảnh báo hay dự báo giá")));
+  if (fs.existsSync(CSV_PATH)) ok(() => assert.equal(fs.readFileSync(OUT_PATH, "utf8").replaceAll("\r\n", "\n"), renderHolidays(fs.readFileSync(CSV_PATH, "utf8"))));
+  // bộ sinh phải từ chối dòng sai khi CSV được cập nhật
+  const csvOf = (date, scope, city) => `holiday_date,event_code,name,event_type,scope,city,is_tet,status,source_url\n${[date, "TEST", "Event", "festival", scope, city, 0, "confirmed", ""].join(",")}\n`;
+  ok(() => assert.throws(() => renderHolidays(csvOf("2027-02-28", "typo", "Đà Lạt")), /scope không hợp lệ/));
+  ok(() => assert.throws(() => renderHolidays(csvOf("2027-02-30", "city", "Đà Lạt")), /ngày không có trong lịch/));
+  ok(() => assert.throws(() => renderHolidays(csvOf("2027-02-28", "city", "Somewhere")), /thành phố không thuộc/));
+  ok(() => assert.ok(renderHolidays(csvOf("2028-02-29", "city", "Đà Lạt")).includes('["2028-02-29","Đà Lạt","Event",false]')));
 }
 
 const RENDER_CRITICAL = {

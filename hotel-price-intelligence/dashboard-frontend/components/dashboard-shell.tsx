@@ -4,7 +4,7 @@ import { SnapshotProvider } from "@/components/snapshot-provider";
 import { L } from "@/lib/labels";
 
 export const sharedMetadata: Metadata = {
-  description: "Bảng theo dõi giá niêm yết và ước lượng thăm dò ngắn hạn từ mô hình thử nghiệm. Không phải trang đặt phòng.",
+  description: "Bảng theo dõi giá niêm yết đã quan sát và mốc ngắn hạn để tham khảo, bản demo hồi cứu. Không phải trang đặt phòng.",
   robots: { index: false, follow: false },
 };
 

@@ -8,14 +8,16 @@ export type Direction = "up" | "down" | "stable";
 export type Horizon = 1 | 3 | 7 | 14;
 export type ServedHorizon = 1 | 3;
 export type PredictionMethod = "model" | "persistence";
-export type WarningCode = "cold_start_preliminary" | "persistence_routed" | "review_gap_wide" | "group_small" | "metadata_missing";
+export type PredictionSource = "model_bundle" | "persistence_baseline";
+export type WarningCode = "cold_start_preliminary" | "persistence_routed" | "persistence_baseline" | "review_gap_wide" | "group_small" | "metadata_missing";
 export interface ApiWarning { code: WarningCode; message: string }
 
 export interface SnapshotInfo {
   snapshotId: string;
   dataAsOf: string;
   generatedAt: string;
-  claimLevel: "dev_research_exploratory";
+  claimLevel: "dev_research_exploratory" | "baseline_only_retrospective";
+  predictionSource: PredictionSource;
   datasetVersions: Record<string, string>;
   label: string;
 }
@@ -60,7 +62,7 @@ export interface ForecastResponse {
   historyObservationCount: number;
   historySpanDays: number | null;
   roomSummary: RoomSummary;
-  evidence: { level: "dev_exploratory"; claim: "exploratory" };
+  evidence: { level: "dev_exploratory" | "baseline_only"; claim: "exploratory" | "none" };
   supportedHorizons: ServedHorizon[];
   unsupportedHorizons: UnsupportedHorizon[];
   predictions: HorizonPrediction[];

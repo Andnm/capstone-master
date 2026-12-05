@@ -6,7 +6,8 @@ import { vi } from "react-day-picker/locale";
 import { CalendarDays, Clock3, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { fetchEndpoint, getHotels } from "@/lib/api";
 import { calendarDate, fullDate, isoDay, longDate, reviewText, spanText, vnDateTime, vnd } from "@/lib/format";
-import { forecastMeaning, L, signalSentences } from "@/lib/labels";
+import { holidaysOn } from "@/lib/holidays";
+import { forecastMeaning, holidayContextText, isBaselineForecast, L, signalSentences } from "@/lib/labels";
 import { useApi } from "@/lib/use-api";
 import type { ForecastResponse, HotelsResponse, HotelWithCheckIns } from "@/types";
 import { HistoryChart } from "./history-chart";
@@ -34,10 +35,11 @@ export function CustomerDashboard() {
   const checkIn = supported.has(pickedDate) ? pickedDate : (dates[0] ?? "");
   const forecast = useApi<ForecastResponse>(hotel && checkIn ? `forecast|${hotel.id}|${checkIn}` : null, (signal) => fetchEndpoint("forecast", { hotelId: hotel!.id, checkIn }, signal));
   const month = monthOverride ?? (checkIn ? calendarDate(checkIn) : new Date());
+  const baselineSnapshot = snapshot.status === "ready" && snapshot.data.snapshot.predictionSource === "persistence_baseline";
 
   return <div className="dashboard consumer-dashboard">
     <section className="page-heading"><div><div className="eyebrow"><span className="small-line" />GÓC NHÌN KHÁCH ĐẶT PHÒNG</div><h1>{L.consumerHeading}<br className="mobile-break" /> {L.consumerHeading2}</h1><p>{L.consumerSub}</p></div>
-      <span className="badge neutral-badge"><ShieldCheck size={15} aria-hidden="true" />{L.evidenceLine.split(".")[0]}</span></section>
+      {snapshot.status === "ready" && <span className="badge neutral-badge"><ShieldCheck size={15} aria-hidden="true" />{baselineSnapshot ? L.baselineBadge : L.evidenceLine.split(".")[0]}</span>}</section>
     <div className="consumer-grid">
       <section className="panel search-panel"><div className="section-title"><div><span className="section-kicker">TRA CỨU</span><h2>Chọn kỳ lưu trú</h2><p>{snapshot.status === "ready" ? snapshot.data.snapshot.label : snapshot.status === "loading" ? L.loading : L.unavailable}</p></div></div>
         {hotelsState.status === "loading" && <LoadingBlock />}
@@ -55,7 +57,7 @@ export function CustomerDashboard() {
         </form>}
       </section>
       <div className="consumer-result" aria-busy={forecast.status === "loading"}>
-        {forecast.status === "idle" && hotelsState.status !== "error" && <section className="panel empty-result"><h2>{L.consumerHeading}</h2><p>Chọn khách sạn và ngày check-in để xem lịch sử giá và ước lượng thăm dò.</p></section>}
+        {forecast.status === "idle" && hotelsState.status !== "error" && <section className="panel empty-result"><h2>{L.consumerHeading}</h2><p>Chọn khách sạn và ngày check-in để xem lịch sử giá đã quan sát.</p></section>}
         {forecast.status === "loading" && <section className="panel"><LoadingBlock /></section>}
         {forecast.status === "error" && <ErrorBlock error={forecast.error} onRetry={forecast.reload} />}
         {forecast.status === "ready" && <ForecastResult forecast={forecast.data} />}
@@ -67,7 +69,9 @@ export function CustomerDashboard() {
 function ForecastResult({ forecast }: { forecast: ForecastResponse }) {
   const room = forecast.roomSummary;
   const span = spanText(forecast.historySpanDays);
-  const meaning = forecast.predictions.length > 0 ? forecastMeaning(forecast.checkIn, forecast.predictions.map((p) => p.horizon), forecast.dataAsOf) : "";
+  const baseline = isBaselineForecast(forecast);
+  const meaning = forecast.predictions.length > 0 ? forecastMeaning(forecast.checkIn, forecast.predictions.map((p) => p.horizon), forecast.dataAsOf, baseline) : "";
+  const holiday = holidayContextText(holidaysOn(forecast.checkIn, forecast.hotel.city));
   return <>
     <section className="panel result-summary"><div className="section-title"><div><span className="section-kicker">GIÁ ĐÃ QUAN SÁT</span><h2>{forecast.hotel.name}</h2><p>Check-in {fullDate(forecast.checkIn)} · còn {forecast.leadDays} ngày kể từ ngày dữ liệu</p></div></div>
       <div className="result-badges"><ModeBadge mode={forecast.inferenceMode} /></div>
@@ -76,13 +80,14 @@ function ForecastResult({ forecast }: { forecast: ForecastResponse }) {
           <p>{room.maxOccupancy === null ? "Sức chứa chưa rõ" : `Tối đa ${room.maxOccupancy} khách`} · {room.areaM2 === null ? "diện tích chưa rõ" : `${room.areaM2.toLocaleString("vi-VN")} m²`}</p>
           <p>{yesNo(room.breakfastIncluded, "Có bữa sáng", "Không gồm bữa sáng", "Bữa sáng chưa rõ")} · {yesNo(room.freeCancellation, "Hủy miễn phí", "Không hủy miễn phí", "Hủy phòng chưa rõ")}</p></div></div>
       <div className="history-stats"><span><Clock3 size={13} aria-hidden="true" />{forecast.historyObservationCount} lần quan sát</span><span>{span ?? L.historyMissing}</span></div>
+      {holiday && <p className="field-hint">{holiday}</p>}
     </section>
-    <section className="panel"><div className="section-title"><div><span className="section-kicker">LỊCH SỬ & ƯỚC LƯỢNG THĂM DÒ</span><h2>Giá đã quan sát và ước lượng</h2><p>VND / phòng / đêm · {meaning || "Chưa có mốc ước lượng cho ngày này."}</p></div></div>
+    <section className="panel"><div className="section-title"><div><span className="section-kicker">{baseline ? "LỊCH SỬ & MỐC THAM CHIẾU" : "LỊCH SỬ & ƯỚC LƯỢNG THĂM DÒ"}</span><h2>{baseline ? "Giá đã quan sát và mốc tham chiếu" : "Giá đã quan sát và ước lượng"}</h2><p>VND / phòng / đêm · {meaning || "Ngày này không có mốc nào."}</p></div></div>
       <HistoryChart forecast={forecast} /><ForecastCards forecast={forecast} /></section>
-    {forecast.predictions.length > 0 && <section className="panel hint-panel"><div className="hint-icon"><Sparkles size={20} aria-hidden="true" /></div><div><span className="section-kicker">{L.signalTitle.toUpperCase()}</span>
+    {!baseline && forecast.predictions.length > 0 && <section className="panel hint-panel"><div className="hint-icon"><Sparkles size={20} aria-hidden="true" /></div><div><span className="section-kicker">{L.signalTitle.toUpperCase()}</span>
       <ul className="signal-list">{signalSentences(forecast.predictions).map((s) => <li key={s}>{s}</li>)}</ul><p>{L.signalDisclaimer}</p></div></section>}
-    <WarningList warnings={forecast.warnings} />
-    <ClassifierPanel forecast={forecast} />
-    <p className="field-hint">{L.evidenceLine} <Link href="/model" className="inline-link">{L.aboutModelCta}</Link>. {L.notBookingSite}</p>
+    <WarningList warnings={forecast.warnings} extra={baseline && forecast.predictions.length > 0 ? [L.baselineConsumerNote] : []} />
+    {!baseline && <ClassifierPanel forecast={forecast} />}
+    <p className="field-hint">{baseline ? L.baselineEvidenceLine : L.evidenceLine} <Link href="/model" className="inline-link">{baseline ? L.baselineAboutCta : L.aboutModelCta}</Link>. {L.notBookingSite}</p>
   </>;
 }

@@ -116,6 +116,14 @@ def test_row_key_hash_is_order_invariant_and_value_sensitive():
     assert row_key_hash(keys.iloc[:-1]) != row_key_hash(keys)
 
 
+def test_row_key_hash_uses_lf_on_every_platform():
+    keys = _test_frame(2)[KEY_COLUMNS]
+    cols = list(keys.columns)
+    rows = keys.astype(str).sort_values(cols, kind="mergesort").values.tolist()
+    expected = "".join(",".join(line) + "\n" for line in [cols, *rows])
+    assert row_key_hash(keys) == sha256_bytes(expected.encode("utf-8"))
+
+
 def _write_roles(tmp_path, keys, roles=("persistence", "hgb_pure", "routed:hgb_pure")):
     receipts = [write_test_prediction(tmp_path / "pred", r, keys, np.linspace(1.0, 2.0, len(keys)) * (i + 1)) for i, r in enumerate(roles)]
     return {"horizon": 1, "roles": receipts, "row_keys_sha256": row_key_hash(keys)}

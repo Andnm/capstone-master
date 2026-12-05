@@ -79,7 +79,7 @@ def test_key_endpoints_are_covered_by_the_comparison():
         assert name in SHARED, name
 
 
-@pytest.mark.parametrize("name", ["WarningCode", "Direction", "InferenceMode", "PredictionMethod", "ClassifierReason"])
+@pytest.mark.parametrize("name", ["WarningCode", "Direction", "InferenceMode", "PredictionMethod", "PredictionSource", "ClassifierReason"])
 def test_string_enumerations_match(name):
     ts = literal_members(TYPES_TS.read_text(encoding="utf-8"), name)
     py = set(typing.get_args(getattr(S, name)))

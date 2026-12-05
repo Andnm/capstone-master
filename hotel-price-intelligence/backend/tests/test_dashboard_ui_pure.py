@@ -41,6 +41,13 @@ def test_ui_pure_logic_and_api_guard_pass_on_real_serialized_responses(tmp_path)
             dump(out_dir, "forecast", f"{variant}_{label}", get("/forecast", hotelId=hotel, checkIn=day))
         for label, hotel in (("ok", "anchor-hotel"), ("insufficient", "lonely"), ("no_review", "norev"), ("cold", "noname-slug")):
             dump(out_dir, "hotelier", f"{variant}_{label}", get("/hotelier", hotelId=hotel, checkIn="2026-10-12"))
+    root = tmp_path / "serving-baseline"
+    F.write_snapshot(root, baseline=True)
+    client = F.SyncClient(create_app(Settings(serving_root=root, cors_origins=())))
+    dump(out_dir, "config", "baseline", client.get(P + "/config").json())
+    dump(out_dir, "model-info", "baseline", client.get(P + "/model-info").json())
+    for endpoint in ("forecast", "hotelier"):
+        dump(out_dir, endpoint, "baseline", client.get(f"{P}/{endpoint}", params={"hotelId": "anchor-hotel", "checkIn": "2026-10-12"}).json())
     result = run_node("--responses", str(out_dir))
     assert result.returncode == 0, (result.stdout + result.stderr)[-1500:]
     assert "ui-pure-tests: OK" in result.stdout and "gồm phản hồi API thật" in result.stdout

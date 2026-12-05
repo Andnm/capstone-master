@@ -1,0 +1,34 @@
+{
+  "horizon": 1,
+  "anchor_days": 34,
+  "n_splits": 2,
+  "research": false,
+  "reasons": [],
+  "folds": [
+    {
+      "fold": 0,
+      "fit_days": 14,
+      "fit_rows": 550,
+      "oof_days": 10,
+      "oof_rows_seen": 390,
+      "oof_hotels_seen": 40,
+      "fit_max_target_date_lt_val_start": true,
+      "val_start": "2026-09-02",
+      "val_end": "2026-09-11"
+    },
+    {
+      "fold": 1,
+      "fit_days": 24,
+      "fit_rows": 941,
+      "oof_days": 9,
+      "oof_rows_seen": 350,
+      "oof_hotels_seen": 40,
+      "fit_max_target_date_lt_val_start": true,
+      "val_start": "2026-09-12",
+      "val_end": "2026-09-20"
+    }
+  ],
+  "required_anchor_days": 17,
+  "status": "ok",
+  "sha256": "d97e3ffa8efad4f24e878a8b1f305a4a29a11d3067910d54478d64f5d0d416f2"
+}

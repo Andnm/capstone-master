@@ -16,7 +16,8 @@ from . import rules
 
 SUPPORTED_SCHEMA = "serving-snapshot-2"
 REQUIRED_FILES = ("catalog.json", "history.json", "hotels.json", "modelinfo.json")
-SNAPSHOT_ID = re.compile(r"^serve-v1-\d{4}-\d{2}-\d{2}-[0-9a-f]{8}$")
+SNAPSHOT_ID = re.compile(r"^serve-v[12]-\d{4}-\d{2}-\d{2}-[0-9a-f]{8}$")                  # v1: mô hình dev; v2: chỉ persistence
+CLAIM_BY_SOURCE = {"model_bundle": "dev_research_exploratory", "persistence_baseline": "baseline_only_retrospective"}
 
 
 class SnapshotUnavailable(Exception):
@@ -60,6 +61,27 @@ class SnapshotStore:
     @property
     def data_as_of(self) -> str:
         return self.manifest["dataAsOf"]
+
+    @property
+    def prediction_source(self) -> str:
+        return self.manifest["capabilities"].get("predictionSource", "model_bundle")      # snapshot v1 chưa có khóa này
+
+    @property
+    def is_baseline(self) -> bool:
+        return self.prediction_source == "persistence_baseline"
+
+
+def _check_baseline(pairs: list[dict[str, Any]], manifest: dict[str, Any], model_info: dict[str, Any]) -> None:
+    """Snapshot tự khai 'chỉ persistence' thì mọi dự báo phải đúng bằng giá quan sát; không có mô hình nào đi kèm."""
+    if manifest["capabilities"]["classifier"]["available"] or model_info.get("horizons"):
+        raise SnapshotUnavailable("snapshot persistence không được kèm mô hình")
+    for pair in pairs:
+        if pair.get("classifier"):
+            raise SnapshotUnavailable("snapshot persistence không được kèm nhãn phân loại")
+        for item in pair["horizons"].values():
+            same = item["method"] == "persistence" and item["routingReason"] == "baseline_only" and item["predictedPrice"] == pair["currentPrice"]
+            if not (same and item["expectedDelta"] == 0 and item["expectedPctChange"] == 0 and item["direction"] == "stable"):
+                raise SnapshotUnavailable("dự báo trong snapshot persistence khác giá quan sát")
 
 
 def load_store(serving_root: Path) -> SnapshotStore:
@@ -108,6 +130,11 @@ def load_store(serving_root: Path) -> SnapshotStore:
         raise SnapshotUnavailable("catalog rỗng")
     hotels = {h["hotelId"]: h for h in hotels_payload.get("hotels", [])}
     store = SnapshotStore(root=directory, manifest=manifest, pairs=pairs, history=history, hotels=hotels, model_info=model_info)
+    expected_claim = CLAIM_BY_SOURCE.get(store.prediction_source)
+    if expected_claim is None or manifest.get("claimLevel") != expected_claim:
+        raise SnapshotUnavailable("nguồn dự báo và mức bằng chứng trong manifest không khớp")
+    if store.is_baseline:
+        _check_baseline(pairs, manifest, model_info)
     for pair in pairs:
         key = (pair["hotelId"], pair["checkIn"])
         if key in store.by_key:
