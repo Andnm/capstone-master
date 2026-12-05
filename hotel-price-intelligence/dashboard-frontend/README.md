@@ -3,8 +3,9 @@
 Hai ứng dụng Next.js (App Router, Next 16.2.12, React 19) cho **Hotel Room Rate Monitoring and Short-Term Forecasting in Vietnam**.
 Mỗi ứng dụng có thư mục `src/`, build, tiến trình và trang chủ `/` riêng. Cả hai gọi dịch vụ dashboard (`backend/dashboard_main.py`, cổng 8100) qua `/api/dashboard/*` trên origin của ứng dụng.
 
-Mọi số liệu là **bản chụp hồi cứu**: không phải giá hiện tại, không phải khuyến nghị đặt phòng/định giá, không phải trang đặt phòng. Có hai snapshot:
-`v1` (dữ liệu tới 04/10/2026, **mô hình thử nghiệm dev**) và `v2` (dữ liệu tới 30/11/2026, **chỉ giữ nguyên giá quan sát gần nhất**, không có mô hình học máy).
+Mọi số liệu là **bản chụp hồi cứu**: không phải giá hiện tại, không phải khuyến nghị đặt phòng/định giá, không phải trang đặt phòng. Mặc định dịch vụ đọc
+snapshot `v2` (dữ liệu tới 30/11/2026, **chỉ giữ nguyên giá quan sát gần nhất**, không có mô hình học máy), đúng luật phục vụ đã khóa. Snapshot `v1` dựng từ mô hình
+thử nghiệm (dữ liệu tới 04/10/2026) không còn dùng; thư mục snapshot khác có thể chọn bằng `DASHBOARD_SERVING_ROOT`.
 Mức diễn đạt và giới hạn do `lib/labels.ts` + backend `labels.py` quy định (chính sách nhãn trong thread
 `discuss/model-serving-dashboard-20261023/artifacts/design/v3/LABEL_POLICY.md`).
 
@@ -13,7 +14,7 @@ Mức diễn đạt và giới hạn do `lib/labels.ts` + backend `labels.py` qu
 ```powershell
 # 1) dịch vụ dữ liệu (loopback 127.0.0.1:8100; không đụng API cào ở cổng 8000)
 cd D:\MSE\CAPSTONE\hotel-price-intelligence\backend
-C:\Users\ADMIN\anaconda3\python.exe -B dashboard_main.py            # snapshot ở ..\data\serving\v1 (CURRENT.json)
+C:\Users\ADMIN\anaconda3\python.exe -B dashboard_main.py            # snapshot ở ..\data\serving\v2 (CURRENT.json)
 
 # 2) cài dependencies một lần tại thư mục workspace
 cd D:\MSE\CAPSTONE\hotel-price-intelligence\dashboard-frontend
@@ -28,14 +29,7 @@ npm run dev:customer                                              # http://local
 
 ### Snapshot v2 (dữ liệu tới 30/11/2026, chỉ persistence)
 
-Giá ở mốc 1 và 3 ngày bằng giá quan sát gần nhất; không nạp bundle, không hiển thị hướng giá, cảnh báo thị trường hay mô hình phân loại. Service mặc định vẫn đọc `v1`.
-
-Dịch vụ dữ liệu đọc v2 (PowerShell):
-
-```powershell
-cd D:\MSE\CAPSTONE\hotel-price-intelligence\backend
-$env:DASHBOARD_SERVING_ROOT = "D:\MSE\CAPSTONE\hotel-price-intelligence\data\serving\v2"; C:\Users\ADMIN\anaconda3\python.exe -B dashboard_main.py
-```
+Giá ở mốc 1 và 3 ngày bằng giá quan sát gần nhất; không nạp bundle, không hiển thị hướng giá, cảnh báo thị trường hay mô hình phân loại.
 
 Dựng lại snapshot (xuất metadata khách sạn chỉ đọc, rồi build; không ghi đè snapshot đã có):
 

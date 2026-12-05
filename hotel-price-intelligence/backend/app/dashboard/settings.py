@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_SERVING_ROOT = Path(__file__).resolve().parents[3] / "data" / "serving" / "v1"     # hotel-price-intelligence/data/serving/v1
+DEFAULT_SERVING_ROOT = Path(__file__).resolve().parents[3] / "data" / "serving" / "v2"     # bản chụp theo luật phục vụ cuối (giữ nguyên giá, dữ liệu tới 30/11/2026)
 DEFAULT_CORS_ORIGINS = ("http://localhost:3100", "http://127.0.0.1:3100")
 FORBIDDEN_PORT = 8000                                                                          # cổng API cào vận hành: dịch vụ này KHÔNG được bind
 
