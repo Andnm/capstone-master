@@ -1905,5 +1905,853 @@ export const SCHEMA: Record<string, Shape> = {
     }
    }
   }
+ },
+ "preview/info": {
+  "nullable": false,
+  "kind": "object",
+  "props": {
+   "available": {
+    "optional": false,
+    "nullable": false,
+    "kind": "boolean"
+   },
+   "reason": {
+    "optional": false,
+    "nullable": true,
+    "kind": "enum",
+    "values": [
+     "preview_unavailable"
+    ]
+   },
+   "previewId": {
+    "optional": false,
+    "nullable": true,
+    "kind": "string"
+   },
+   "snapshotId": {
+    "optional": false,
+    "nullable": false,
+    "kind": "string"
+   },
+   "dataAsOf": {
+    "optional": false,
+    "nullable": false,
+    "kind": "string"
+   },
+   "trainStart": {
+    "optional": false,
+    "nullable": true,
+    "kind": "string"
+   },
+   "trainEnd": {
+    "optional": false,
+    "nullable": true,
+    "kind": "string"
+   },
+   "horizons": {
+    "optional": false,
+    "nullable": false,
+    "kind": "array",
+    "item": {
+     "nullable": false,
+     "kind": "object",
+     "props": {
+      "horizon": {
+       "optional": false,
+       "nullable": false,
+       "kind": "enum",
+       "values": [
+        1,
+        3,
+        7,
+        14
+       ]
+      },
+      "modelName": {
+       "optional": false,
+       "nullable": false,
+       "kind": "string"
+      },
+      "family": {
+       "optional": false,
+       "nullable": false,
+       "kind": "string"
+      },
+      "status": {
+       "optional": false,
+       "nullable": false,
+       "kind": "enum",
+       "values": [
+        "exploratory",
+        "fixed_not_tuned",
+        "trial"
+       ]
+      },
+      "validation": {
+       "optional": false,
+       "nullable": false,
+       "kind": "object",
+       "props": {
+        "liftPct": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "ci95Pct": {
+         "optional": false,
+         "nullable": false,
+         "kind": "array",
+         "item": {
+          "nullable": false,
+          "kind": "number"
+         }
+        },
+        "rows": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "hotels": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "days": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "maeVnd": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "persistenceMaeVnd": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        }
+       }
+      },
+      "test": {
+       "optional": false,
+       "nullable": false,
+       "kind": "object",
+       "props": {
+        "liftPct": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "ci95Pct": {
+         "optional": false,
+         "nullable": false,
+         "kind": "array",
+         "item": {
+          "nullable": false,
+          "kind": "number"
+         }
+        },
+        "rows": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "hotels": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "days": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "maeVnd": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "persistenceMaeVnd": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        }
+       }
+      }
+     }
+    }
+   },
+   "decision": {
+    "optional": false,
+    "nullable": true,
+    "kind": "object",
+    "props": {
+     "horizons": {
+      "optional": false,
+      "nullable": false,
+      "kind": "array",
+      "item": {
+       "nullable": false,
+       "kind": "enum",
+       "values": [
+        1,
+        3
+       ]
+      }
+     },
+     "thresholdPct": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "windowStart": {
+      "optional": false,
+      "nullable": false,
+      "kind": "string"
+     },
+     "windowEnd": {
+      "optional": false,
+      "nullable": false,
+      "kind": "string"
+     },
+     "series": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "waited": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "resolved": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "hotels": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "meanSavingVnd": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "meanSavingCi95Vnd": {
+      "optional": false,
+      "nullable": false,
+      "kind": "array",
+      "item": {
+       "nullable": false,
+       "kind": "number"
+      }
+     },
+     "medianSavingVnd": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "commonWithMean7": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "meanDifferenceVsMean7Vnd": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "differenceCi95Vnd": {
+      "optional": false,
+      "nullable": false,
+      "kind": "array",
+      "item": {
+       "nullable": false,
+       "kind": "number"
+      }
+     }
+    }
+   },
+   "h14Comparison": {
+    "optional": false,
+    "nullable": true,
+    "kind": "object",
+    "props": {
+     "split": {
+      "optional": false,
+      "nullable": false,
+      "kind": "enum",
+      "values": [
+       "validation"
+      ]
+     },
+     "rows": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "hotels": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "days": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "persistenceMaeVnd": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "fixedModel": {
+      "optional": false,
+      "nullable": false,
+      "kind": "string"
+     },
+     "fixedMaeVnd": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "fixedLiftPct": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "fixedCi95Pct": {
+      "optional": false,
+      "nullable": false,
+      "kind": "array",
+      "item": {
+       "nullable": false,
+       "kind": "number"
+      }
+     },
+     "xgbModel": {
+      "optional": false,
+      "nullable": false,
+      "kind": "string"
+     },
+     "xgbSourceHorizon": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "xgbMaeVnd": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "xgbLiftPct": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "xgbCi95Pct": {
+      "optional": false,
+      "nullable": false,
+      "kind": "array",
+      "item": {
+       "nullable": false,
+       "kind": "number"
+      }
+     },
+     "differenceVnd": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "differenceCi95Vnd": {
+      "optional": false,
+      "nullable": false,
+      "kind": "array",
+      "item": {
+       "nullable": false,
+       "kind": "number"
+      }
+     }
+    }
+   },
+   "signalFrequency": {
+    "optional": false,
+    "nullable": true,
+    "kind": "object",
+    "props": {
+     "asOf": {
+      "optional": false,
+      "nullable": false,
+      "kind": "object",
+      "props": {
+       "date": {
+        "optional": false,
+        "nullable": false,
+        "kind": "string"
+       },
+       "rows": {
+        "optional": false,
+        "nullable": false,
+        "kind": "number"
+       },
+       "wait": {
+        "optional": false,
+        "nullable": false,
+        "kind": "number"
+       },
+       "insufficient": {
+        "optional": false,
+        "nullable": false,
+        "kind": "number"
+       }
+      }
+     },
+     "validation": {
+      "optional": false,
+      "nullable": false,
+      "kind": "object",
+      "props": {
+       "windowStart": {
+        "optional": false,
+        "nullable": false,
+        "kind": "string"
+       },
+       "windowEnd": {
+        "optional": false,
+        "nullable": false,
+        "kind": "string"
+       },
+       "rows": {
+        "optional": false,
+        "nullable": false,
+        "kind": "number"
+       },
+       "wait": {
+        "optional": false,
+        "nullable": false,
+        "kind": "number"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "preview/forecast": {
+  "nullable": false,
+  "kind": "object",
+  "props": {
+   "previewId": {
+    "optional": false,
+    "nullable": false,
+    "kind": "string"
+   },
+   "snapshotId": {
+    "optional": false,
+    "nullable": false,
+    "kind": "string"
+   },
+   "dataAsOf": {
+    "optional": false,
+    "nullable": false,
+    "kind": "string"
+   },
+   "hotelId": {
+    "optional": false,
+    "nullable": false,
+    "kind": "string"
+   },
+   "checkIn": {
+    "optional": false,
+    "nullable": false,
+    "kind": "string"
+   },
+   "recordId": {
+    "optional": false,
+    "nullable": false,
+    "kind": "number"
+   },
+   "leadDays": {
+    "optional": false,
+    "nullable": false,
+    "kind": "number"
+   },
+   "currentPrice": {
+    "optional": false,
+    "nullable": false,
+    "kind": "number"
+   },
+   "horizons": {
+    "optional": false,
+    "nullable": false,
+    "kind": "array",
+    "item": {
+     "nullable": false,
+     "kind": "object",
+     "props": {
+      "horizon": {
+       "optional": false,
+       "nullable": false,
+       "kind": "enum",
+       "values": [
+        1,
+        3,
+        7,
+        14
+       ]
+      },
+      "modelName": {
+       "optional": false,
+       "nullable": false,
+       "kind": "string"
+      },
+      "status": {
+       "optional": false,
+       "nullable": false,
+       "kind": "enum",
+       "values": [
+        "exploratory",
+        "fixed_not_tuned",
+        "trial"
+       ]
+      },
+      "predictedPrice": {
+       "optional": false,
+       "nullable": false,
+       "kind": "number"
+      },
+      "expectedDelta": {
+       "optional": false,
+       "nullable": false,
+       "kind": "number"
+      },
+      "expectedPctChange": {
+       "optional": false,
+       "nullable": false,
+       "kind": "number"
+      },
+      "direction": {
+       "optional": false,
+       "nullable": false,
+       "kind": "enum",
+       "values": [
+        "down",
+        "stable",
+        "up"
+       ]
+      },
+      "hotelSeenInTrain": {
+       "optional": false,
+       "nullable": false,
+       "kind": "boolean"
+      },
+      "targetObservationDate": {
+       "optional": false,
+       "nullable": false,
+       "kind": "string"
+      }
+     }
+    }
+   },
+   "afterCheckIn": {
+    "optional": false,
+    "nullable": false,
+    "kind": "array",
+    "item": {
+     "nullable": false,
+     "kind": "enum",
+     "values": [
+      1,
+      3,
+      7,
+      14
+     ]
+    }
+   },
+   "signal": {
+    "optional": false,
+    "nullable": false,
+    "kind": "object",
+    "props": {
+     "code": {
+      "optional": false,
+      "nullable": false,
+      "kind": "enum",
+      "values": [
+       "book",
+       "insufficient",
+       "wait"
+      ]
+     },
+     "horizons": {
+      "optional": false,
+      "nullable": false,
+      "kind": "array",
+      "item": {
+       "nullable": false,
+       "kind": "enum",
+       "values": [
+        1,
+        3
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "preview/hotelier": {
+  "nullable": false,
+  "kind": "object",
+  "props": {
+   "previewId": {
+    "optional": false,
+    "nullable": false,
+    "kind": "string"
+   },
+   "snapshotId": {
+    "optional": false,
+    "nullable": false,
+    "kind": "string"
+   },
+   "forecast": {
+    "optional": false,
+    "nullable": false,
+    "kind": "object",
+    "props": {
+     "previewId": {
+      "optional": false,
+      "nullable": false,
+      "kind": "string"
+     },
+     "snapshotId": {
+      "optional": false,
+      "nullable": false,
+      "kind": "string"
+     },
+     "dataAsOf": {
+      "optional": false,
+      "nullable": false,
+      "kind": "string"
+     },
+     "hotelId": {
+      "optional": false,
+      "nullable": false,
+      "kind": "string"
+     },
+     "checkIn": {
+      "optional": false,
+      "nullable": false,
+      "kind": "string"
+     },
+     "recordId": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "leadDays": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "currentPrice": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "horizons": {
+      "optional": false,
+      "nullable": false,
+      "kind": "array",
+      "item": {
+       "nullable": false,
+       "kind": "object",
+       "props": {
+        "horizon": {
+         "optional": false,
+         "nullable": false,
+         "kind": "enum",
+         "values": [
+          1,
+          3,
+          7,
+          14
+         ]
+        },
+        "modelName": {
+         "optional": false,
+         "nullable": false,
+         "kind": "string"
+        },
+        "status": {
+         "optional": false,
+         "nullable": false,
+         "kind": "enum",
+         "values": [
+          "exploratory",
+          "fixed_not_tuned",
+          "trial"
+         ]
+        },
+        "predictedPrice": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "expectedDelta": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "expectedPctChange": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "direction": {
+         "optional": false,
+         "nullable": false,
+         "kind": "enum",
+         "values": [
+          "down",
+          "stable",
+          "up"
+         ]
+        },
+        "hotelSeenInTrain": {
+         "optional": false,
+         "nullable": false,
+         "kind": "boolean"
+        },
+        "targetObservationDate": {
+         "optional": false,
+         "nullable": false,
+         "kind": "string"
+        }
+       }
+      }
+     },
+     "afterCheckIn": {
+      "optional": false,
+      "nullable": false,
+      "kind": "array",
+      "item": {
+       "nullable": false,
+       "kind": "enum",
+       "values": [
+        1,
+        3,
+        7,
+        14
+       ]
+      }
+     },
+     "signal": {
+      "optional": false,
+      "nullable": false,
+      "kind": "object",
+      "props": {
+       "code": {
+        "optional": false,
+        "nullable": false,
+        "kind": "enum",
+        "values": [
+         "book",
+         "insufficient",
+         "wait"
+        ]
+       },
+       "horizons": {
+        "optional": false,
+        "nullable": false,
+        "kind": "array",
+        "item": {
+         "nullable": false,
+         "kind": "enum",
+         "values": [
+          1,
+          3
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "group": {
+    "optional": false,
+    "nullable": false,
+    "kind": "object",
+    "props": {
+     "insufficient": {
+      "optional": false,
+      "nullable": false,
+      "kind": "boolean"
+     },
+     "reason": {
+      "optional": false,
+      "nullable": true,
+      "kind": "enum",
+      "values": [
+       "anchor_review_missing",
+       "group_too_small"
+      ]
+     },
+     "n": {
+      "optional": false,
+      "nullable": false,
+      "kind": "number"
+     },
+     "perHorizon": {
+      "optional": false,
+      "nullable": false,
+      "kind": "array",
+      "item": {
+       "nullable": false,
+       "kind": "object",
+       "props": {
+        "horizon": {
+         "optional": false,
+         "nullable": false,
+         "kind": "enum",
+         "values": [
+          1,
+          3
+         ]
+        },
+        "nMatched": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "nUnseen": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "currentMedianPrice": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "modelMedianPrice": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        },
+        "medianPctChange": {
+         "optional": false,
+         "nullable": false,
+         "kind": "number"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
  }
 };

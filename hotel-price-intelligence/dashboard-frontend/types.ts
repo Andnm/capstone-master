@@ -162,4 +162,88 @@ export interface ModelInfoResponse {
   notes: string[];
 }
 
+export type PreviewStatus = "trial" | "exploratory" | "fixed_not_tuned";
+export type PreviewSignalCode = "wait" | "book" | "insufficient";
+export type PreviewReason = "preview_unavailable";
+export interface PreviewLift { liftPct: number; ci95Pct: number[]; rows: number; hotels: number; days: number; maeVnd: number; persistenceMaeVnd: number }
+export interface PreviewHorizonInfo { horizon: Horizon; modelName: string; family: string; status: PreviewStatus; validation: PreviewLift; test: PreviewLift }
+export interface PreviewDecision {
+  horizons: ServedHorizon[];
+  thresholdPct: number;
+  windowStart: string;
+  windowEnd: string;
+  series: number;
+  waited: number;
+  resolved: number;
+  hotels: number;
+  meanSavingVnd: number;
+  meanSavingCi95Vnd: number[];
+  medianSavingVnd: number;
+  commonWithMean7: number;
+  meanDifferenceVsMean7Vnd: number;
+  differenceCi95Vnd: number[];
+}
+export interface PreviewH14Comparison {
+  split: "validation";
+  rows: number;
+  hotels: number;
+  days: number;
+  persistenceMaeVnd: number;
+  fixedModel: string;
+  fixedMaeVnd: number;
+  fixedLiftPct: number;
+  fixedCi95Pct: number[];
+  xgbModel: string;
+  xgbSourceHorizon: number;
+  xgbMaeVnd: number;
+  xgbLiftPct: number;
+  xgbCi95Pct: number[];
+  differenceVnd: number;
+  differenceCi95Vnd: number[];
+}
+export interface PreviewSignalFrequencyAsOf { date: string; rows: number; wait: number; insufficient: number }
+export interface PreviewSignalFrequencyValidation { windowStart: string; windowEnd: string; rows: number; wait: number }
+export interface PreviewSignalFrequency { asOf: PreviewSignalFrequencyAsOf; validation: PreviewSignalFrequencyValidation }
+export interface PreviewInfo {
+  available: boolean;
+  reason: PreviewReason | null;
+  previewId: string | null;
+  snapshotId: string;
+  dataAsOf: string;
+  trainStart: string | null;
+  trainEnd: string | null;
+  horizons: PreviewHorizonInfo[];
+  decision: PreviewDecision | null;
+  h14Comparison: PreviewH14Comparison | null;
+  signalFrequency: PreviewSignalFrequency | null;
+}
+export interface PreviewHorizonForecast {
+  horizon: Horizon;
+  modelName: string;
+  status: PreviewStatus;
+  predictedPrice: number;
+  expectedDelta: number;
+  expectedPctChange: number;
+  direction: Direction;
+  hotelSeenInTrain: boolean;
+  targetObservationDate: string;
+}
+export interface PreviewSignal { code: PreviewSignalCode; horizons: ServedHorizon[] }
+export interface PreviewForecast {
+  previewId: string;
+  snapshotId: string;
+  dataAsOf: string;
+  hotelId: string;
+  checkIn: string;
+  recordId: number;
+  leadDays: number;
+  currentPrice: number;
+  horizons: PreviewHorizonForecast[];
+  afterCheckIn: Horizon[];
+  signal: PreviewSignal;
+}
+export interface PreviewGroupHorizon { horizon: ServedHorizon; nMatched: number; nUnseen: number; currentMedianPrice: number; modelMedianPrice: number; medianPctChange: number }
+export interface PreviewGroup { insufficient: boolean; reason: "group_too_small" | "anchor_review_missing" | null; n: number; perHorizon: PreviewGroupHorizon[] }
+export interface PreviewHotelier { previewId: string; snapshotId: string; forecast: PreviewForecast; group: PreviewGroup }
+
 export interface ApiErrorBody { error: { code: string; message: string; details?: Record<string, unknown> } }

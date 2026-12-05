@@ -15,7 +15,7 @@ export function createDashboardConfig(appDirectory: string, roleEndpoint: "hotel
     allowedDevOrigins: ["127.0.0.1"],
     turbopack: { root: resolve(appDirectory, "..") },
     async rewrites() {
-      return [...sharedEndpoints, roleEndpoint].map((endpoint) => ({
+      return [...sharedEndpoints, roleEndpoint, "preview/info", `preview/${roleEndpoint}`].map((endpoint) => ({
         source: `/api/dashboard/${endpoint}`,
         destination: `${parsed.origin}/api/dashboard/v1/${endpoint}`,
       }));
