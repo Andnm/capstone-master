@@ -16,7 +16,8 @@
     "lint": "eslint",
     "check:labels": "node scripts/check-ui-labels.mjs",
     "test:ui": "node scripts/ui-pure-tests.mjs",
-    "gen:schema": "node scripts/gen-validate-schema.mjs"
+    "gen:schema": "node scripts/gen-validate-schema.mjs",
+    "gen:holidays": "node scripts/gen-holidays.mjs"
   },
   "dependencies": {
     "dayjs": "^1.11.21",

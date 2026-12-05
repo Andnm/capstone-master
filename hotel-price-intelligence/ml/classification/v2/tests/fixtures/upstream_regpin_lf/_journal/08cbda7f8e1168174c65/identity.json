@@ -1,0 +1,8 @@
+{
+ "config_sha256": "64d289c679e32b4bfdb80f00139e075d8f28cb9c5cd337a600bc3727f6419a45",
+ "dataset_content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+ "dataset_name": "ds_synth",
+ "family": "regression_v4",
+ "lineage_aggregate_sha256": null,
+ "mode": "smoke"
+}

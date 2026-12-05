@@ -21,7 +21,7 @@ from test_v4_cli import cli  # noqa: F401
 from test_v4_verify_run import full_run  # noqa: F401
 from v4_fixtures import FEATURES
 
-FIXTURE = Path(__file__).resolve().parent / "fixtures" / "upstream_regpin"
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "upstream_regpin_lf"
 RUN_NAME = "smoke_full"
 
 

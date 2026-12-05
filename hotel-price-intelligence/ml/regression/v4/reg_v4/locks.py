@@ -71,7 +71,7 @@ def write_lock(path: Path, payload: Mapping[str, Any]) -> str:
 def row_key_hash(keys: pd.DataFrame) -> str:
     cols = [c for c in KEY_COLUMNS if c in keys.columns]
     frame = keys[cols].astype(str).sort_values(cols, kind="mergesort").reset_index(drop=True)
-    return sha256_bytes(frame.to_csv(index=False).encode("utf-8"))
+    return sha256_bytes(frame.to_csv(index=False, lineterminator="\n").encode("utf-8"))
 
 
 def aligned_to(frame: pd.DataFrame, keys: pd.DataFrame) -> pd.DataFrame:

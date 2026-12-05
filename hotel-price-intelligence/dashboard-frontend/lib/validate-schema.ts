@@ -31,7 +31,17 @@ export const SCHEMA: Record<string, Shape> = {
       "nullable": false,
       "kind": "enum",
       "values": [
+       "baseline_only_retrospective",
        "dev_research_exploratory"
+      ]
+     },
+     "predictionSource": {
+      "optional": false,
+      "nullable": false,
+      "kind": "enum",
+      "values": [
+       "model_bundle",
+       "persistence_baseline"
       ]
      },
      "datasetVersions": {
@@ -336,6 +346,7 @@ export const SCHEMA: Record<string, Shape> = {
       "nullable": false,
       "kind": "enum",
       "values": [
+       "baseline_only",
        "dev_exploratory"
       ]
      },
@@ -344,7 +355,8 @@ export const SCHEMA: Record<string, Shape> = {
       "nullable": false,
       "kind": "enum",
       "values": [
-       "exploratory"
+       "exploratory",
+       "none"
       ]
      }
     }
@@ -537,6 +549,7 @@ export const SCHEMA: Record<string, Shape> = {
         "cold_start_preliminary",
         "group_small",
         "metadata_missing",
+        "persistence_baseline",
         "persistence_routed",
         "review_gap_wide"
        ]
@@ -1002,6 +1015,7 @@ export const SCHEMA: Record<string, Shape> = {
         "nullable": false,
         "kind": "enum",
         "values": [
+         "baseline_only",
          "dev_exploratory"
         ]
        },
@@ -1010,7 +1024,8 @@ export const SCHEMA: Record<string, Shape> = {
         "nullable": false,
         "kind": "enum",
         "values": [
-         "exploratory"
+         "exploratory",
+         "none"
         ]
        }
       }
@@ -1203,6 +1218,7 @@ export const SCHEMA: Record<string, Shape> = {
           "cold_start_preliminary",
           "group_small",
           "metadata_missing",
+          "persistence_baseline",
           "persistence_routed",
           "review_gap_wide"
          ]
@@ -1359,6 +1375,7 @@ export const SCHEMA: Record<string, Shape> = {
         "cold_start_preliminary",
         "group_small",
         "metadata_missing",
+        "persistence_baseline",
         "persistence_routed",
         "review_gap_wide"
        ]
@@ -1402,7 +1419,17 @@ export const SCHEMA: Record<string, Shape> = {
       "nullable": false,
       "kind": "enum",
       "values": [
+       "baseline_only_retrospective",
        "dev_research_exploratory"
+      ]
+     },
+     "predictionSource": {
+      "optional": false,
+      "nullable": false,
+      "kind": "enum",
+      "values": [
+       "model_bundle",
+       "persistence_baseline"
       ]
      },
      "datasetVersions": {
