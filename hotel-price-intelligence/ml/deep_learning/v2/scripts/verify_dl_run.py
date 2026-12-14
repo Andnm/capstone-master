@@ -1,7 +1,4 @@
-"""Xac minh doc lap mot run DL v2 (khong doc dataset/nhan).
-
-    python verify_dl_run.py --run-dir <.../ds_20261201_off2/dl_run_1> [--journal-root <.../DeepLearning/_journal>]   (thoat 0 = dat)
-"""
+"""Independently verify a deep learning v2 run without reading the dataset or labels."""
 from __future__ import annotations
 
 import argparse

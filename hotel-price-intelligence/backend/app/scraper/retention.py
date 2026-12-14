@@ -1,7 +1,7 @@
 # Safe cleanup of old uploads and artifacts that skips active jobs
 from datetime import timedelta
 from pathlib import Path
-from typing import Dict, Iterable, List
+from typing import Dict, List
 
 from app.core.config import settings
 from app.core.database import get_db_connection

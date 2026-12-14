@@ -245,5 +245,3 @@ export interface PreviewForecast {
 export interface PreviewGroupHorizon { horizon: ServedHorizon; nMatched: number; nUnseen: number; currentMedianPrice: number; modelMedianPrice: number; medianPctChange: number }
 export interface PreviewGroup { insufficient: boolean; reason: "group_too_small" | "anchor_review_missing" | null; n: number; perHorizon: PreviewGroupHorizon[] }
 export interface PreviewHotelier { previewId: string; snapshotId: string; forecast: PreviewForecast; group: PreviewGroup }
-
-export interface ApiErrorBody { error: { code: string; message: string; details?: Record<string, unknown> } }

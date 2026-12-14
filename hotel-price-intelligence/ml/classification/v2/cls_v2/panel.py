@@ -60,8 +60,6 @@ class UpstreamPanel:
     def representative_roles(self) -> list[str]:
         return [roles[0] for roles in self.members.values()]
 
-    def member_ids(self) -> list[str]:
-        return [C0_ID, C1_ID, *sorted(self.members)]
 
     def _directions(self, phase: str, keys: pd.DataFrame, cur: np.ndarray, roles: list[str], threshold: float) -> dict[str, np.ndarray]:
         if not self.usable:

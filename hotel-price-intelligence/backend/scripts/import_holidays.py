@@ -1,11 +1,4 @@
-"""Validate and import data/vn_holidays.csv into MySQL.
-
-Usage from backend/:
-    python scripts/import_holidays.py --replace
-
-Without --replace, rows are upserted by (holiday_date, event_code). With
---replace, the table is synchronized exactly to the CSV inside one transaction.
-"""
+"""Validate the holiday calendar CSV and load it into the database in one transaction."""
 from __future__ import annotations
 
 import argparse

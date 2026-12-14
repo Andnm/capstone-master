@@ -29,16 +29,6 @@ class SplitPlan:
     feasible_horizon: int | None
     candidates: tuple = field(default=(), compare=False)
 
-    def split_of(self, day: dt.date) -> str | None:
-        if day <= self.train_end:
-            return "train"
-        if day < self.validation_start:
-            return None
-        if day <= self.validation_end:
-            return "validation"
-        if day < self.test_start:
-            return None
-        return "test"
 
     def split_series(self, dates: pd.Series) -> pd.Series:
         d = pd.to_datetime(dates)

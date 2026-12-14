@@ -1,11 +1,4 @@
-"""classification v2 (CLS-PROTO-v2): up/down/stable, h1/h3 CV (22 ung vien v1), h14 FIXED (donor h3 TRAIN/OOF), tren dataset official + run hoi quy v4 (panel C2).
-
-    python run_classification_v2.py --dataset-dir <ds_20261201_off2> --regression-run-dir <.../Regression/run_1> --mode official --run-id cls_run_1 --lineage lineage.json --journal-root <Drive/_journal>
-
-Thu tu: dataset + lineage + moi truong -> panel upstream CAU TRUC (khong doc Parquet; hong => panel khong dung duoc, KHONG dung run) -> tung horizon (1, 3, 14): [journal: check pin upstream ->
-restore/AuditRequired/chay] -> TRAIN CV -> TUNE-LOCK -> validation (+ noi dung panel sau TUNE-LOCK) -> EVAL-LOCK -> TEST mot lan. Ma thoat: 0 ok, 1 co horizon FAILED/loi luc chay,
-2 tham so/run ton tai/journal, 3 dataset/lineage, 4 moi truong lech, 5 can audit (journal). `smoke`: dataset KHAC dataset official ghim; run-id `smoke_*`; khong phai ket qua.
-"""
+"""Run classification v2: up/down/stable labels, h1/h3 cross-validation and fixed h14 on the official dataset."""
 from __future__ import annotations
 
 import argparse

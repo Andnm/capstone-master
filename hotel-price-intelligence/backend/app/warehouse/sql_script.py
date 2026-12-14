@@ -376,31 +376,6 @@ def iter_statements(sql_text: str, *, server_version: int | None = None) -> Iter
     yield from _scan(_iter_text_lines(sql_text), lexer)
 
 
-def classify_forbidden(statement_text: str, *, server_version: int | None = None) -> str | None:
-    for statement in iter_statements(statement_text, server_version=server_version):
-        label = classify_tokens(statement.tokens)
-        if label:
-            return label
-    return None
-
-
-def scan_text_for_forbidden(sql_text: str, *, server_version: int | None = None) -> list[tuple[str, int, str]]:
-    return [
-        (label, statement.offset, (statement.text or "")[:80].replace("\n", " "))
-        for statement in iter_statements(sql_text, server_version=server_version)
-        if (label := classify_tokens(statement.tokens))
-    ]
-
-
-def scan_file_for_forbidden(path: str | Path, *, server_version: int | None = None) -> list[tuple[str, int, str]]:
-    lexer = SqlLexer(capture_text=True, max_capture=_SET_CAPTURE_LIMIT, server_version=server_version)
-    return [
-        (label, statement.offset, (statement.text or "")[:80].replace("\n", " "))
-        for statement in _scan(_iter_file_lines(path), lexer)
-        if (label := classify_tokens(statement.tokens))
-    ]
-
-
 _FIRST_IDENT_RE = re.compile(r"`((?:[^`]|``)*)`")
 
 

@@ -1,10 +1,4 @@
-"""Dựng ỨNG VIÊN registry (công cụ dev, CHỈ ĐỌC artifact đã train; chạy bằng anaconda). KHÔNG BAO GIỜ ghi `registry.json` và KHÔNG tự cấp "validated" (reviewer 10 M2).
-
-    C:\\Users\\ADMIN\\anaconda3\\python.exe -B scripts\\build_registry.py                       # kiểm lại registry đã duyệt: in kết quả, mã thoát 0 nếu KHÔNG đổi
-    C:\\Users\\ADMIN\\anaconda3\\python.exe -B scripts\\build_registry.py --candidate-out <file>  # ghi ứng viên để review (không được là registry.json, không ghi đè)
-
-Mã thoát: 0 = ứng viên trùng registry đã duyệt; 2 = lỗi toàn vẹn (hash/provenance) — chưa deserialize; 3 = có ứng viên cần review (runtime/mã/bundle mới).
-"""
+"""Check the approved serving registry or write a registry candidate from trained artifacts (read-only)."""
 from __future__ import annotations
 
 import argparse

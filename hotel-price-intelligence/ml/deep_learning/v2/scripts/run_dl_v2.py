@@ -1,13 +1,4 @@
-"""deep_learning v2 (DL-PROTO-v2): MLP/LSTM/Transformer, h1/h3 CV (24 ung vien x 3 seed), h14 FIXED (donor h3), tren dataset official + run hoi quy v4 DA KY (comparator `hgb_pure`).
-
-    python run_dl_v2.py --dataset-dir <ds_20261201_off2> --regression-run-dir <.../Regression/run_1> --regression-notebook-manifest <NOTEBOOK_MANIFEST.json> \\
-        --regression-journal-root <Drive/Regression/_journal> --mode official --run-id dl_run_1 --lineage lineage.json --journal-root <Drive/DeepLearning/_journal> --units-root <Drive/DeepLearning/units>
-
-Thu tu: tham so official -> dataset + lineage + moi truong GHIM (torch cu118, GPU that) + self-test GPU -> upstream CAU TRUC (khong doc Parquet; khong dung duoc => comparator not_evaluable, tran C1)
--> tien kiem AUDIT (journal root) -> tung horizon (1, 3, 14): [journal: check pin -> restore/AuditRequired/chay] -> TRAIN CV -> TUNE-LOCK -> validation -> EVAL-LOCK -> TEST mot lan.
-Ma thoat: 0 ok, 1 co horizon FAILED/INCOMPLETE/loi luc chay, 2 tham so/run ton tai/journal, 3 dataset/lineage, 4 moi truong lech/khong GPU/self-test hong, 5 can audit (journal). `smoke`: dataset KHAC dataset
-official ghim; run-id `smoke_*`; upstream khong can ban giao da ky; CPU duoc phep; khong phai ket qua.
-"""
+"""Run deep learning v2: MLP, LSTM and Transformer candidates with h1/h3 cross-validation and fixed h14."""
 from __future__ import annotations
 
 import argparse

@@ -75,7 +75,7 @@ NOT_EVALUATED = {"status": "not_evaluated", "failed_gates": [], "reason": "horiz
 
 def sufficiency_report(frame: pd.DataFrame, gates: dict[str, Any], evaluation_horizons: Any = HORIZONS) -> dict[str, Any]:
     evaluated = set(int(h) for h in evaluation_horizons)
-    return {"registered_gates_source": "notes muc 1.2",
+    return {"registered_gates_source": "dataset sufficiency rules, section 1.2",
             "definition": "primary = mau label_usable_hk cua val/test thuoc hotel co mau train label_usable_hk (cung horizon); moi chi so primary tinh tren tap nay",
             "evaluation_horizons": sorted(evaluated),
             "horizons": {f"h{k}": evaluate_horizon(frame, k, gate_for(gates, k)) if k in evaluated else dict(NOT_EVALUATED) for k in HORIZONS}}

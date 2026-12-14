@@ -12,7 +12,7 @@ from training.v3_runtime import FitLedger
 from .contract import MODE_RESEARCH_H7, TRAINING_VERSION_V4, donor_for
 from .data import LazyHorizonData, primary_selection_info
 from .journal import AuditRequired, Journal
-from .locks import SplitAccess, canonical_json, sha256_bytes
+from .locks import SplitAccess, canonical_json
 from .runner import run_horizon_v4
 
 
@@ -114,7 +114,3 @@ def comparator_snapshot(results: Mapping[int, Mapping[str, Any]], cfg: Mapping[s
                        "test_roles": list(r.get("test_lock_roles") or [])}
     return {"training_version": TRAINING_VERSION_V4, "config_sha256": cfg.get("config_sha256"), "dataset_name": meta.get("dataset_name"), "horizons": out,
             "note": "VALIDATION-only; khong chua nhan/diem TEST. Thieu mo hinh => not_evaluable, khong thay the comparator khac."}
-
-
-def campaign_digest(campaign: Mapping[str, Any]) -> str:
-    return sha256_bytes(canonical_json({"hgb_pure_manifest": campaign["hgb_pure_manifest"], "comparator_snapshot": campaign["comparator_snapshot"]}))

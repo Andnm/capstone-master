@@ -6,7 +6,6 @@ import datetime as dt
 import pandas as pd
 
 VN_OFFSET = dt.timedelta(hours=7)
-VN_OFFSET_LABEL = "+07:00"
 
 
 def to_vn_date(observed_at_utc: dt.datetime) -> dt.date:
@@ -34,16 +33,3 @@ def to_vn_date_series(observed_at_utc: "pd.Series") -> "pd.Series":
             "query/join da lam mat dong, phai dieu tra truoc khi tinh ngay VN."
         )
     return (observed_at_utc + VN_OFFSET).dt.date
-
-
-def lead_time_days(checkin_date: dt.date, observed_at_utc: dt.datetime) -> int:
-    return (checkin_date - to_vn_date(observed_at_utc)).days
-
-
-def lead_time_days_series(checkin_date: "pd.Series", observed_at_utc: "pd.Series") -> "pd.Series":
-    vn_date = to_vn_date_series(observed_at_utc)
-    checkin_normalized = pd.to_datetime(checkin_date).dt.date
-    return pd.Series(
-        [(c - v).days for c, v in zip(checkin_normalized, vn_date)],
-        index=checkin_date.index, dtype="int64",
-    )

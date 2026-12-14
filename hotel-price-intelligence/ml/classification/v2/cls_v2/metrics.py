@@ -121,14 +121,5 @@ def log_loss(y_true: Any, proba: Any) -> float:
     return float(-np.mean(np.log(np.clip(p[np.arange(len(y)), y], 1e-15, 1.0))))
 
 
-def brier_multiclass(y_true: Any, proba: Any) -> float:
-    y, p = _proba_and_classes(y_true, proba)
-    if len(y) == 0:
-        raise ValueError("rong")
-    onehot = np.zeros_like(p)
-    onehot[np.arange(len(y)), y] = 1.0
-    return float(np.mean(((p - onehot) ** 2).sum(axis=1)))
-
-
 def argmax_class(proba: Any) -> np.ndarray:
     return np.argmax(np.asarray(proba, dtype=np.float64), axis=1).astype(np.int64)

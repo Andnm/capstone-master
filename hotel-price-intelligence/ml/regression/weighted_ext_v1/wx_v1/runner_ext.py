@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 import numpy as np
-import pandas as pd
 
 from family_common.upstream_pin import write_pin
 from reg_v4.locks import LockError, SplitAccess, aligned_to, read_test_prediction, row_key_hash, write_lock, write_test_prediction
@@ -277,7 +276,7 @@ def _finalize(report: dict[str, Any], out_dir: Path, h: int, ledger: FitLedger, 
     claim_blocks = [] if up.contract_complete else ["upstream_contract_complete_false"]
     report["contract_complete"] = True
     report["claims"] = {"claim_ceiling": ceiling, "claim_ready": False, "claim_block_reasons": claim_blocks,
-                        "why": "wx khong tuyen bo claim: h7 tran C2_exploratory (OOF rat nho), h14 tran fixed_not_tuned (mot cau hinh co dinh, <=7 ngay TEST); can PASS RESULTS + exposure audit"}
+                        "why": "wx khong tuyen bo claim: h7 tran C2_exploratory (OOF rat nho), h14 tran fixed_not_tuned (mot cau hinh co dinh, <=7 ngay TEST); can independent result review + exposure audit"}
     report["status"] = "ok"
     report["elapsed_seconds"] = round(time.time() - started, 1)
     _write_json(out_dir, f"h{h}_report.json", report)

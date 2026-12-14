@@ -82,8 +82,3 @@ def inspect_hotel_list_excel(file_path: str) -> dict:
         'sheets': sheets,
         'search_context': '2 người lớn · 0 trẻ em · 1 phòng · 1 đêm · VND · anonymous',
     }
-
-
-def drain_queue() -> None:
-    from app.scraper.worker import CrawlWorker
-    CrawlWorker().run_until_empty()

@@ -1,11 +1,4 @@
-"""Huan luyen/danh gia hoi quy v4 (PLAN-LOCK reviewer 26): h1/h3 CV (Randomized -> Grid cuc bo), h14 FIXED (donor h3), TEST khoa + du doan artifact tach, hgb_pure + comparator snapshot.
-
-    python train_models_v4.py --dataset-dir <ds_20261201_off2> --mode official --run-id run_1 --device auto --lineage lineage.json
-
-Che do: `official` ([1,3,14], dataset PHAI khop ghim), `research_h7` ([7] hoac [1,3,7,14], tran C2, dataset PHAI khop ghim amendment), `smoke` (kiem cuc bo/Colab: dataset PHAI KHAC dataset
-official da ghim - khong bao gio chay smoke tren dataset official; run-id `smoke_*`; khong phai ket qua). Ket qua -> `<output-root>/<dataset_version>/<run_id>/` trong giao dich
-(thu muc tam -> doi ten nguyen tu khi PASS; loi => `<run_id>.failed-...`). Ma thoat: 0 ok, 1 loi luc chay, 2 tham so/run ton tai/journal, 3 dataset/lineage, 4 moi truong lech phien ban, 5 can audit (journal: nhan TEST da mo).
-"""
+"""Train and evaluate regression v4: h1/h3 cross-validation, fixed h14 configuration and locked TEST evaluation."""
 from __future__ import annotations
 
 import argparse

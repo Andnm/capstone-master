@@ -1,0 +1,348 @@
+\chapter{Supplementary Regression Settings and Results by Segment}
+\label{app:segments}
+\setlength{\intextsep}{6pt}\renewcommand{\arraystretch}{0.93}
+
+This appendix lists the settings of the regression models that reached evaluation, with the search ranges and the sizes of the neural networks. It then breaks the results of Section~\ref{sec:results-main} on page~\pageref{sec:results-main} down by destination and lead time (Tables~\ref{tab:segments} to~\ref{tab:app-lead-rel}, pages~\pageref{tab:segments} to~\pageref{tab:app-lead-rel}) and by review-score tier (Table~\ref{tab:app-review}, page~\pageref{tab:app-review}), and gives the direction matrices of the selected models and of the exploratory seven-day analysis (Tables~\ref{tab:direction-confusion} and~\ref{tab:app-confusion-h7}, pages~\pageref{tab:direction-confusion} and~\pageref{tab:app-confusion-h7}). The pooled error measures and direction accuracies discussed in Section~\ref{sec:results-further} on page~\pageref{sec:results-further} are listed in Tables~\ref{tab:error-measures} and~\ref{tab:direction-accuracy} (page~\pageref{tab:error-measures}). Pers. is the persistence forecast and Model is the selected model at that horizon: XGB-AE at one and three days, HGB-AE at seven days (exploratory), and the fixed HGB-AE settings at fourteen days. Direction is the share of rows whose forecast direction, using the $\pm$2\% band, matched the realized one. A negative $R^2$ means that the squared error within that segment exceeded the error of predicting the segment mean. All values were computed after the test results had been scored and did not enter any selection.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Settings of the evaluated regression models}
+\label{tab:model-settings}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Model & One day & Three days \\
+\midrule
+XGB-AE (selected) & depth 3, 300 trees, rate 0.1, child weight 5, $\lambda$ = 10 & depth 2, 200 trees, rate 0.1, child weight 5, $\lambda$ = 10 \\
+HGB-AE & depth 6, 100 iterations, rate 0.05, leaf 20 & depth 6, 300 iterations, rate 0.1, leaf 100 \\
+XGB-PH & depth 4, 100 trees, rate 0.05, subsample 0.7, slope 0.02 & as at one day \\
+RF-SE (tuned) & 300 trees, depth 6, feature share 0.5, leaf 1 & 300 trees, depth 6, feature share 0.3, leaf 5 \\
+HGB-SE (fixed) & depth 3, 150 iterations, rate 0.05, leaf 20 & as at one day \\
+XGB-SE (fixed) & depth 3, 150 trees, rate 0.05, child weight 5 & as at one day \\
+Ridge (tuned) & $\alpha$ = 100 & $\alpha$ = 100 \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+The boosting search covered tree depths from 2 to 6 (to 4 in XGBoost), learning rates from 0.03 to 0.1, and 100 to 300 rounds, with minimum leaf sizes from 20 to 100 rows in scikit-learn and minimum child weights from 5 to 50 in XGBoost. XGBoost also searched row and column sampling, the penalty on leaf values, and, for the pseudo-Huber loss, a slope between 0.02 and 0.1. The small and large sizes of the neural networks were feed-forward layers of 64 and 32 or 128 and 64 units, an LSTM state of 32 or 64, and a Transformer width of 32 or 64 with two or four attention heads. Training used the AdamW optimizer, a cosine learning-rate schedule, and dropout.
+
+\clearpage
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Lift of the selected XGB-AE models by destination and lead time (\%, with 95\% hotel-bootstrap intervals)}
+\label{tab:segments}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{One day} & \multicolumn{2}{c}{Three days} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Segment & Validation & Test & Validation & Test \\
+\midrule
+Hanoi & $-2.1$ [$-5.9$, $2.9$] & $1.5$ [$-1.0$, $4.3$] & $1.7$ [$-2.6$, $5.3$] & $-0.8$ [$-6.5$, $2.5$] \\
+Ho Chi Minh City & $-15.4$ [$-24.4$, $-5.4$] & $3.2$ [$-2.6$, $7.9$] & $-5.7$ [$-11.2$, $-1.1$] & $1.8$ [$-1.5$, $5.4$] \\
+Phu Quoc & $0.8$ [$-8.0$, $8.9$] & $-4.6$ [$-9.5$, $-0.1$] & $1.8$ [$-1.7$, $6.1$] & $1.2$ [$-0.7$, $4.1$] \\
+Vung Tau & $24.1$ [$12.1$, $39.1$] & $2.8$ [$-0.3$, $6.3$] & $14.1$ [$6.7$, $29.1$] & $2.2$ [$-1.0$, $6.3$] \\
+Da Lat & $14.2$ [$3.5$, $23.6$] & $-6.9$ [$-11.5$, $-3.4$] & $3.1$ [$-3.3$, $9.1$] & $0.8$ [$-3.6$, $4.2$] \\
+\midrule
+Below 3 days & $-16.0$ [$-43.7$, $1.5$] & $-1.1$ [$-10.5$, $9.1$] & --- & --- \\
+3 to 7 days & $-1.6$ [$-7.2$, $4.2$] & $1.7$ [$-1.7$, $5.7$] & $0.2$ [$-4.4$, $4.1$] & $0.2$ [$-5.2$, $4.9$] \\
+7 to 14 days & $4.6$ [$-2.8$, $11.5$] & $0.1$ [$-1.9$, $2.1$] & $3.5$ [$-1.3$, $7.8$] & $0.2$ [$-2.5$, $2.3$] \\
+14 to 30 days & $0.7$ [$-5.5$, $7.4$] & $-0.8$ [$-2.9$, $1.3$] & $1.2$ [$-1.5$, $4.1$] & $0.6$ [$-1.4$, $2.4$] \\
+30 to 60 days & $2.1$ [$-4.5$, $8.1$] & $-2.7$ [$-6.7$, $1.6$] & $2.2$ [$-1.5$, $5.9$] & $-1.6$ [$-6.3$, $1.4$] \\
+Above 60 days & $10.3$ [$-2.8$, $27.6$] & $-4.9$ [$-14.7$, $4.0$] & $4.5$ [$-1.4$, $19.0$] & $1.5$ [$-1.9$, $5.5$] \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Test errors by destination}
+\label{tab:app-city-abs}
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{MAE (VND)} & \multicolumn{2}{c}{RMSE (VND)} & \multicolumn{2}{c}{$R^2$} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Horizon & Destination & Rows & Pers. & Model & Pers. & Model & Pers. & Model \\
+\midrule
+1 & Hanoi & 34{,}064 & 67{,}071 & 66{,}088 & 339{,}679 & 328{,}380 & 0.958 & 0.961 \\
+ & Ho Chi Minh City & 10{,}454 & 72{,}061 & 69{,}772 & 235{,}949 & 224{,}013 & 0.992 & 0.993 \\
+ & Phu Quoc & 9{,}697 & 161{,}047 & 168{,}397 & 805{,}660 & 791{,}130 & 0.985 & 0.986 \\
+ & Vung Tau & 13{,}902 & 34{,}030 & 33{,}060 & 604{,}423 & 603{,}512 & 0.845 & 0.845 \\
+ & Da Lat & 13{,}553 & 67{,}050 & 71{,}693 & 292{,}236 & 300{,}689 & 0.993 & 0.993 \\
+\addlinespace
+3 & Hanoi & 27{,}626 & 117{,}480 & 118{,}442 & 545{,}524 & 530{,}124 & 0.891 & 0.897 \\
+ & Ho Chi Minh City & 8{,}275 & 111{,}332 & 109{,}360 & 296{,}466 & 289{,}083 & 0.987 & 0.988 \\
+ & Phu Quoc & 7{,}512 & 282{,}108 & 278{,}659 & 1{,}128{,}270 & 1{,}083{,}885 & 0.971 & 0.973 \\
+ & Vung Tau & 11{,}159 & 49{,}672 & 48{,}602 & 948{,}969 & 948{,}049 & 0.522 & 0.523 \\
+ & Da Lat & 10{,}799 & 92{,}389 & 91{,}655 & 380{,}136 & 372{,}576 & 0.989 & 0.989 \\
+\addlinespace
+7 & Hanoi & 16{,}787 & 160{,}112 & 155{,}818 & 683{,}103 & 671{,}019 & 0.828 & 0.834 \\
+ & Ho Chi Minh City & 4{,}927 & 157{,}652 & 155{,}459 & 331{,}363 & 326{,}656 & 0.985 & 0.986 \\
+ & Phu Quoc & 4{,}279 & 493{,}621 & 486{,}745 & 1{,}593{,}932 & 1{,}565{,}371 & 0.939 & 0.941 \\
+ & Vung Tau & 6{,}707 & 70{,}441 & 69{,}331 & 1{,}222{,}981 & 1{,}222{,}430 & 0.116 & 0.117 \\
+ & Da Lat & 6{,}634 & 120{,}885 & 119{,}393 & 459{,}078 & 447{,}006 & 0.984 & 0.985 \\
+\addlinespace
+14 & Hanoi & 5{,}455 & 205{,}836 & 194{,}685 & 927{,}903 & 886{,}340 & 0.612 & 0.646 \\
+ & Ho Chi Minh City & 1{,}585 & 197{,}015 & 192{,}693 & 443{,}566 & 439{,}939 & 0.975 & 0.975 \\
+ & Phu Quoc & 1{,}343 & 486{,}900 & 478{,}171 & 1{,}445{,}990 & 1{,}427{,}989 & 0.929 & 0.931 \\
+ & Vung Tau & 2{,}239 & 128{,}782 & 132{,}006 & 2{,}106{,}775 & 2{,}107{,}266 & $-1.412$ & $-1.413$ \\
+ & Da Lat & 2{,}097 & 167{,}838 & 169{,}786 & 707{,}052 & 706{,}280 & 0.958 & 0.958 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+\clearpage
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Test relative errors and direction accuracy by destination}
+\label{tab:app-city-rel}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{MAPE (\%)} & \multicolumn{2}{c}{sMAPE (\%)} & \multicolumn{2}{c}{Within 20\% (\%)} & \multicolumn{2}{c}{Direction (\%)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Horizon & Destination & Pers. & Model & Pers. & Model & Pers. & Model & Pers. & Model \\
+\midrule
+1 & Hanoi & 4.26 & 4.10 & 3.44 & 3.42 & 97.56 & 97.55 & 74.24 & 74.64 \\
+ & Ho Chi Minh City & 2.85 & 2.73 & 2.82 & 2.76 & 98.57 & 98.60 & 76.21 & 77.00 \\
+ & Phu Quoc & 3.49 & 3.62 & 3.33 & 3.52 & 97.27 & 97.25 & 74.18 & 71.99 \\
+ & Vung Tau & 3.12 & 3.02 & 2.69 & 2.65 & 99.33 & 99.30 & 75.01 & 75.68 \\
+ & Da Lat & 3.43 & 3.55 & 3.41 & 3.59 & 97.85 & 98.03 & 71.50 & 69.97 \\
+\addlinespace
+3 & Hanoi & 8.24 & 8.27 & 5.70 & 5.89 & 94.75 & 93.77 & 63.14 & 64.15 \\
+ & Ho Chi Minh City & 4.30 & 4.12 & 4.25 & 4.14 & 97.03 & 97.27 & 64.45 & 66.54 \\
+ & Phu Quoc & 5.50 & 5.40 & 5.10 & 5.08 & 93.52 & 93.78 & 65.55 & 67.19 \\
+ & Vung Tau & 4.50 & 4.38 & 3.45 & 3.41 & 98.33 & 98.39 & 68.93 & 70.08 \\
+ & Da Lat & 4.88 & 4.79 & 4.77 & 4.78 & 95.36 & 95.93 & 63.55 & 64.94 \\
+\addlinespace
+7 & Hanoi & 11.65 & 11.29 & 7.48 & 7.30 & 91.69 & 92.26 & 55.42 & 58.10 \\
+ & Ho Chi Minh City & 5.82 & 5.63 & 5.78 & 5.66 & 96.08 & 96.18 & 49.91 & 52.61 \\
+ & Phu Quoc & 8.99 & 8.86 & 8.25 & 8.20 & 85.95 & 86.42 & 49.68 & 51.30 \\
+ & Vung Tau & 6.48 & 6.35 & 4.69 & 4.62 & 96.45 & 96.66 & 60.09 & 61.26 \\
+ & Da Lat & 6.44 & 6.29 & 6.30 & 6.26 & 92.93 & 93.35 & 54.02 & 56.27 \\
+\addlinespace
+14 & Hanoi & 17.06 & 16.15 & 8.26 & 7.97 & 91.77 & 92.74 & 52.91 & 57.32 \\
+ & Ho Chi Minh City & 6.60 & 6.24 & 6.55 & 6.34 & 94.76 & 94.83 & 45.87 & 50.28 \\
+ & Phu Quoc & 10.49 & 10.20 & 9.45 & 9.33 & 81.83 & 81.98 & 44.38 & 49.74 \\
+ & Vung Tau & 11.42 & 11.63 & 5.96 & 6.30 & 93.39 & 93.88 & 51.45 & 55.56 \\
+ & Da Lat & 7.77 & 7.75 & 7.38 & 7.55 & 88.51 & 88.51 & 51.07 & 53.36 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Test errors by lead time}
+\label{tab:app-lead-abs}
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{MAE (VND)} & \multicolumn{2}{c}{RMSE (VND)} & \multicolumn{2}{c}{$R^2$} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Horizon & Lead time & Rows & Pers. & Model & Pers. & Model & Pers. & Model \\
+\midrule
+1 & Below 3 days & 1{,}417 & 77{,}986 & 78{,}819 & 389{,}329 & 383{,}635 & 0.954 & 0.955 \\
+ & 3 to 7 days & 8{,}362 & 68{,}644 & 67{,}505 & 338{,}491 & 308{,}492 & 0.973 & 0.978 \\
+ & 7 to 14 days & 19{,}714 & 67{,}312 & 67{,}266 & 288{,}494 & 282{,}924 & 0.990 & 0.990 \\
+ & 14 to 30 days & 37{,}989 & 71{,}349 & 71{,}909 & 363{,}319 & 360{,}487 & 0.990 & 0.990 \\
+ & 30 to 60 days & 6{,}501 & 74{,}309 & 76{,}345 & 394{,}018 & 390{,}559 & 0.990 & 0.990 \\
+ & Above 60 days & 7{,}687 & 101{,}013 & 105{,}959 & 1{,}033{,}161 & 1{,}023{,}035 & 0.914 & 0.915 \\
+\addlinespace
+3 & 3 to 7 days & 4{,}513 & 126{,}965 & 126{,}697 & 571{,}859 & 541{,}419 & 0.881 & 0.893 \\
+ & 7 to 14 days & 15{,}986 & 108{,}566 & 108{,}357 & 458{,}996 & 450{,}410 & 0.972 & 0.973 \\
+ & 14 to 30 days & 33{,}051 & 112{,}175 & 111{,}447 & 501{,}084 & 495{,}033 & 0.980 & 0.980 \\
+ & 30 to 60 days & 5{,}418 & 118{,}359 & 120{,}296 & 518{,}195 & 503{,}646 & 0.982 & 0.983 \\
+ & Above 60 days & 6{,}403 & 184{,}392 & 181{,}677 & 1{,}557{,}070 & 1{,}518{,}765 & 0.764 & 0.776 \\
+\addlinespace
+7 & 7 to 14 days & 7{,}578 & 162{,}560 & 159{,}896 & 613{,}113 & 605{,}564 & 0.918 & 0.920 \\
+ & 14 to 30 days & 23{,}416 & 163{,}990 & 161{,}532 & 695{,}662 & 692{,}200 & 0.959 & 0.959 \\
+ & 30 to 60 days & 3{,}769 & 178{,}105 & 174{,}140 & 703{,}675 & 682{,}722 & 0.962 & 0.964 \\
+ & Above 60 days & 4{,}571 & 242{,}402 & 234{,}316 & 1{,}788{,}923 & 1{,}760{,}202 & 0.635 & 0.647 \\
+\addlinespace
+14 & 14 to 30 days & 8{,}551 & 213{,}130 & 209{,}518 & 869{,}205 & 853{,}499 & 0.907 & 0.911 \\
+ & 30 to 60 days & 1{,}977 & 220{,}398 & 214{,}604 & 939{,}900 & 918{,}649 & 0.923 & 0.927 \\
+ & Above 60 days & 2{,}191 & 215{,}021 & 203{,}262 & 2{,}199{,}113 & 2{,}180{,}971 & 0.213 & 0.226 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+\clearpage
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Test relative errors and direction accuracy by lead time}
+\label{tab:app-lead-rel}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{MAPE (\%)} & \multicolumn{2}{c}{sMAPE (\%)} & \multicolumn{2}{c}{Within 20\% (\%)} & \multicolumn{2}{c}{Direction (\%)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Horizon & Lead time & Pers. & Model & Pers. & Model & Pers. & Model & Pers. & Model \\
+\midrule
+1 & Below 3 days & 5.07 & 5.03 & 4.28 & 4.33 & 95.34 & 95.27 & 68.74 & 68.03 \\
+ & 3 to 7 days & 4.20 & 3.98 & 3.57 & 3.56 & 97.29 & 97.32 & 72.22 & 72.49 \\
+ & 7 to 14 days & 3.51 & 3.45 & 3.20 & 3.20 & 98.14 & 98.12 & 73.12 & 73.16 \\
+ & 14 to 30 days & 3.43 & 3.39 & 3.15 & 3.18 & 98.10 & 98.22 & 74.13 & 73.78 \\
+ & 30 to 60 days & 3.38 & 3.31 & 2.80 & 2.83 & 98.68 & 98.68 & 77.65 & 77.51 \\
+ & Above 60 days & 4.57 & 4.50 & 3.31 & 3.47 & 97.85 & 97.58 & 77.18 & 77.31 \\
+\addlinespace
+3 & 3 to 7 days & 9.19 & 8.95 & 6.55 & 6.67 & 92.36 & 91.98 & 57.26 & 59.36 \\
+ & 7 to 14 days & 6.08 & 6.06 & 4.87 & 4.93 & 95.78 & 95.50 & 63.40 & 64.74 \\
+ & 14 to 30 days & 5.59 & 5.53 & 4.71 & 4.73 & 95.95 & 95.88 & 64.75 & 66.09 \\
+ & 30 to 60 days & 4.97 & 5.10 & 4.19 & 4.37 & 96.94 & 96.11 & 68.73 & 69.21 \\
+ & Above 60 days & 8.91 & 8.77 & 5.52 & 5.61 & 94.58 & 94.07 & 68.91 & 70.08 \\
+\addlinespace
+7 & 7 to 14 days & 10.52 & 10.29 & 7.65 & 7.53 & 90.68 & 91.16 & 50.29 & 52.89 \\
+ & 14 to 30 days & 8.03 & 7.85 & 6.37 & 6.26 & 93.13 & 93.55 & 54.86 & 56.99 \\
+ & 30 to 60 days & 7.47 & 7.22 & 5.78 & 5.67 & 94.83 & 95.22 & 58.34 & 60.23 \\
+ & Above 60 days & 11.58 & 11.05 & 7.39 & 7.22 & 91.53 & 91.84 & 57.91 & 60.38 \\
+\addlinespace
+14 & 14 to 30 days & 12.81 & 12.47 & 8.25 & 8.24 & 89.69 & 90.19 & 47.74 & 51.92 \\
+ & 30 to 60 days & 9.89 & 9.48 & 6.14 & 5.98 & 94.49 & 94.99 & 55.99 & 60.19 \\
+ & Above 60 days & 13.87 & 13.04 & 6.51 & 6.24 & 92.06 & 92.70 & 56.73 & 60.47 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Test results of the selected regression models by review-score tier (MAE in VND)}
+\label{tab:app-review}
+\begin{tabular}{llrrrrr}
+\toprule
+Horizon & Review score & Rows & Hotels & Pers. MAE & Model MAE & Lift (\%) [95\% interval] \\
+\midrule
+1 & Below 7.0 & 4{,}573 & 15 & 99{,}906 & 100{,}076 & $-0.2$ [$-15.5$, $+2.1$] \\
+ & 7.0 to 7.9 & 15{,}907 & 60 & 82{,}810 & 83{,}409 & $-0.7$ [$-4.5$, $+2.2$] \\
+ & 8.0 to 8.9 & 46{,}748 & 168 & 55{,}053 & 56{,}479 & $-2.6$ [$-6.1$, $+1.0$] \\
+ & 9.0 and above & 14{,}442 & 60 & 113{,}129 & 112{,}181 & $+0.8$ [$-2.4$, $+4.4$] \\
+\addlinespace
+3 & Below 7.0 & 3{,}663 & 15 & 170{,}693 & 170{,}090 & $+0.4$ [$-10.7$, $+1.7$] \\
+ & 7.0 to 7.9 & 12{,}707 & 59 & 138{,}432 & 135{,}802 & $+1.9$ [$+0.8$, $+3.7$] \\
+ & 8.0 to 8.9 & 37{,}531 & 164 & 93{,}041 & 94{,}175 & $-1.2$ [$-5.9$, $+2.2$] \\
+ & 9.0 and above & 11{,}470 & 60 & 171{,}034 & 167{,}332 & $+2.2$ [$+0.0$, $+4.8$] \\
+\addlinespace
+7 (exploratory) & Below 7.0 & 2{,}246 & 15 & 288{,}862 & 285{,}419 & $+1.2$ [$-2.2$, $+2.0$] \\
+ & 7.0 to 7.9 & 7{,}609 & 59 & 184{,}523 & 180{,}992 & $+1.9$ [$+0.1$, $+5.3$] \\
+ & 8.0 to 8.9 & 22{,}627 & 162 & 133{,}767 & 130{,}611 & $+2.4$ [$+1.0$, $+4.0$] \\
+ & 9.0 and above & 6{,}852 & 59 & 258{,}553 & 255{,}101 & $+1.3$ [$+0.2$, $+3.4$] \\
+\addlinespace
+14 (fixed) & Below 7.0 & 745 & 13 & 469{,}758 & 450{,}231 & $+4.2$ [$-1.6$, $+5.0$] \\
+ & 7.0 to 7.9 & 2{,}419 & 55 & 258{,}436 & 248{,}215 & $+4.0$ [$+0.2$, $+6.6$] \\
+ & 8.0 to 8.9 & 7{,}493 & 154 & 148{,}545 & 147{,}467 & $+0.7$ [$-1.7$, $+3.6$] \\
+ & 9.0 and above & 2{,}062 & 55 & 310{,}929 & 300{,}867 & $+3.2$ [$+1.0$, $+7.9$] \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+\begin{singlespace}\footnotesize
+Review-score tiers group hotels by the platform review score recorded on 4~December 2026, after the forecast dates. The review score was not a model input and is used here only to group results. Every hotel in these test rows had a score. Intervals resample hotels, as in Chapter~\ref{ch:results} on page~\pageref{ch:results}, and may differ slightly from intervals computed for the same totals elsewhere.
+\end{singlespace}
+
+\clearpage
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Further error measures of persistence (P) and the selected model (M). Seven days is exploratory and fourteen days uses fixed settings}
+\label{tab:error-measures}
+\begin{tabular}{rlrrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{RMSE (VND)} & \multicolumn{2}{c}{MAPE (\%)} & \multicolumn{2}{c}{sMAPE (\%)} & \multicolumn{2}{c}{$R^2$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Days & Period & P & M & P & M & P & M & P & M \\
+\midrule
+1 & Validation & 347{,}094 & 341{,}102 & 1.73 & 1.57 & 1.53 & 1.47 & 0.986 & 0.987 \\
+ & Test & 456{,}814 & 450{,}241 & 3.66 & 3.59 & 3.21 & 3.25 & 0.981 & 0.981 \\
+3 & Validation & 596{,}319 & 592{,}712 & 3.27 & 3.12 & 2.76 & 2.70 & 0.960 & 0.961 \\
+ & Test & 678{,}801 & 663{,}854 & 6.23 & 6.18 & 4.91 & 4.97 & 0.957 & 0.959 \\
+7 & Validation & 967{,}543 & 962{,}792 & 5.51 & 5.31 & 4.21 & 4.11 & 0.898 & 0.899 \\
+ & Test & 883{,}101 & 872{,}126 & 8.87 & 8.63 & 6.67 & 6.56 & 0.924 & 0.926 \\
+14 & Validation & 1{,}702{,}458 & 1{,}693{,}636 & 9.95 & 9.82 & 6.38 & 6.46 & 0.671 & 0.675 \\
+ & Test & 1{,}215{,}864 & 1{,}200{,}128 & 12.54 & 12.11 & 7.62 & 7.55 & 0.824 & 0.828 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Realized direction and direction accuracy (\%). Persistence is correct on the stable rows. Momentum is not reported for the seven-day test rows}
+\label{tab:direction-accuracy}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rlrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Realized rows} & \multicolumn{2}{c}{Accuracy} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Days & Period & Fall & Stable (persistence) & Rise & Momentum & Selected model \\
+\midrule
+1 & Validation & 4.93 & 90.70 & 4.37 & 85.00 & 90.57 \\
+ & Test & 13.49 & 74.16 & 12.35 & 62.71 & 74.03 \\
+3 & Validation & 9.23 & 82.76 & 8.01 & 79.10 & 82.83 \\
+ & Test & 18.88 & 64.64 & 16.49 & 56.24 & 65.95 \\
+7 & Validation & 13.82 & 74.32 & 11.86 & 71.59 & 74.58 \\
+ & Test & 27.45 & 54.67 & 17.89 & --- & 56.90 \\
+14 & Validation & 18.65 & 64.25 & 17.10 & 62.78 & 63.93 \\
+ & Test & 33.96 & 50.57 & 15.47 & 48.29 & 54.68 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Confusion matrix of the direction implied by the selected regression forecasts on test rows (one, three, and fourteen days)}
+\label{tab:direction-confusion}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rlrrrrr}
+\toprule
+ & & & \multicolumn{3}{c}{Forecast direction} & \\
+\cmidrule(lr){4-6}
+Days & Realized & Rows & Fall & Stable & Rise & Recall (\%) \\
+\midrule
+1 & Fall & 11,018 & 2,940 & 8,078 & 0 & 26.7 \\
+ & Stable & 60,569 & 3,048 & 57,521 & 0 & 95.0 \\
+ & Rise & 10,083 & 154 & 9,929 & 0 & 0.0 \\
+3 & Fall & 12,339 & 2,913 & 9,333 & 93 & 23.6 \\
+ & Stable & 42,254 & 2,015 & 39,986 & 253 & 94.6 \\
+ & Rise & 10,778 & 274 & 10,294 & 210 & 1.9 \\
+14 & Fall & 4,319 & 816 & 3,488 & 15 & 18.9 \\
+ & Stable & 6,432 & 289 & 6,122 & 21 & 95.2 \\
+ & Rise & 1,968 & 324 & 1,627 & 17 & 0.9 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Confusion matrix of the direction implied by the exploratory seven-day regression forecasts}
+\label{tab:app-confusion-h7}
+\begin{tabular}{llrrrrr}
+\toprule
+ & & & \multicolumn{3}{c}{Forecast direction} & \\
+\cmidrule(lr){4-6}
+Period & Realized & Rows & Fall & Stable & Rise & Recall (\%) \\
+\midrule
+Validation & Fall & 5{,}604 & 536 & 5{,}068 & 0 & 9.6 \\
+ & Stable & 30{,}141 & 430 & 29{,}711 & 0 & 98.6 \\
+ & Rise & 4{,}810 & 74 & 4{,}736 & 0 & 0.0 \\
+\addlinespace
+Test & Fall & 10{,}796 & 1{,}312 & 9{,}484 & 0 & 12.2 \\
+ & Stable & 21{,}503 & 433 & 21{,}070 & 0 & 98.0 \\
+ & Rise & 7{,}035 & 173 & 6{,}862 & 0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}

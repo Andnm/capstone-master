@@ -1,9 +1,4 @@
-"""Xac minh doc lap mot run hoi quy v4 (sau Colab hoac sau khi tai ve) — khong doc dataset/nhan.
-
-    python verify_regression_run.py --run-dir <.../ds_20261201_off2/run_1> [--notebook-manifest NOTEBOOK_MANIFEST.json] [--journal-root <.../_journal> | --journal-dir <.../_journal/<identity>>]
-
-Ma thoat: 0 dat (in tom tat), 1 khong dat (in tung van de). Cac ho sau (weighted/classification/DL) goi cung ham de kiem artifact thuong nguon truoc khi dung.
-"""
+"""Independently verify a regression v4 run without reading the dataset or labels."""
 from __future__ import annotations
 
 import argparse

@@ -34,7 +34,7 @@ def main() -> int:
     if args.cohort_manifest.suffix.lower() != ".json":
         print("FAIL: --cohort-manifest phai la cohort history JSON (scripts/build_cohort_history.py). Workbook "
               ".xlsx dang dung da bi sua tai cho, mat cac hotel roi cohort (Mac Valley) -> du lieu hop le truoc "
-              "ngay roi se bi danh protocol_deviation (the project rules). .xlsx chi danh cho test fixture.",
+              "ngay roi se bi danh protocol_deviation (tai lieu thiet ke muc 2). .xlsx chi danh cho test fixture.",
               file=sys.stderr)
         return 1
     try:

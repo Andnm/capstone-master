@@ -1,13 +1,11 @@
 # Lazy horizon data reader that adds direction labels for classification v2
 from __future__ import annotations
 
-from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from reg_v4.data import LazyHorizonData, ReaderViolation
-from reg_v4.locks import is_outcome_column
 from training.runner import SPLITS
 
 from .labels import LABELS, LabelContractError, class_index, direction_from_pct, pct_change
@@ -54,7 +52,3 @@ def check_and_encode_labels(frame: pd.DataFrame, horizon: int, *, where: str) ->
     if mismatch.any():
         raise LabelContractError(f"{where}: {int(mismatch.sum())}/{len(frame)} nhan luu khac phep tinh (y-c)/c strict +-0.02")
     return class_index(recomputed)
-
-
-def feature_frame(frame: pd.DataFrame) -> pd.DataFrame:
-    return frame[[c for c in frame.columns if not is_outcome_column(str(c)) and c != "y_true"]]

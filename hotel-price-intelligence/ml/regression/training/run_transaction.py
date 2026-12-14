@@ -6,14 +6,12 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import uuid
 from pathlib import Path
 from typing import Any
 
 MANIFEST = "run_manifest.json"
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-ALLOWED_MODELS = ("ridge", "rf", "xgb")
 
 
 class RunExistsError(RuntimeError):
@@ -134,10 +132,6 @@ class RunTransaction:
         os.replace(self.tmp_dir, self.final_dir)
         self.tmp_dir = self.final_dir
         return self.final_dir
-
-    def discard_if_unstarted(self) -> None:
-        if self.tmp_dir.exists() and self.manifest.get("state") is None:
-            shutil.rmtree(self.tmp_dir, ignore_errors=True)
 
 
 def _checksums(directory: Path) -> dict[str, str]:

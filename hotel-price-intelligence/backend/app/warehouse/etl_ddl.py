@@ -425,5 +425,3 @@ ETL_TABLES: tuple[tuple[str, str], ...] = (
 ETL_TABLE_NAMES: tuple[str, ...] = tuple(name for name, _ in ETL_TABLES)
 
 CORE_TABLES: tuple[str, ...] = ("hotels", "crawl_runs", "crawl_run_items", "price_observations")
-
-DERIVED_REFERENCE_TABLES: tuple[str, ...] = ("hotel_room_candidates", "hotel_reference_rooms")

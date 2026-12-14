@@ -1,0 +1,493 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{newtxtext,newtxmath}
+
+\usepackage[top=2.54cm,bottom=2.54cm,left=3.0cm,right=2.8cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1.5pt minus 1pt}
+\tolerance=1200
+\emergencystretch=1.2em
+
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+
+\renewcommand{\thesection}{\Roman{section}}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\renewcommand{\thesubsection}{\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{subsection}.\arabic{subsubsection}}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection.}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\titleformat{\subsubsection}{\normalfont\bfseries\itshape}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{6pt}{2pt}
+
+\usepackage{tocloft}
+\AtBeginDocument{\renewcommand{\contentsname}{Table of Contents}}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsecaftersnum}{.}
+\setlength{\cftsecnumwidth}{2.4em}
+\setlength{\cftbeforesecskip}{2pt}
+\setcounter{tocdepth}{1}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[R]{\thepage}
+
+\usepackage[font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false]{caption}
+\captionsetup{skip=4pt}
+
+\usepackage[hidelinks,
+  pdftitle={MSE Capstone Project Progress Report (First Report), extended version: A Learning-Based System for Continuous Hotel Room Rate Monitoring and Short-Term Forecasting in Vietnam},
+  pdfauthor={Dang Nguyen Minh An}]{hyperref}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\begin{document}
+
+\pagenumbering{roman}
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{\fill}
+  {\Large\bfseries MSE CAPSTONE PROJECT PROGRESS REPORT\\[4pt]
+  (FIRST REPORT)\par}
+  \vspace{28pt}
+  {\large\bfseries A Learning-Based System for Continuous Hotel Room Rate\\
+  Monitoring and Short-Term Forecasting in Vietnam\par}
+  \vspace{28pt}
+  Dang Nguyen Minh An\\
+  Student ID 24MSE23217\par
+  \vspace{8pt}
+  Supervisor: Dr.\ Le Thanh Hai\par
+  \vspace{8pt}
+  FPT University, Ho Chi Minh City\par
+  \vspace*{\fill}
+\end{center}
+\clearpage
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Project status}\label{sec:status}
+
+The project follows the listed room rates of 354 hotels on Booking.com in five cities: Ho Chi Minh City, Hanoi, Vung Tau, Da Lat and Phu Quoc. The question is whether short-term price changes can be forecast well enough to help a hotel manager and a traveller. The official collection window runs from 1 September to 30 November 2026. Collection started earlier, on 18 August, with the same procedure.
+
+The work has three parts. A web page lets the operator run and follow the daily collection (Section~\ref{sec:app}). Forecasting models estimate how a listed price changes one and three days after it was observed (Section~\ref{sec:results}). A dashboard shows forecasts to hotel managers and to travellers (Section~\ref{sec:prototype}).
+
+Collection runs every day and the web page is in daily use. The two forecasting models and the dashboard were built on data up to 4 October, and their results are exploratory: the test period was looked at while the models were being developed, so it cannot serve as an independent check. An independent evaluation, models for seven and fourteen days, and an analysis of what drives the forecasts are not done. Section~\ref{sec:gaps} lists what is finished and what is not.
+
+\section{Scope and system overview}\label{sec:scope}
+
+Only Booking.com is covered. For each hotel the system reads the listed rate of its rooms for one night, two adults and one room, in Vietnamese dong. A second booking site was considered and left as future work.
+
+The project is not a booking site and takes no payments. It does not connect to hotel management systems and has no user study, so the evaluation is quantitative only. Every result describes rates listed on Booking.com, not what guests paid.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum width=3.7cm, minimum height=1.05cm, inner sep=3pt, font=\footnotesize},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+  \node[box] (a) {Hotel list and\\prepared check-in calendar};
+  \node[box, right=of a] (b) {Collection web page\\and daily readings};
+  \node[box, right=of b] (c) {Quality report\\after each run};
+  \node[box, below=0.9cm of a] (d) {Versioned\\analysis dataset};
+  \node[box, below=0.9cm of b] (e) {Forecasting models\\(one and three days)};
+  \node[box, below=0.9cm of c] (f) {Dashboard for hotel\\managers and travellers};
+  \draw[arr] (a) -- (b);
+  \draw[arr] (b) -- (c);
+  \draw[arr] (c.south) -- ++(0,-0.38) -| (d.north);
+  \draw[arr] (d) -- (e);
+  \draw[arr] (e) -- (f);
+\end{tikzpicture}
+\caption{The parts of the system and the order in which data move through them.}
+\label{fig:system}
+\end{figure}
+
+Figure~\ref{fig:system} shows the path. The operator starts a run from the web page. The system opens each hotel page for each check-in date and stores the prices it finds, together with the date of the reading and the check-in date. A quality report follows each run. The daily collections are merged, checked for quality and turned into one versioned dataset before any analysis. Models trained on that dataset produce the forecasts that the dashboard shows.
+
+The cohort started with 355 hotels. One of them disappeared from Booking.com in early September and was not replaced, so the cohort has had 354 hotels since 3 September. The prices that hotel returned before it disappeared stay in the data (Section~\ref{sec:data}).
+
+\section{Data collection application}\label{sec:app}
+
+The collection runs through a web page built for the operator. It is an internal tool and not the product shown to hotel managers and travellers. The daily data depend on it, though, so it counts as part of the project.
+
+\subsection{Daily workflow}
+
+The operator follows the same sequence each day. Table~\ref{tab:workflow} lists the steps and what the system does at each one.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Daily workflow on the collection web page.}
+\label{tab:workflow}
+\begin{tabular}{@{}R{0.6cm}L{3.7cm}L{9.6cm}@{}}
+\toprule
+ & Operator & System \\
+\midrule
+1 & Uploads the hotel list & Reads names and Booking.com links from the Excel workbook and creates one queued item for each hotel and check-in date. \\
+2 & Picks the 12 check-in dates for the day & Takes the dates from a calendar prepared in advance. Check-out is set to the next day, with two adults, one room and prices in dong. \\
+3 & Starts the run & Reads the items one after another in the background. By design, a run continues if the page is closed, and items already stored are not read again. Saving a screenshot and the page itself is optional and off by default. \\
+4 & Follows progress & Shows the list of runs and the items of each run in pages, and the items can be filtered by city and by outcome. A run that finished with errors or warnings is marked as such and not shown as a plain success. \\
+5 & Retries items that failed & Reads the failed items again. \\
+6 & Exports the run to Excel & Writes the prices with the exact page address that was opened, the number of rooms read and saved, the tax columns, and a separate sheet for items with problems. \\
+7 & Opens an item & Shows the rooms and rates that were seen for that hotel and date. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What a reading can end in}
+
+A reading is one hotel page opened for one check-in date. Hotels do not always return a price, and the system has to tell the cases apart because they mean different things (Table~\ref{tab:outcomes}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Outcomes of a reading and what the system records.}
+\label{tab:outcomes}
+\begin{tabular}{@{}L{3.0cm}L{5.8cm}L{5.1cm}@{}}
+\toprule
+Outcome & Record & Remark \\
+\midrule
+Prices returned & One record for each room and rate shown, with price and conditions. & The normal case. \\
+Sold out & A record that marks the date as sold out, with no price. & Sold-out status records availability, not a zero price. \\
+Not bookable & The hotel's status is updated and no price record is made. & Booking.com says the property cannot be booked at present. It applies to the hotel, not to one date, and the reading is not retried. \\
+No longer on Booking.com & The reading is marked as an error. After a second check confirms it, the other dates of that hotel in the run are skipped. & Three confirmed days in a row put the hotel on a review list. The operator decides, and the system does not drop the hotel on its own. \\
+Could not be read & The item is retried. & If the connection to Booking.com is lost, reading pauses and resumes by itself. The pause does not use up the retries of the items in progress. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Checks after each run}
+
+Each run ends with a short quality report. It reports pass, warning or fail for a set of completion and data-quality checks. They ask, among other things, whether the run finished or got stuck, whether every queued item is accounted for, whether the counts of rooms read and rooms saved agree, and whether dates and links match what was requested. They also compare the number of hotels read with the previous run, list the failure types with the hotels flagged as no longer on Booking.com, count missing prices and room identifiers, and test whether prices look plausible in each city. A warning is not always a fault: a run that is still in progress shows one. The report helps the operator identify incomplete or inconsistent collections.
+
+\subsection{Limits}
+
+The page has been used every day, but the test catalogue lists no automated browser-level test for it. For the interface it records only the production build and the code linter. Section~\ref{sec:cases} gives the details. The workflow above describes what the page does, and the checks that stand behind each step are listed there.
+
+\section{Data and dataset}\label{sec:data}
+
+\subsection{Cohort and daily sampling}
+
+Every day the system reads, for every hotel in the cohort, the listed rate for 12 check-in dates. The dates mix near and far check-ins, from the day itself out to several months ahead, and they follow a calendar prepared before collection began. Nothing is chosen on the day. Each reading is for one night and two adults, priced in dong.
+
+\subsection{Two dates on every record}
+
+Each record carries two dates: the day the price was observed and the check-in date it applies to. They have to be kept apart. The price of a room for 20 December seen today may differ from its price for 20 December seen next week. The gap between the two dates is the lead time, and it is one of the inputs to the models. A lead time of zero is kept: the price seen on the check-in day itself ends a price series and is useful as a forecast target.
+
+\subsection{What the readings returned}
+
+The share of readings that returned prices has drifted down (Table~\ref{tab:weekly}). In the first week of September about 91\% of readings returned at least one price. Since the last week of October the figure is about 78\%. Sold-out readings rose from 7.5\% to 12.6\%, readings that ended as not bookable from 1.2\% to 6.3\%, and readings that ended in error from 0.4\% to 2.8\%. The records show what happened and do not say why.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Outcome of readings by week, in percent of readings. A reading is one hotel and one check-in date. Shares are weighted by the number of readings and are not averages of daily percentages. The figures come from the operator's daily log and were summed by script. Entries without recorded counts are excluded. The last column includes hotels no longer on Booking.com and other errors, and there is no breakdown for every week.}
+\label{tab:weekly}
+\begin{tabular}{@{}L{3.6cm}R{2.4cm}R{2.0cm}R{2.4cm}R{2.4cm}@{}}
+\toprule
+Week & Returned a price & Sold out & Not bookable & Ended in error \\
+\midrule
+18--23 Aug     & 89.3 & 10.6 & 0.1 & 0.0 \\
+24--30 Aug     & 89.1 & 9.4  & 1.2 & 0.2 \\
+31 Aug--6 Sep  & 90.8 & 7.5  & 1.2 & 0.4 \\
+7--13 Sep      & 89.8 & 8.4  & 1.0 & 0.8 \\
+14--20 Sep     & 89.4 & 8.6  & 1.5 & 0.6 \\
+21--27 Sep     & 88.2 & 9.7  & 1.5 & 0.6 \\
+28 Sep--4 Oct  & 87.5 & 9.0  & 2.6 & 1.0 \\
+5--11 Oct      & 84.9 & 10.3 & 2.7 & 2.1 \\
+12--18 Oct     & 82.8 & 12.2 & 2.0 & 3.0 \\
+19--25 Oct     & 79.6 & 12.4 & 5.0 & 2.9 \\
+26 Oct--1 Nov  & 78.3 & 12.5 & 6.5 & 2.7 \\
+2--4 Nov       & 78.3 & 12.6 & 6.3 & 2.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hotels that leave Booking.com}
+
+Some hotels stop returning prices after a while, and that is part of the problem the system is meant to handle. On 4 November, 10 hotels were recorded as no longer on Booking.com and 22 as not bookable, and these readings produced no price. Together that is 32 of the 354 hotels. The reason for the 22 not bookable has not been established. Early in September one hotel disappeared from the platform and left the cohort at 354 (Section~\ref{sec:scope}).
+
+The datasets give a second, rougher view. Nine of the 336 hotels in them have a last observation at least 14 days before 4 October, and 16 have one at least 7 days before. A hotel that stops appearing is not necessarily gone: the data cannot separate a removal from a gap in collection. Table~\ref{tab:leavers} shows how many rows these nine hotels contribute to each split.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Rows from the nine hotels whose last observation is at least 14 days before 4 October, by split (number of hotels in brackets). Usable three-day training rows come from eight of the nine hotels.}
+\label{tab:leavers}
+\begin{tabular}{@{}L{3.6cm}R{3.4cm}R{3.4cm}R{2.6cm}@{}}
+\toprule
+Dataset & Training & Validation & Test \\
+\midrule
+One day ahead    & 990 (9) & 16 (1) & 0 \\
+Three days ahead & 762 (8) & 0      & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Departure alone is not a reason to discard valid earlier observations. Dropping every hotel that leaves would bias the data toward surviving listings. A future price that cannot be observed because the hotel has gone gets no label: it is treated as a missing outcome and never as a price of zero or as a stable price.
+
+This leaves one question open. These nine hotels have no test rows, so the data cannot say how well the models do on hotels that are about to leave. They are described here, they appear as a scenario in Section~\ref{sec:cases}, and the question can be revisited when a larger dataset exists.
+
+\subsection{The development datasets}
+
+Two development datasets were built for the first models, one for forecasting one day ahead and one for three days ahead (Table~\ref{tab:datasets}). A row describes the price series of one hotel, room and rate condition on one observation day. The model inputs are the calendar and holiday effects, the lead time, room and rate attributes, and the series' own earlier prices. The dataset also carries identifiers, labels and split markers. About one row in five has no earlier price for its stay, and those rows are handled separately, because a forecast for a stay the system has only just started to follow has no price history to use. No official dataset has been built yet. It needs the whole collection window.
+
+\begin{table}[H]
+\centering
+\small
+\caption{The two development datasets. Labelled days are observation days that have a usable label.}
+\label{tab:datasets}
+\begin{tabular}{@{}L{5.2cm}R{4.2cm}R{4.2cm}@{}}
+\toprule
+ & One day ahead & Three days ahead \\
+\midrule
+Rows $\times$ columns & \multicolumn{2}{c}{146,431 $\times$ 77 (both)} \\
+Hotels & \multicolumn{2}{c}{336 (both)} \\
+Observation dates & \multicolumn{2}{c}{21 August to 4 October, 45 days} \\
+Rows without earlier price & \multicolumn{2}{c}{29,699 (20.3\%)} \\
+Labelled days: training / validation / test & 26 / 7 / 7 & 22 / 4 / 4 \\
+Usable labelled rows: training / validation / test & 74,777 / 20,414 / 21,065 & 57,015 / 10,540 / 11,113 \\
+Gap between splits & 1 day & 3 days \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Labels, split and safeguards}
+
+For a row observed on day $t$, the label is the listed price of the same hotel, room and rate condition one or three days later. If there is no price on that later day, the row has no label for that horizon. These horizons differ from the number of days until check-in.
+
+The split follows time: training first, then validation, then test. A gap equal to the horizon sits between the parts, so that no label reaches across a boundary. The test period holds 7 usable labelled days in the one-day dataset and 4 in the three-day dataset. Both datasets are short, which is one more reason to treat their results as exploratory.
+
+Several rules keep information from the future out of the inputs. Inputs use only what was known on the observation day. The price history of a series uses only observations from before the forecast. Labels never cross a split. These rules are design choices. They do not prove that no information leaks, and no such claim is made.
+
+\section{Preliminary modelling results}\label{sec:results}
+
+\subsection{Target and baseline}
+
+For a fixed check-in date, the models estimate how its listed room rate changes one or three days after the observation. The project target is an accuracy of at least 80\%, meaning forecasts within 20\% of the true price. On the development test sets the model reaches 96.7\% for one day ahead and 94.9\% for three days ahead, so the target is met.
+
+The yardstick that matters is persistence: forecast that the price stays at the latest observed value. Persistence reaches 96.1\% and 94.2\%, so the model is 0.6 and 0.7 percentage points higher, and reaching 80\% says little about whether a model adds anything. Models are therefore compared with persistence by mean absolute error (MAE). The reduction is one minus the model's MAE divided by persistence's MAE. It is a relative reduction in error, and it is not an accuracy or a number of percentage points.
+
+\subsection{Most prices do not change}
+
+Persistence is hard to beat because most prices stay put. In the one-day data the price is exactly the same a day later in 82.5\% of training rows, 76.6\% of validation rows and 79.2\% of test rows. In the three-day data the shares are 74.7\%, 70.5\% and 70.0\%. Prices change more often in validation and test than in training (17.5\%, 23.4\% and 20.8\% of one-day rows). The pattern is not steady across the three parts, and by itself it does not show that price behaviour has shifted.
+
+The rows that do change vary a lot in size. In the one-day data 19.1\% of rows change. The median absolute change is 8.8\% of the price, and one change in ten is larger than 37.5\%. Price falls (55\%) are a little more common than rises (45\%). The changes are also concentrated: the 1\% of rows with the largest changes account for 51.1\% of the total absolute change in the one-day data and 42.5\% in the three-day data. That total equals the error persistence makes, so a few rows decide much of the outcome.
+
+Check-ins close to the observation day change more often (Figure~\ref{fig:lead}). In the one-day data 72.9\% of prices are unchanged when the check-in is less than three days away, against 85.0\% beyond 60 days, and the same ordering holds in each of the five cities. The shortest bin is small (1,991 rows), and the bins in between do not rise in a perfectly steady way, so the pattern is a description and not a rule. Holidays tell little so far. The window holds two public-holiday check-in dates, 2 September 2026 and 1 January 2027, and the unchanged share on them is 82.4\% and 87.9\% in the one-day data, against 80.5\% on other days. The window contains no Tet, so nothing can be said yet about how holidays affect price changes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=9pt, width=12.8cm, height=5.6cm,
+  symbolic x coords={{<3},{3--7},{7--14},{14--30},{30--60},{>60}},
+  xtick=data, ymin=0, ymax=100, ytick={0,20,40,60,80,100},
+  ylabel={Prices unchanged (\%)}, xlabel={Days between observation and check-in},
+  legend style={at={(0.02,0.98)},anchor=north west,font=\footnotesize,draw=none,fill=none},
+  tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  enlarge x limits=0.12]
+\addplot coordinates {({<3},72.9) ({3--7},76.9) ({7--14},80.6) ({14--30},79.9) ({30--60},83.1) ({>60},85.0)};
+\addplot coordinates {({3--7},61.0) ({7--14},71.1) ({14--30},72.7) ({30--60},77.0) ({>60},79.8)};
+\legend{One day ahead, Three days ahead}
+\end{axis}
+\end{tikzpicture}
+\caption{Share of rows whose price is exactly the same after the horizon, by lead time. All usable labelled rows of the development datasets. The three-day dataset has no rows under three days.}
+\label{fig:lead}
+\end{figure}
+
+\subsection{Results against persistence}
+
+Table~\ref{tab:results} gives the test results. On the test period the model cut MAE by 20.2\% one day ahead and 18.4\% three days ahead. The three-day interval includes zero, so even the headline figure is not settled.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Test results against persistence (development test sets). The model is a set of gradient-boosted trees. The trees use absolute-error loss on the log ratio of future to current price, and the reported errors are in VND. The one-day forecast uses persistence when earlier price history is unavailable, and the three-day model is used in both cases. These rules were set using validation data. Intervals are 95\% bootstrap intervals over hotels. The test period was looked at during earlier rounds of development, so it is not an independent check.}
+\label{tab:results}
+\begin{tabular}{@{}L{3.0cm}R{2.0cm}R{2.2cm}R{2.0cm}R{1.6cm}R{1.9cm}@{}}
+\toprule
+Horizon & Test rows (hotels) & Persistence MAE (VND) & Model MAE (VND) & Reduction & 95\% interval (\%) \\
+\midrule
+One day ahead    & 20,993 (318) & 72,967  & 58,199 & 20.2\% & 4.7 to 32.4 \\
+Three days ahead & 11,054 (313) & 117,231 & 95,695 & 18.4\% & $-$3.5 to 46.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gain is narrow. Most of it came from rare, large price changes: cases where the next price was more than double or less than half the current one. They are 0.6\% of one-day test rows and 1.1\% of three-day rows. They are identified from the later observed price, and they were not used to select test rows or to decide which forecasting rule applies. On the remaining rows the intervals include zero (4.7\% for one day, interval $-$4.3\% to 11.6\%; $-$3.0\% for three days, interval $-$19.2\% to 7.6\%), so these estimates do not establish an advantage there. One hotel accounts for about 65\% (one day) and 89\% (three days) of the total net reduction in error.
+
+The choice of model matters too. For one-day forecasts the two selection rules defined on validation data picked two different models, and the other one has an interval that includes zero, so which model counts as best depends on the rule. Three comparison models trained on squared error, which punishes large misses harder, did not establish an advantage over persistence either, and their intervals include zero.
+
+\subsection{Where the error sits}
+
+Table~\ref{tab:strata} splits the current models' error by whether the price stayed within 2\% or moved by more.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Validation data, current models with the routing rules above. MAE in VND, persistence in brackets. ``Within 2\%'' covers rows with no change and rows with a small change. The validation period was used to choose between models, so the table describes the current models and does not add a result.}
+\label{tab:strata}
+\begin{tabular}{@{}L{2.4cm}R{1.3cm}R{1.7cm}R{2.6cm}R{2.8cm}R{1.6cm}@{}}
+\toprule
+Horizon & Rows & Changed by more than 2\% & MAE, within 2\% & MAE, changed & Error from changed rows \\
+\midrule
+One day ahead    & 20,414 & 15.0\% & 4,638 (489)   & 374,350 (463,287) & 93.4\% \\
+Three days ahead & 10,528 & 21.2\% & 6,031 (711)   & 365,355 (482,151) & 94.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Changed rows carry about 93\% of the model's absolute error although they are 15\% to 21\% of the rows. On rows that stay within 2\%, the model is worse than persistence. Persistence makes no error when the price is exactly the same, and the model moves its forecast a little on some of those rows. The cost is small in the total. The model forecasts a move of more than 2\% for 4.4\% of one-day rows and 5.0\% of three-day rows. It does so for 21\% (one day) and 18\% (three days) of the rows that really changed, and about 70\% of the rows it flags then changed by more than 2\% in the forecast direction. About four in five of the changed rows get no forecast of a move above 2\%.
+
+\subsection{Treatment of unchanged prices}
+
+Most rows do not change, and most of the error sits in the rows that do. Giving the rows that change by more than 2\% extra weight in training (event-based weights) is one way to test whether the model can do better on them. Class balancing, a related idea, was evaluated during classifier development and did not improve cross-validated macro-F1 in any of 22 matched pairs of configurations. The pairs share the same data, so they are not 22 independent trials. The regression pipeline currently uses unweighted training. A controlled comparison of the current model and a model trained with event-based weights, on the same rows and with the current model as the reference, is planned. Its effect on price error has not been measured, and a result that shows no gain would be an acceptable outcome. The weighted version would replace the current one only if it lowers the total error and the error on changed rows without worsening the rows that stay within 2\%, and only if a comparison defined in advance gives enough evidence. A favourable score alone would not be enough.
+
+\subsection{Direction classifier}
+
+A classifier that labels the move as up, down or stable was also tried. Stable means a change within plus or minus 2\% of the current rate, including the boundary values. Most examples are stable, so the classifier is scored with macro-F1, which weighs the three classes equally. On the test period it scored 0.51 for one day and 0.48 for three days, against about 0.31 and 0.29 for a rule that always says stable. It did not meet the requirement set in advance, that it must add value over the direction implied by the price forecast. That does not show that the two are equal. No claim is made for the classifier.
+
+\subsection{Limits of these results}
+
+The test period was seen during development, and it holds only 7 and 4 labelled days. The reported test results include only hotels also present in training. Models for seven and fourteen days do not exist yet, because the first datasets did not have enough labelled days. The prices are rates listed on Booking.com and not what guests paid, and 336 hotels are not the whole market.
+
+\section{Special cases and test cases}\label{sec:cases}
+
+The cases below come in two kinds. Some check that the software behaves as intended. Others describe situations in the data and the models that need care. Each case has an expected behaviour, the evidence that exists, and a status. The statuses are narrow. \emph{Static} means a test function exists in the code and was not run for this report. \emph{Analysis} means the situation was measured or described on the development data. \emph{Planned} means no test or measurement exists yet. No test was run for this report, so no case is marked as executed.
+
+About 1,670 test functions were counted by inspecting four test folders: about 590 for the collection and web service, 230 for the classifier, 280 for the regression models and 570 for the dataset tools. The count says nothing about whether they pass, and it is not a measure of quality. The dashboard has tests of its display logic that run in Node and do not use a browser. The test catalogue documents no browser-level test for the collection page.
+
+\begingroup
+\footnotesize
+\setstretch{1.05}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{0.9cm}L{4.5cm}L{5.8cm}L{1.9cm}@{}}
+\caption{Cases for the collection application and the collection outcomes.}\label{tab:cases-app}\\
+\toprule
+ID & Case and expected behaviour & Evidence in the test catalogue & Status \\
+\midrule
+\endfirsthead
+\toprule
+ID & Case and expected behaviour & Evidence in the test catalogue & Status \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+A1 & A valid hotel list is uploaded and the queue has one item per hotel and date. & A test checks that the workbook reader works without size metadata. No test of the queue is identified. & Static, partial \\
+A2 & A list with missing columns or duplicate links gives a clear error. & No test identified. & Planned \\
+A3 & The 12 dates are chosen, check-out is the next day, invalid dates are refused. & Tests check how the page address is built from dates, adults, currency and tracking parameters. No test of choosing dates on the page is identified. & Static, partial \\
+A4 & Progress, paging and filters agree with the stored counts. & Tests check how a progress line is formatted. No test of paging, filters or counts is identified. & Static, partial \\
+A5 & A failed item is retried without duplicating valid records. & No test for retry or duplicates is identified. & Planned \\
+A6 & The Excel export matches the screen and the stored data. & Tests check the tax and audit columns and the issue sheet. No test of the download button or of the match to stored data is identified. & Static, partial \\
+A7 & Opening an item shows its rooms and rates. & No test identified. & Planned \\
+B1 & A sold-out date is stored as sold out and never as a price of zero. & A test separates not-bookable from sold-out when detecting them. No test of the stored sold-out record is identified. & Static, partial \\
+B2 & A hotel that is not bookable gets a hotel-level status and no price record. & Tests check the wording that triggers the status and that it is stored through its own path (mock browser, fake database). & Static \\
+B3 & A hotel no longer on Booking.com is confirmed by a second check before other dates are skipped. & Tests check confirmation, skipping, no skipping when unconfirmed, and the three-day review list (mock browser, fake database). & Static \\
+B4 & Loss of connection pauses reading and it resumes by itself. & Tests check the pause after repeated failures, the waiting time and the resume after two good checks. No test of returning an item in progress to the queue is identified. & Static, partial \\
+B5 & A stuck or crashed run recovers and stored items are not read again. & Tests check that the browser is restarted after a set number of items and that a stuck run is detected. No test of recovery after a real crash is identified. & Static, partial \\
+B6 & Identical rows within one reading are stored once, other rows are kept. & Tests check removal of exact duplicates, that room type alone does not remove rows, and the counting of candidates. & Static \\
+B7 & The quality report flags the right problems after a run. & Tests cover the classification of unavailable hotels and part of the data-integrity check. The checks as a whole have not been verified end to end. & Static, partial \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\footnotesize
+\setstretch{1.05}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{0.9cm}L{4.5cm}L{5.8cm}L{1.9cm}@{}}
+\caption{Cases for the data, the models and the dashboard.}\label{tab:cases-data}\\
+\toprule
+ID & Case and expected behaviour & Evidence in the test catalogue & Status \\
+\midrule
+\endfirsthead
+\toprule
+ID & Case and expected behaviour & Evidence in the test catalogue & Status \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+C1 & A missing price is not zero, is not filled forward, and does not become a stable label. & Stated as a rule. No test found. & Planned \\
+C2 & A label exists only when the same series has a price at the later date. & The dataset code was read. No test located. & Planned \\
+C3 & The split follows time and the gap equals the horizon. & The split report shows gaps of 1 and 3 days. The matching test is not yet mapped. & Analysis \\
+C4 & No change, a change within 2\% and a change above 2\% are kept apart. & A test checks the boundary, where exactly 2\% counts as stable. Group sizes are described in Section~\ref{sec:results}. & Static and analysis \\
+C5 & A hotel that left Booking.com keeps its earlier rows and gets no later label. & Policy. Group sizes are measured (Table~\ref{tab:leavers}). & Analysis \\
+D1 & Prices that do not change, 70\% to 83\% of rows. & Measured on the development datasets. & Analysis \\
+D2 & Rare large changes, more than double or less than half. & Measured on the test period. & Analysis \\
+D3 & One hotel carries most of the gain. & Measured on the test predictions. & Analysis \\
+D4 & Check-in close to the observation day. & Described by lead time (Figure~\ref{fig:lead}). & Analysis \\
+D5 & Check-in on a public holiday. & Two dates in the window, no Tet. & Analysis \\
+D6 & No earlier price for the stay. & The one-day forecast uses persistence for these rows. & Analysis \\
+D7 & A hotel not seen in training. & Excluded from the reported test results (72 and 59 rows). & Analysis \\
+D8 & A price missing at the later date. & No separate measure of missing outcomes yet. & Planned \\
+D9 & Training with extra weight on changed rows. & Planned comparison: weight 1 must reproduce the current model, weights are computed inside each training fold only, and the routing rule stays fixed. & Planned \\
+F1 & Forecast horizons match between the service and the dashboard. & A test checks that the two lists agree. & Static \\
+F2 & Horizons that are not supported, or longer than the lead time, show correctly. & Not yet mapped to a test. & Planned \\
+F3 & Labels claim no more than the evidence and carry a disclaimer. & Tests check the wording of the templates and that no confidence rating or sold-out claim appears. & Static \\
+F4 & The dashboard service is isolated from operational secrets and the operational database. & Tests run every endpoint under an audit hook that blocks access to environment files, the database and heavy libraries. & Static \\
+F5 & Empty, loading and error states show, and no fake data fills in. & Node tests check the display logic. No test of the no-fake-data rule or of browser behaviour is identified. & Static, partial \\
+\end{longtable}
+\endgroup
+
+\section{Application prototype}\label{sec:prototype}
+
+The prototype is a read-only service with a dashboard that has three views. The hotel view sets a hotel's prices against those of its competitors and flags when its position drifts. The traveller view shows a price history with the one-day and three-day forecasts and a label that states the exploratory status of the forecasts. The model page states the results and the limits of the models.
+
+It is a demonstration. It replays the data up to 4 October as if that were the present, and it uses the one-day and three-day models. The forecast cards take their direction from the price forecast. A separate panel shows the classifier's up, down or stable label as a class only, with no probability, and no claim is attached to it. The prototype shows no live prices, runs nowhere in production and gives no advice on booking or pricing. It has no forecasts for seven and fourteen days, no collection on request for a new date, and no calibrated confidence measure. The evidence label identifies an exploratory model, and it does not quantify confidence in an individual forecast. The hotel view has no login, and the hotel is picked from a list for the demonstration.
+
+\Needspace{12\baselineskip}
+\section{Work completed, limits and open items}\label{sec:gaps}
+
+\begingroup
+\small
+\begin{longtable}{@{}L{6.6cm}L{2.6cm}L{4.4cm}@{}}
+\caption{Status of each part of the project on 4 November 2026.}\label{tab:status}\\
+\toprule
+Part & Status & Note \\
+\midrule
+\endfirsthead
+\toprule
+Part & Status & Note \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Daily collection and the operator web page & In progress & In daily use; some hotels have dropped out (Section~\ref{sec:data}) \\
+Quality report after each run & Done & Read by the operator after each run \\
+Development datasets, one and three days & Done & Exploratory; no official dataset yet \\
+Regression models, one and three days & Done & First pass; exploratory \\
+Direction classifier & Done & First pass; no added value claimed \\
+Special cases and test cases & Partly done & Cases written; no test run for this report; no browser-level test documented \\
+Comparison of weighted and unweighted training & Defined, not run & Needs the final dataset \\
+Models for seven and fourteen days & Not done & Not enough labelled days in the first data \\
+Evaluation on data not used in development & Not done & \\
+Explanation of what drives the forecasts (feature attribution) & Not done & \\
+Comparison of groups of inputs & Partly done & Initial comparison done in the development study; broader analysis not done \\
+Retrospective prototype & Done & Not live \\
+Live prototype (current prices, forecasts on request) & Not done & \\
+Thesis results and discussion chapters & Not done & \\
+\end{longtable}
+\endgroup
+
+Collection is running and the first round of model development is finished. Several of the open items wait for the end of the collection window, because an official dataset needs the whole window. The independent evaluation, the explanation of the forecasts and the models for seven and fourteen days have not been started. The comparison of weighted and unweighted training is defined and has not been run. The thesis chapters on results and discussion have not been written.
+
+\end{document}

@@ -1,11 +1,4 @@
-"""Dựng serving snapshot hồi cứu (offline, inference-only, chạy bằng anaconda — môi trường đã replay).
-
-    C:\\Users\\ADMIN\\anaconda3\\python.exe -B scripts\\build_serving_snapshot.py --hotels-meta <hotels_meta_*.json> [--out-root <dir>]
-    C:\\Users\\ADMIN\\anaconda3\\python.exe -B scripts\\build_serving_snapshot.py --baseline-only --dataset-dir <outputs\\datasets\\ds_*> --hotels-meta <...>
-
-Mặc định ghi vào `hotel-price-intelligence/data/serving/v1/<snapshotId>/` (mô hình dev) hoặc `.../serving/v2/` (`--baseline-only`: chỉ giữ nguyên giá quan sát,
-không bundle, không replay). Thư mục `data/` đã gitignore. Không ghi đè snapshotId có sẵn. KHÔNG fit, KHÔNG DB.
-"""
+"""Build the offline retrospective serving snapshot (inference only) for the dashboard API."""
 from __future__ import annotations
 
 import argparse

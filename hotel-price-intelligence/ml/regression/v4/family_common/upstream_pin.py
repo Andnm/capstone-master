@@ -225,8 +225,3 @@ def guard_other_identities(journal_root: Path | str, identity: Mapping[str, Any]
         if any(other.get(k) != identity.get(k) for k in _SCOPE_KEYS):
             continue
         raise AuditRequired(f"h{h}: da co marker {marked} o identity khac ({d.name}) cung ho/mode/dataset: doi code/config khong cho cham lai TEST khi chua audit")
-
-
-def canonical_identity_hash(identity: Mapping[str, Any]) -> str:
-    from reg_v4.journal import identity_sha256_of  # noqa: PLC0415
-    return identity_sha256_of(identity)

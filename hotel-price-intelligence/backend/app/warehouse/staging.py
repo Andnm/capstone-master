@@ -211,18 +211,3 @@ def staging_database(batch_id: str, source_code: str, dump_path: str | Path, *,
         yield StagingHandle(name=name, preflight=report)
     finally:
         drop_staging_database(name, allowed={name})
-
-
-def count_core_rows(name: str, tables: tuple[str, ...]) -> dict[str, int]:
-    require_identifier(name, what="database")
-    counts: dict[str, int] = {}
-    with warehouse_connection(name) as conn:
-        cursor = conn.cursor()
-        try:
-            for table in tables:
-                require_identifier(table, what="table")
-                cursor.execute(f"SELECT COUNT(*) FROM `{table}`")
-                counts[table] = int(cursor.fetchone()[0])
-        finally:
-            cursor.close()
-    return counts

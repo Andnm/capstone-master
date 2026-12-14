@@ -189,7 +189,7 @@ def _s73(ctx: dict[str, Any]) -> str:
         f"{len(appendix_flagged)} co, trong do {len(appendix_pilot_flagged)} la source-day pilot - CHI de doi chieu, khong dung ket luan production.\n\n"
         f"Ma loi (error/not_bookable/partial) theo ngay: `tables/run_day_error_code_counts_raw.csv` "
         f"({len(t['run_day_error_code_counts_raw'])} dong) - moi ma CAPTCHA/block neu co se hien o cot `last_error_code`.\n\n"
-        "**Dien giai.** Run keo qua ngay ke tiep lam giam buffer truoc lich 00:30 hom sau (the project rules). **Caveat.** Day la quality/capacity metric, "
+        "**Dien giai.** Run keo qua ngay ke tiep lam giam buffer truoc lich 00:30 hom sau (tai lieu thiet ke muc 4.8). **Caveat.** Day la quality/capacity metric, "
         "KHONG dung thoi luong run de suy ra chat luong gia; co bat thuong chi la FLAG, khong loc ngay nao."
     )
 
@@ -225,7 +225,7 @@ def _s74(ctx: dict[str, Any]) -> str:
         "khong dung chung lam ket luan coverage vi hotel/item co nhieu room option se duoc nhan trong so. Lead-time bucket coverage: xem 7.6.\n\n"
         f"{_anchor_caveat(t)}\n\n"
         "**Caveat.** \"Active\" dung ownership_status (owner_success/owner_failure), KHONG dung `hotels.booking_status` hien tai (se viet lai lich su - "
-        "the project rules ve cohort v1/v1.1/v2). Mac Valley duoc ghi nhan dung truoc khi roi cohort (attrition tu nhien, khong phai thay the)."
+        "tai lieu thiet ke muc 2 ve cohort v1/v1.1/v2). Mac Valley duoc ghi nhan dung truoc khi roi cohort (attrition tu nhien, khong phai thay the)."
     )
 
 
@@ -397,7 +397,7 @@ def _s710(ctx: dict[str, Any]) -> str:
         f"MAIN (bang chinh):\n\n{_md_table(t['reference_exact_key_coverage_main'])}\n\nRAW (phu luc):\n\n{_md_table(t['reference_exact_key_coverage_raw'])}\n\n"
         f"**Item-level exact-reference availability** (numerator: success MAIN item co >= 1 option khop; denominator: success MAIN item thuoc series co reference approved), theo lead-time:\n\n"
         f"{_md_table(t['reference_item_level_availability_by_lead_time'])}\n\n"
-        f"**Series-has-approved-reference** (metric LONG, RAW, bucket legacy 0-3 gop) doi chieu bang lich su the project rules - {n_out}/{len(legacy)} bucket lech > 0,5 diem phan tram:\n\n"
+        f"**Series-has-approved-reference** (metric LONG, RAW, bucket legacy 0-3 gop) doi chieu bang lich su tai lieu thiet ke muc 7.2 - {n_out}/{len(legacy)} bucket lech > 0,5 diem phan tram:\n\n"
         f"{_md_table(legacy, columns=['lead_time_bucket', 'n_observations', 'series_reference_rate', 'historical', 'delta_vs_historical', 'within_0_5pp'])}\n\n"
         "**Caveat.** Hai metric (exact-key va series-exists) KHONG cung dinh nghia - khong gop thanh 1 con so. Full-history turnover KHONG phai causal train coverage: "
         "reference full-history 'dinh' theo phong/rate con ton tai o lan crawl dau, tinh lai tren toan lich su lo ra phan da mat hang/doi rate; "

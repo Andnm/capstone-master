@@ -11,7 +11,7 @@ import pyarrow.parquet as pq
 from training.provenance import DatasetVerificationError
 from training.runner import SPLITS
 
-from .locks import KEY_COLUMNS, AccessViolation, aligned_to, is_outcome_column
+from .locks import KEY_COLUMNS, AccessViolation, is_outcome_column
 
 
 class ReaderViolation(RuntimeError):

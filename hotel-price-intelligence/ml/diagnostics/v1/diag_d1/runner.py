@@ -16,7 +16,7 @@ import pandas as pd
 from reg_v4.locks import KEY_COLUMNS, row_key_hash
 from training.encoder import TreeEncoder
 from training.target import to_target
-from training.v3_contract import feature_list_sha256, price_from_z
+from training.v3_contract import feature_list_sha256
 from training.v3_cv import describe_folds, make_folds
 
 from . import pins

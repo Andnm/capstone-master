@@ -1,0 +1,92 @@
+\documentclass[12pt,letterpaper]{report}
+\usepackage[top=2.54cm,bottom=2.54cm,left=3cm,right=2.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\usepackage{amsmath,setspace,titlesec,booktabs,tabularx,caption,fancyhdr,float,longtable,tikz,graphicx}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{references.bib}
+\DeclareCapitalPunctuation{.!}
+\usepackage{xurl}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{12pt}
+\setlength{\headheight}{15pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\titleformat{\chapter}{\sffamily\bfseries\fontsize{18}{22}\selectfont}{Chapter \thechapter}{0.8em}{}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{20}\selectfont}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{14}{18}\selectfont}{\thesubsection}{0.8em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{22pt}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\captionsetup{font={small,stretch=1},labelfont=bf}
+\fancypagestyle{thesisbody}{\fancyhf{}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\pagestyle{thesisbody}
+
+\newcommand{\thesistitle}{A Learning-Based System for Continuous Hotel Room Rate
+Monitoring and Short-Term Forecasting in Vietnam}
+\newcommand{\thesiscover}[1]{%
+\begin{titlepage}
+\centering
+MINISTRY OF EDUCATION AND TRAINING\par
+FPT UNIVERSITY\par
+\vfill
+{\sffamily\bfseries\fontsize{18}{22}\selectfont\thesistitle\par}
+\vfill
+by Dang Nguyen Minh An\par
+#1%
+\vfill
+A thesis submitted in conformity with the requirements for the degree of
+Master of Software Engineering\par
+\textcopyright{} Copyright by Dang Nguyen Minh An 2026\par
+\end{titlepage}%
+}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\thesiscover{}
+\thesiscover{Supervisor: Dr. Le Thanh Hai\par}
+
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\input{chapters/00_abstract}
+\input{chapters/00_acknowledgments}
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\input{chapters/00_lists}
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{thesisbody}
+\doublespacing
+
+\input{chapters/01_introduction}
+\input{chapters/02_related_work}
+\input{chapters/03_data_and_methodology}
+\input{chapters/04_system_design}
+\input{chapters/05_evaluation_results}
+\input{chapters/06_conclusion}
+\clearpage
+\pagenumbering{arabic}
+\printbibliography[heading=bibintoc,title={References}]
+\appendix
+\titleformat{\chapter}{\sffamily\bfseries\raggedright\fontsize{18}{22}\selectfont}{Appendix \thechapter}{0.8em}{}
+\input{chapters/appendix_segments}
+\input{chapters/appendix_attribution}
+\input{chapters/appendix_decisions}
+\input{chapters/appendix_classes}
+\input{chapters/appendix_collection}
+\input{chapters/appendix_preview}
+\end{document}

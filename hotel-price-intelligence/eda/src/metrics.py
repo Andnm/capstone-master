@@ -405,17 +405,6 @@ def readiness_by_horizon(facts: "pd.DataFrame", *, horizons: tuple[int, ...] = H
     return pd.DataFrame(rows)
 
 
-def median_gap_days_by_series(presence: "pd.DataFrame") -> "pd.DataFrame":
-    missing = [c for c in ("canonical_series_id", "d") if c not in presence.columns]
-    if missing:
-        raise ValueError(f"thieu cot bat buoc {missing}")
-    frame = presence.copy()
-    frame["d"] = pd.to_datetime(frame["d"])
-    frame = frame.sort_values(["canonical_series_id", "d"])
-    frame["gap"] = frame.groupby("canonical_series_id")["d"].diff().dt.days
-    return frame.groupby("canonical_series_id")["gap"].median().reset_index(name="median_gap_days")
-
-
 def turnover_by_observed_days(joint: "pd.DataFrame") -> "pd.DataFrame":
     required = ("n_observed_days", "max_gap_days", "n_series", "n_reappearance_events", "sum_span_days")
     missing = [c for c in required if c not in joint.columns]
@@ -513,9 +502,6 @@ def finish_hour_distribution(run_duration: "pd.DataFrame") -> "pd.DataFrame":
     frame["finish_hour_vn"] = pd.to_datetime(frame["finished_at_vn"]).dt.hour
     frame["is_protocol_run"] = frame["is_protocol_run"].astype(bool)
     return frame.groupby(["source_code", "is_protocol_run", "finish_hour_vn"]).size().reset_index(name="n_runs")
-
-
-_ANOMALY_RATE_COLUMNS = ("error_rate", "sold_out_rate", "not_bookable_rate")
 
 
 def daily_operational_anomaly_flags(

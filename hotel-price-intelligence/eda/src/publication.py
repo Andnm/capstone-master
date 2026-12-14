@@ -205,20 +205,6 @@ PUBLISHED_TABLES: dict[str, TableSpec] = dict([
     _c("wave_b_dataset_version_readiness", "wave_b", "ML CURATED", "dataset_version", _NA),
 ])
 
-INTERMEDIATE_METRICS: frozenset[str] = frozenset({
-    "preflight_non_terminal_runs_items", "protocol_continuity_actual", "item_identity_actual_raw",
-    "active_hotel_by_crawl_date_source", "active_hotel_by_crawl_date_source_city", "collision_item_pairs",
-    "quality_price_non_positive", "quality_checkout_not_after_checkin", "quality_success_item_without_observation",
-    "quality_canonical_key_anomalies", "quality_city_outside_scope",
-    "quality_lead_time_mismatch", "quality_duplicate_daily_series", "quality_parent_mismatch",
-    "quality_sold_out_sentinel_consistency", "quality_price_total_per_night_inconsistent",
-    "item_status_counts_overall_main", "item_status_counts_by_city_main", "item_status_counts_by_hotel_main",
-    "item_status_counts_by_checkin_month_main", "item_status_counts_by_lead_time_bucket_main",
-    "item_status_counts_by_crawl_date_hotel_main", "canonical_series_facts_main", "reference_observation_match_main", "reference_observation_match_raw",
-    "reference_series_exists_observation_coverage_raw", "reference_series_exists_observation_coverage_raw_legacy_bucket",
-    "reference_item_level_availability_main", "observation_counts_by_checkin_date_city_main",
-    "duplicate_series_groups", "duplicate_series_observation_totals",
-})
 
 PUBLISHED_FIGURES: dict[str, FigureSpec] = {spec.name: spec for spec in (
     FigureSpec("run_item_by_source_crawl_date", "7.2", ("run_item_observation_by_source_crawl_date",), "Item RAW theo ngay crawl va nguon"),
@@ -247,11 +233,6 @@ PUBLISHED_FIGURES: dict[str, FigureSpec] = {spec.name: spec for spec in (
     FigureSpec("readiness_by_horizon", "7.12", ("dataset_readiness_by_horizon",), "So cap ngay quan sat ly thuyet theo horizon"),
 )}
 
-STATIC_ARTIFACTS: frozenset[str] = frozenset({
-    "input_manifest.json", "eda_summary.json", "EDA_REPORT.md", "DATA_DICTIONARY.md", "EDA_COVERAGE_MATRIX.md",
-    "EDA_COVERAGE_MATRIX.csv", "TABLE_METADATA.csv", "executed_notebooks/01_warehouse_full_history_eda.ipynb",
-})
-
 
 def table_artifact_path(name: str) -> str:
     spec = PUBLISHED_TABLES[name]
@@ -262,11 +243,3 @@ def figure_artifact_path(name: str) -> str:
     if name not in PUBLISHED_FIGURES:
         raise KeyError(f"figure {name!r} khong co trong PUBLISHED_FIGURES")
     return f"figures/{name}.png"
-
-
-def known_artifact_paths() -> set[str]:
-    return (
-        {table_artifact_path(n) for n in PUBLISHED_TABLES}
-        | {figure_artifact_path(n) for n in PUBLISHED_FIGURES}
-        | set(STATIC_ARTIFACTS)
-    )

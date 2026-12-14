@@ -1,15 +1,4 @@
-"""Promote mot artifact Wave A da duoc reviewer `PASS WAVE A` thanh pointer hien hanh `eda/outputs/eda_current.json` (quy trinh file 20 cua thread
-`eda-curated-implementation`, nay la script co test). FAIL-CLOSED: moi dieu kien kiem tra phai dung, sai mot la dung va liet ke tat ca loi.
-
-    python eda/promote_current.py --analysis-dir eda/outputs/<analysis_id> --review-file notes \\
-        [--gate "PASS WAVE A"] [--reviewed-by reviewer] [--review-date YYYY-MM-DD] [--apply]
-
-Mac dinh DRY-RUN (chi kiem tra, khong ghi). `--apply`: luu pointer cu vao `eda/outputs/eda_pointer_history/`, ghi pointer moi NGUYEN TU
-(`artifacts.atomic_write_json`), doc lai tu dia, resolve va verify lai 100% manifest. Khong bao gio sua file trong artifact.
-Plan: neu hash `EDA_CURATED_PLAN.md` KHONG doi so voi luc chay thi tot nhat; neu da doi (vd cap nhat dong trang thai truoc khi promote) thi chi duoc chap nhan khi MOI bullet cua
-`EDA_COVERAGE_MATRIX.csv` van con nguyen van trong plan hien tai - pointer ghi `plan_changed_since_run=true` kem ca hai hash. Dieu kiem nay KHONG chung minh yeu cau
-MOI them vao plan sau khi chay da duoc artifact dap ung: reviewer van phai xem semantic diff cua plan (reviewer review vong 1, muc EDA).
-"""
+"""Promote a reviewed Wave A analysis to the current EDA pointer; fails closed on any mismatch."""
 from __future__ import annotations
 
 import argparse
@@ -191,7 +180,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--analysis-dir", required=True, type=Path)
     parser.add_argument("--review-file", required=True, type=Path)
-    parser.add_argument("--gate", default="PASS WAVE A")
+    parser.add_argument("--gate", default="WAVE A APPROVED")
     parser.add_argument("--reviewed-by", default="reviewer")
     parser.add_argument("--review-date", default=dt.date.today().isoformat())
     parser.add_argument("--apply", action="store_true")

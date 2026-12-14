@@ -1,75 +1,152 @@
-# Hotel Rate Intelligence & Forecasting Platform
+# A Learning-Based System for Continuous Hotel Room Rate Monitoring and Short-Term Forecasting in Vietnam
 
-![Python](https://img.shields.io/badge/Python-FastAPI-3776ab) ![MySQL](https://img.shields.io/badge/MySQL-8-4479a1) ![Selenium](https://img.shields.io/badge/Selenium-4-43b02a) ![Next.js](https://img.shields.io/badge/Next.js-dashboard-black) ![ML](https://img.shields.io/badge/ML-scikit--learn%20%7C%20XGBoost%20%7C%20SHAP-f7931e)
+Master of Software Engineering capstone project, FPT University, 2026.
+Author: Dang Nguyen Minh An.
 
-Master's thesis, MSE at FSB. *A Web-Based System for Continuous Hotel Room Rate Monitoring and Short-Term Forecasting in Vietnam Using Machine Learning.*
+The system records the Booking.com room rates of hotels in Ho Chi Minh City, Hanoi, Vung Tau, Da Lat and Phu Quoc, turns the repeated readings into a forecasting dataset, compares forecasting models and shows the results in web apps for hoteliers and travellers.
 
-Independent hotels in Vietnam still check competitor prices by hand and price by gut feeling. This platform collects Booking.com listing prices every day for a fixed cohort of ~354 hotels in five cities (Ho Chi Minh City, Hanoi, Vung Tau, Da Lat, Phu Quoc), forecasts price movement 1, 3, 7 and 14 days ahead, and serves it through two views:
+## What the project achieved
 
-- **Hotelier view:** competitive-set price tracking, market forecast and pricing-position alerts.
-- **Consumer view:** price history, short-term forecast and a "book now or wait" signal.
+- A collection system with an operator web app, a durable job queue and a browser worker. From 18 August to 30 November 2026 it stored 7,030,155 price observations, including 103,129 sold-out records.
+- A data pipeline that checks quality, keeps one comparable room offer for each hotel and check-in date, and splits the data by time with gaps between periods.
+- A dataset of 403,899 daily samples in 23,991 price series from 339 hotels. Checks of labels, periods, gaps and lagged inputs found no violation.
+- An evaluation of regression, weighted loss, direction classification and neural network models against persistence, which keeps the current price.
+- Hotelier and customer web apps with price history, competitor comparison and an experimental forecast view.
 
-> **Status:** data collection is running through the official window (01/09 – 30/11/2026); the warehouse and exploratory analysis are built; model training and the dashboard are in progress. Only public listing prices are collected, for academic use, and collected data is not committed to this repository.
+### Test results
 
-## At a glance
+Lift is the reduction in mean absolute error compared with persistence, with a 95% bootstrap interval over hotels. The test period runs from 10 to 30 November 2026.
 
-| | |
+| Days ahead | Selected model | Lift on test | Persistence within 20% of the later price |
+|---|---|---|---|
+| 1 | XGBoost, absolute error | -1.06% [-3.24, +0.87] | 98.00% |
+| 3 | XGBoost, absolute error | +0.45% [-1.62, +2.06] | 95.61% |
+| 14 | Histogram gradient boosting, fixed settings | +2.50% [+0.92, +4.10], seven observation dates only | 90.84% |
+
+No learned model qualified for default forecasts, because none gave a reliable improvement over keeping the current price at one and three days. Most prices did not change over these horizons, so the applications repeat the current price by default and show model forecasts only in the experimental view. Seven days ahead was examined as an exploratory case.
+
+## Contents
+
+| Path | Content |
 |---|---|
-| Hotels / cities | ~354 / 5 |
-| Check-in dates sampled per hotel per day | up to 12 (9 near, 3 far) |
-| Price observations in first warehouse snapshot | 1.38 M |
-| Forecast horizons | 1, 3, 7, 14 days |
-| Target accuracy | >= 80 % of forecasts within ±20 % of the true price |
+| `hotel-price-intelligence/backend` | FastAPI service, crawler and durable job queue, warehouse build, dashboard API |
+| `hotel-price-intelligence/scraper-frontend` | Operator web app: upload the hotel list and follow crawl runs |
+| `hotel-price-intelligence/dashboard-frontend` | Hotelier and customer web apps |
+| `hotel-price-intelligence/eda` | Exploratory analysis code and notebooks |
+| `hotel-price-intelligence/ml` | Dataset builder, training and evaluation code |
+| `hotel-price-intelligence/data/serving` | Demo data for the dashboard apps |
+| `hotel-price-intelligence/data/sample_hotel_list.xlsx` | Five hotels, one per city, for trying the crawler |
+| `hotel-price-intelligence/data/vn_holidays.csv` | Vietnamese holiday and event calendar |
+| `documents` | Proposal, progress report and thesis |
 
-## System overview
+The model dataset `ds_20261201_off2` is not stored in this repository. It is submitted separately and belongs in `dataset/ds_20261201_off2`.
 
-```mermaid
-flowchart LR
-  X["Hotel list<br/>Excel"] --> API["FastAPI"]
-  API -->|"creates run and items"| Q[("MySQL<br/>durable queue")]
-  Q --> W["Crawler worker<br/>Selenium"]
-  W -->|"prices, rooms, rates"| DB[("Operational DB")]
-  DB --> WH[("Versioned warehouse")]
-  WH --> F["Features and labels<br/>chronological split"]
-  F --> M["Baseline, Random Forest, XGBoost<br/>with SHAP"]
-  M --> D["Dashboard<br/>hotelier and consumer"]
+## Requirements
+
+- Windows with PowerShell (the commands below)
+- Python 3.13
+- Node.js 24
+- MySQL 8 and Google Chrome, for the crawler only
+- Internet access to install the libraries
+
+If PowerShell reports that running scripts is disabled, type `npm.cmd` where the commands say `npm`.
+
+## 1. Dashboard demo
+
+The dashboard needs no database. Start its API:
+
+```powershell
+cd hotel-price-intelligence/backend
+python -m venv venv
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe dashboard_main.py
 ```
 
-## Engineering highlights
+In a second terminal, start a web app:
 
-**Crash-safe collection.** The crawler is a worker over a MySQL-backed durable queue: lease-based claiming, heartbeats, retries, and a network circuit breaker that pauses and resumes on its own when connectivity drops. A supervisor restarts a stalled worker; items already committed are never re-run, and a crash never loses or double-counts an item. It runs unattended every day.
-
-**Two time axes.** Every price is stored as `observed_at` x `checkin_date`. The price of the same stay seen today and next week is different data, and "will it be cheaper if I wait?" cannot be answered without both. Lag and rolling features hold the check-in date fixed and only move the observation time, which is how cross-date leakage is avoided.
-
-**Self-calibrating room and rate-plan matching.** Instead of hand-mapping a reference room for hundreds of hotels, the system fingerprints rooms and rate plans from stable attributes (normalised name, occupancy, bed, area, breakfast, cancellation) and auto-approves a series only after it appears in at least 3 completed runs with >= 80 % coverage. Unapproved candidates never enter training.
-
-**Reviewed anomaly handling.** Statistical rules only propose suspicious prices; a reviewed, append-only registry decides what is excluded from training, so decisions are reproducible and never silently widen to future data.
-
-**Reproducible warehouse.** Independent crawl databases are merged into a versioned warehouse with provenance, integrity checks and identical checksums on rebuild, before any analysis or training.
-
-**Leakage-aware ML design.** Chronological train / validation / test with a 14-day purge gap, preprocessing fitted on train only, a persistence baseline before any model, and separate evaluation for first-seen stays (cold start) and stays with price history.
-
-## How AI is used in this project
-
-The project is built with AI coding assistants, organised the way a small engineering team would be: a clear brief, separate roles, and sign-off that depends on evidence.
-
-- **Project brief as code.** A versioned context file records the problem, scope, data contracts, invariants and decisions. Every session starts from it, so the assistant works from the same rules from the first commit to the last.
-- **Builder and reviewer roles.** One model implements. A second, independent model reviews design and code in numbered review threads, one topic per thread, with no shared context. Disagreement is argued out in writing and resolved before work continues.
-- **Evidence-gated sign-off.** A thread closes only when both sides agree *and* the change has passed against the real database and the real test suite. Self-reported "done" is never enough.
-- **Plan, build, verify loops.** Design is agreed in writing, implemented in small steps, verified on real data, then documented, which keeps a long project coherent across many sessions.
-- **Humans remain the final decision-makers.** AI proposes, implements and challenges; I review the work and make the final call on design trade-offs and what is accepted.
-
-## Repository layout
-
-```
-hotel-price-intelligence/
-  backend/               FastAPI app, crawler, durable queue, scripts, tests
-  scraper-frontend/      Next.js operations console (upload hotel list, run progress)
-  dashboard-frontend/    Next.js hotelier / consumer views (in progress)
-  eda/                   exploratory analysis of the warehouse
-proposal/                thesis proposal sources
+```powershell
+cd hotel-price-intelligence/dashboard-frontend
+npm ci
+npm run dev:hotelier
 ```
 
-## Tech stack
+The hotelier app opens at `http://localhost:3100`. The customer app starts with `npm run dev:customer` and opens at `http://localhost:3101`.
 
-Python, FastAPI, MySQL 8, Selenium 4, Next.js, scikit-learn, XGBoost, SHAP.
+The demo shows prices observed up to 30/11/2026. It is not a live price feed. The main view carries the last observed listed price forward and uses no trained model. The experimental preview view shows forecasts of the models from a separate snapshot.
+
+## 2. Crawler
+
+Create the database and its tables, then create `hotel-price-intelligence/backend/.env`:
+
+```powershell
+cd hotel-price-intelligence/backend
+mysql -u root -p -e "source app/database/setup.sql"
+Set-Content -Encoding ascii .env 'DB_PASSWORD=<your MySQL password>'
+```
+
+`DB_HOST`, `DB_PORT`, `DB_NAME` and `DB_USER` default to `localhost`, `3306`, `hotel_price_intel` and `root`. If `mysql` is not found, use the full path of `mysql.exe` in the `bin` folder of MySQL.
+
+After the installation in section 1, load the register of unusual prices, once per new database. The Excel export of a run is refused without it:
+
+```powershell
+cd hotel-price-intelligence/backend
+.\venv\Scripts\python.exe scripts/provision_anomaly_source_identity.py --source-code local
+.\venv\Scripts\python.exe scripts/sync_anomaly_registry.py --source-code local --apply
+```
+
+Then start the API and the worker in two terminals:
+
+```powershell
+cd hotel-price-intelligence/backend
+.\venv\Scripts\python.exe -m uvicorn main:app --port 8000
+```
+
+```powershell
+cd hotel-price-intelligence/backend
+.\venv\Scripts\python.exe scripts/run_worker.py
+```
+
+Start the operator web app:
+
+```powershell
+cd hotel-price-intelligence/scraper-frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`, upload `data/sample_hotel_list.xlsx`, choose one or more check-in dates and start the run. The worker opens Chrome and reads public Booking.com pages, so the result depends on the live site.
+
+After the installations above, this command starts the API, the worker and the operator web app together:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File hotel-price-intelligence/start_project.ps1
+```
+
+It prints three process IDs. Stop each of them with `taskkill /PID <id> /T /F`.
+
+## 3. Training
+
+Official training ran on Google Colab. Build the regression notebook with:
+
+```powershell
+cd hotel-price-intelligence/ml/regression/v4
+python -m venv venv
+.\venv\Scripts\python.exe -m pip install -r ../requirements-train-v3.txt
+.\venv\Scripts\python.exe scripts/build_colab_notebook.py --out <folder> --delivery-id <name>
+```
+
+The notebook reads the dataset from Google Drive, not from this repository. Copy the dataset folder `dataset/ds_20261201_off2` to `MyDrive/CAPSTONE/Datasets/ds_20261201_off2/` before running it; the generated instructions call the local source `outputs/datasets/ds_20261201_off2`, which is this folder. If that Drive folder already holds another copy under the same name, use a different folder and change `DATASET_SRC` in the notebook. The notebook checks every dataset file against its recorded checksum.
+
+`samples.parquet` is identical to the file used for the reported results. Three report files in the dataset had local file paths removed, so the dataset manifest in the submitted copy differs from the one of the official run. The code identifiers differ too, because comments were removed.
+
+Library versions for the other model families are listed in `ml/classification/v2/requirements.txt`, `ml/deep_learning/v2/requirements.txt` and `ml/shared/requirements.txt`. Install each into its own environment, because they pin different versions of pandas and scikit-learn. The deep learning list installs the CPU build of PyTorch; the official run used the CUDA 11.8 build (`2.7.1+cu118`).
+
+## What cannot be run from this repository
+
+- The two exploratory analysis notebooks need the data warehouse database and the exported analysis tables. `samples.parquet` serves model training only.
+- The dataset builder needs the data warehouse database.
+- The classification, deep learning and weighted loss notebook builders are bound to the original regression run, whose delivery and results are not included.
+- The preview export, diagnostics and extended weighted loss runners depend on records of the original runs.
+- The scripts that rebuild the demo data (`backend/scripts/build_serving_snapshot.py` and `build_preview_snapshot.py`) need trained model files or a hotel metadata export, which are not included.
+- The test suite is not included.
+

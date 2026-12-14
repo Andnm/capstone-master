@@ -34,7 +34,6 @@ INSERT INTO ml_item_reference_matches (dataset_version, crawl_run_item_id, ml_re
 VALUES (%s,%s,%s,%s,%s,%s,%s)
 """
 
-_FLUSH = 5000
 ITEM_ID_CHUNK = 25_000
 
 

@@ -1,0 +1,36 @@
+\chapter{Model Preview of the Demonstration}
+\label{app:preview}
+
+The preview of Section~\ref{sec:design-serving} on page~\pageref{sec:design-serving} was built on the demonstration snapshot, with prices observed up to 30~November 2026, and covers 4,738 property--check-in pairs. Table~\ref{tab:preview-models} lists the stored models, their coverage, and the validation rows on which each reproduced its earlier forecasts to within 0.01~VND; an unseen hotel is one absent from training at that horizon. Figure~\ref{fig:preview} on page~\pageref{fig:preview} shows the traveller screen.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{5pt}
+\caption{Stored models and coverage of the model preview}
+\label{tab:preview-models}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Horizon & Model & Pairs with an estimate & Unseen-hotel pairs (hotels) & Rows reproduced \\
+\midrule
+1 day & XGB-AE, selected & 4,738 & 51 (4) & 80,985 \\
+3 days & XGB-AE, selected & 4,549 & 49 (4) & 65,031 \\
+7 days & HGB-AE, exploratory & 4,227 & 66 (6) & 40,555 \\
+14 days & HGB-AE, fixed settings & 2,980 & 70 (10) & 11,795 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+The rule of the booking simulation gave a wait signal for 495 of the 4,738 pairs (10.4\%) and a book signal for the other 4,243. On validation rows with all needed estimates, observed from 6 to 25~October, it signalled a wait for 1,489 of 64,532 (2.3\%). The two counts use different units and periods, no later price was collected in this dataset to check the signals of 30~November, and the reason for the difference was not examined. Some library versions in the reproduction check differed from those at fitting, and the check adds no evidence about accuracy.
+
+A comparison added after testing applied XGB-AE with the three-day settings to the 11,795 fourteen-day validation rows (297 hotels, seven observation dates). Against persistence, its lift was $-2.87$\% [$-6.82$, $+0.35$], compared with $-0.02$\% [$-2.93$, $+2.80$] for the fixed HGB-AE settings, and its MAE was 5,147~VND [1,769, 8,738] above theirs, at 186,230 against 181,083~VND, with persistence at 181,039~VND. Brackets give 95\% hotel-bootstrap intervals. It compared one transferred configuration, changed no choice, and was not scored on test.
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/preview_traveller.png}
+\begin{singlespace}
+\caption[Model preview of the traveller application]{Model preview of the traveller application, with the interface in Vietnamese. For one property and check-in on 14~December, it shows the current price beside the model estimate at each horizon, the signal of the booking rule with its test outcome, and the share of wait signals. The property is the first by listing identifier with estimates at all four horizons and training data at each; the codes under the status labels name the stored configurations}
+\label{fig:preview}
+\end{singlespace}
+\end{figure}

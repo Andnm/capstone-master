@@ -1,13 +1,4 @@
-"""Chay Phase D (chan doan sau official) tren TRAIN/validation.
-
-    python run_phase_d.py --dataset-dir <ds_20261201_off2> --upstream-run <Regression/run_1> [--research-run <Regression/run_1_h7>] --preflight-only
-    python run_phase_d.py --dataset-dir ... --upstream-run ... [--research-run ...] --out-dir <moi> --lineage <pkg/diag_lineage.json> --code-root <pkg>
-
-`--research-run` la tuy chon: thieu hoac khong khop ghim thi nhanh h7 ghi `not_evaluated`, loi h1/h3 van chay.
-
-`--preflight-only` chi kiem ghim (dataset, luot upstream, khoa validation theo cot cau truc) — khong fit, khong doc nhan.
-Ma thoat: 0 xong; 1 loi khi chay; 2 tham so; 3 dataset/upstream/lineage khong khop; 4 moi truong lech ghim.
-"""
+"""Run the post-official diagnostics on TRAIN and validation data only."""
 from __future__ import annotations
 
 import argparse

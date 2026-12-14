@@ -8,7 +8,7 @@ import unicodedata
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, Iterable, List
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -70,15 +70,6 @@ def breakfast_occurrences(line: str) -> List[bool]:
 
 def line_affirms_breakfast(line: str) -> bool:
     return any(not negated for negated in breakfast_occurrences(line))
-
-
-def line_negates_breakfast(line: str) -> bool:
-    return any(breakfast_occurrences(line))
-
-
-def line_mentions_breakfast_other(line: str) -> bool:
-    folded = _fold(unicodedata.normalize("NFC", line or ""))
-    return ("bữa sáng" in folded or "breakfast" in folded) and not breakfast_occurrences(line)
 
 
 def breakfast_oracle(lines: Iterable[str]) -> bool:

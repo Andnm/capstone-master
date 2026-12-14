@@ -12,7 +12,7 @@ import pandas as pd
 import yaml
 
 from training.config import ConfigError, _with_hash
-from training.cv import CVError, PurgedExpandingWindowSplit
+from training.cv import PurgedExpandingWindowSplit
 from training.v3_contract import KNOWN_CONTROLS, KNOWN_FAMILIES
 
 TRAINING_VERSION_V4 = "training-1.4.0"
@@ -20,7 +20,6 @@ CONFIG_VERSION_V4 = "train-v4.0.0"
 DEFAULT_CONFIG_V4 = Path(__file__).resolve().parents[1] / "configs" / "train_v4.yaml"
 MODE_OFFICIAL, MODE_RESEARCH_H7 = "official", "research_h7"
 OFFICIAL_HORIZONS = (1, 3, 14)
-CV_HORIZONS = (1, 3)
 PIPELINE_FIXED = "hgb_l1_fixed"
 
 _REQUIRED_TOP = ("version", "seed", "horizons", "target_transform", "accuracy_tolerance", "stable_threshold", "min_rows", "tie_atol", "bootstrap", "cv", "preflight", "tuning",

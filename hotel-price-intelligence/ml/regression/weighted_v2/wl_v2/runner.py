@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 import numpy as np
-import pandas as pd
 
 from family_common.upstream_pin import write_pin
 from reg_v4.locks import LockError, SplitAccess, aligned_to, read_test_prediction, row_key_hash, write_lock, write_test_prediction
@@ -17,7 +16,7 @@ from training.v3_contract import feature_list_sha256, stable_sort
 from training.v3_models import build_estimator
 
 from .bootstrap import cluster_bootstrap_delta, concentration, validate_ci
-from .common import CODE_VERSION, PROTOCOL_ID, WLFailed, WLInvalidInput, WLReproducibilityFailed, json_sha256
+from .common import CODE_VERSION, PROTOCOL_ID, WLFailed, WLReproducibilityFailed, json_sha256
 from .decision import classify
 from .diagnostics import day_cluster_bootstrap, diagnostic_bundle
 from .fitting import FitLedger, fit_arm, predict_z
@@ -268,7 +267,7 @@ def _finalize(report: dict[str, Any], out_dir: Path, h: int, ledger: FitLedger, 
     claim_blocks = [] if up.contract_complete else ["upstream_contract_complete_false"]
     report["contract_complete"] = True
     report["claims"] = {"claim_ceiling": CLAIM_CEILING, "claim_ready": False, "claim_block_reasons": claim_blocks,
-                        "why": "C3 can: guard + CI TEST + exposure audit + PASS RESULTS (weighted va hoi quy upstream); runner khong tu tuyen bo"}
+                        "why": "C3 can: guard + CI TEST + exposure audit + independent result review (weighted va hoi quy upstream); runner khong tu tuyen bo"}
     report["status"] = "ok"
     report["elapsed_seconds"] = round(time.time() - started, 1)
     _write_json(out_dir, f"h{h}_report.json", report)

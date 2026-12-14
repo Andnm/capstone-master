@@ -1,0 +1,3 @@
+﻿pages=789 option_rows=8694 rows_changed_by_patch=59 (0.68%)
+fields_changed={'breakfast_included': 59} distinct_pages_with_change=10
+violations_of_parity_contract=0

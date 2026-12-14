@@ -1,10 +1,4 @@
-"""Sinh MOT notebook Colab tu chua cho classification_v2 (quy uoc `ml/COLAB.md`): cai ghim -> kiem -> Drive (dataset + KET QUA hoi quy upstream) -> `%%writefile` ma + lineage -> xac minh upstream
-(cau truc) -> chay -> chep + xac minh -> ket qua ra Drive.
-
-    python build_colab_notebook.py --out <thu muc giao hang> --delivery-id wd1_20261202 --upstream-manifest <NOTEBOOK_MANIFEST.json cua goi hoi quy DA PASS>
-
-`--upstream-manifest` ghim goi hoi quy (delivery_id + lineage aggregate + config) vao notebook: cau truc run hoi quy phai khop (fail-closed). SHA notebook/delivery_id do ben ngoai cap.
-"""
+"""Build the self-contained Colab notebook for the classification v2 run."""
 from __future__ import annotations
 
 import argparse
@@ -76,7 +70,7 @@ def build_notebook(delivery_id: str, upstream_manifest: bytes) -> tuple[dict[str
     up_pin = RB.pinned_upstream_manifest(upstream_manifest, cfg["upstream"])
     lineage = build_lineage(
         code_root=Path("/"), relative_files=[], family=FAMILY, delivery_id=delivery_id, config_sha256=cfg["config_sha256"], dataset_pin=cfg["dataset_pin"],
-        protocol={"plan_lock": "CLASSIFICATION_V2_PLAN_LOCK_CANDIDATE_r1.md SHA ac3b3e10...6385 + reviewer 48", "upstream_delivery": up_pin,
+        protocol={"plan_lock": "registered classification v2 plan", "upstream_delivery": up_pin,
                   "claim_ceiling": {"1": "C3_if_confirmed", "3": "C3_if_confirmed", "14": "fixed_not_tuned"}},
         env_policy={"pinned": cfg["environment"]["expected_versions"], "record_only": cfg["environment"].get("record_only", [])}, source=RB._git_state())
     lineage["code"]["files"] = {rel: hashlib.sha256(normalized_bytes(path.read_bytes())).hexdigest() for rel, path in sorted(files.items())}
@@ -131,7 +125,7 @@ def build_notebook(delivery_id: str, upstream_manifest: bytes) -> tuple[dict[str
         "       \"--regression-notebook-manifest\", UP_MANIFEST, \"--mode\", \"official\", \"--run-id\", RUN_ID, \"--lineage\", PKG + \"/lineage.json\", \"--code-root\", PKG, \"--output-root\", \"/content/out\",\n"
         "       \"--journal-root\", JOURNAL_DRIVE]\nif ALLOW_ENV_DRIFT: cmd.append(\"--allow-env-drift\")\n"
         "proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)\nfor line in proc.stdout: print(line, end=\"\")\nrc = proc.wait()\nprint(\"EXIT CODE\", rc)\n"
-        "assert rc != 5, \"AUDIT: journal ghi nhan nhan TEST da duoc mo (hoac provenance upstream khac marker) ma chua hoan tat - DUNG, gui log cho implementer/reviewer (khong chay lai)\"\n"
+        "assert rc != 5, \"AUDIT: journal ghi nhan nhan TEST da duoc mo (hoac provenance upstream khac marker) ma chua hoan tat - DUNG, gui log de kiem tra (khong chay lai)\"\n"
         "assert rc in (0, 1), \"run classification khong thanh cong (loi tham so/dataset/upstream/moi truong); xem log\"\n"
         "if rc == 1: print(\"CANH BAO: co horizon FAILED/FAILED_REPRODUCIBILITY (bao cao van duoc giu) - xem h*_report.json; van chep + xac minh ket qua\")\n"))
     cells.append(RB._cell_code(
@@ -149,7 +143,7 @@ def build_notebook(delivery_id: str, upstream_manifest: bytes) -> tuple[dict[str
         "import json, os, sys\nsys.path[:0] = [PKG]\nfrom cls_v2.verify_run import verify_classification_run\nassert os.path.isdir(OUT_DRIVE), f\"khong thay {OUT_DRIVE}\"\n"
         "summary = verify_classification_run(OUT_DRIVE, journal_root=JOURNAL_DRIVE)\n"
         "assert json.load(open(OUT_DRIVE + \"/LINEAGE.json\", encoding=\"utf-8\"))[\"aggregate_sha256\"] == lineage[\"code\"][\"aggregate_sha256\"], \"lineage cua run khac goi notebook\"\n"
-        "print(json.dumps(summary, indent=1, default=str))\nprint(\"RUN HOP LE (toan ven) - gui thu muc\", OUT_DRIVE, \"cho implementer/reviewer.\")\n"))
+        "print(json.dumps(summary, indent=1, default=str))\nprint(\"RUN HOP LE (toan ven) - gui thu muc\", OUT_DRIVE, \"de kiem tra.\")\n"))
     notebook = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python"},
                                               "colab": {"provenance": []}}, "nbformat": 4, "nbformat_minor": 5}
     return notebook, lineage
@@ -169,13 +163,13 @@ Chay lan luot tu tren xuong (Cell 1 co the khoi dong lai session sau khi cai ghi
 
 ## 3. Ket qua
 `MyDrive/CAPSTONE/Classification/<RUN_ID>/`: `h*_report.json`, `h*_tune_lock.json`, `h*_eval_lock.json`, `h*_test_lock.json`, `h*_test_pred_receipt.json`, `test_pred/`, `val_pred/`, `h*_upstream_pin.json`, `LINEAGE.json`, `run_manifest.json`.
-Cell cuoi chay `verify_classification_run` (chi doc). Tren may: `python scripts/verify_classification_run.py --run-dir <thu muc> --journal-root <_journal>`. Gui lai ten thu muc (hoac zip) cho implementer/reviewer.
+Cell cuoi chay `verify_classification_run` (chi doc). Tren may: `python scripts/verify_classification_run.py --run-dir <thu muc> --journal-root <_journal>`. Gui lai ten thu muc (hoac zip) de kiem tra.
 
 ## 4. Quy tac van hanh
 - Journal ben vung tren Drive (`Classification/_journal/<identity>/`; identity = mode/config/dataset/lineage/family — KHONG chua upstream; provenance upstream ghim trong `h*_upstream_pin.json` + marker). Runtime chet bat ky luc nao: chay lai notebook —
   horizon `done` duoc khoi phuc (khong cham lai); da co marker `outcomes_opened` ma chua `done`, HOAC provenance upstream khac marker => notebook DUNG (exit 5, AUDIT): gui log, khong tu chay lai.
 - Cell xac minh cuoi dung SAU khi da publish: KHONG chay lai classification, KHONG doi `RUN_ID`; dat `VERIFY_ONLY = True` (Cell 3) + chay cac cell `%%writefile`/lineage, bo qua cell chay va cell chep, roi chay cell xac minh cuoi. Runtime phai la GPU (XGBoost `device=cuda`).
-- Khong sua cell `%%writefile` (lineage bao loi). Tran claim: h1/h3 `C3_if_confirmed` (can PASS RESULTS classification + hoi quy + exposure audit), h14 `fixed_not_tuned`.
+- Khong sua cell `%%writefile` (lineage bao loi). Tran claim: h1/h3 `C3_if_confirmed` (can independent result review classification + hoi quy + exposure audit), h14 `fixed_not_tuned`.
 """
 
 

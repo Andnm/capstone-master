@@ -13,10 +13,6 @@ from .hashing import file_sha256, iso_utc, source_manifest_sha256
 SOURCE_CODE_RE = re.compile(r"^[a-z][a-z0-9_]{0,19}$")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
-_CREATE_TABLE_RE = re.compile(
-    r"^CREATE TABLE .*?^\) ENGINE=.*?;$",
-    re.MULTILINE | re.DOTALL,
-)
 _AUTO_INCREMENT_RE = re.compile(r"\s*AUTO_INCREMENT=\d+")
 
 
@@ -159,15 +155,6 @@ def normalize_schema_blocks(blocks: dict[str, str]) -> str:
         for name in sorted(blocks)
     ]
     return "\n\n".join(normalized) + "\n"
-
-
-def extract_schema_text(dump_text: str) -> str:
-    found = _CREATE_TABLE_RE.findall(dump_text)
-    blocks: dict[str, str] = {}
-    for block in found:
-        name = _table_name_of(block)
-        blocks[name] = block
-    return normalize_schema_blocks(blocks)
 
 
 def _table_name_of(create_block: str) -> str:

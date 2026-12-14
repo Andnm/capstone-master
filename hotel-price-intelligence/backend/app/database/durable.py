@@ -536,17 +536,6 @@ class DurableQueueRepository:
             (source_link_hash,),
         )
 
-    def reset_dead_link_health(self, source_link_hash: str) -> None:
-        with get_db_connection() as conn:
-            cursor = conn.cursor()
-            try:
-                self._reset_dead_link_health_sql(cursor, source_link_hash)
-                conn.commit()
-            except Exception:
-                conn.rollback()
-                raise
-            finally:
-                cursor.close()
 
     def defer_network_failure(
         self,
@@ -1027,27 +1016,6 @@ class DurableQueueRepository:
             finally:
                 cursor.close()
 
-    def refresh_proposed_references(self) -> int:
-        now = utc_now_naive()
-        with get_db_connection() as conn:
-            cursor = conn.cursor(dictionary=True)
-            try:
-                cursor.execute(
-                    """
-                    SELECT DISTINCT hotel_id,checkin_date FROM hotel_reference_rooms
-                    WHERE status='proposed' AND checkin_date IS NOT NULL
-                    """
-                )
-                series = [(row["hotel_id"], row["checkin_date"]) for row in cursor.fetchall()]
-                for hotel_id, checkin_date in series:
-                    self._refresh_reference(cursor, hotel_id, checkin_date, now)
-                conn.commit()
-                return len(series)
-            except Exception:
-                conn.rollback()
-                raise
-            finally:
-                cursor.close()
 
     def _refresh_references_for_run(self, run_id: int, now) -> None:
         with get_db_connection() as conn:

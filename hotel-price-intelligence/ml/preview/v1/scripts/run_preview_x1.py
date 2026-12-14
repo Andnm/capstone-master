@@ -1,11 +1,4 @@
-"""Chay preview_x1: fit lai mo hinh h14 FIXED cua luot official, qua cong replay roi xuat bundle; so them XGBoost absolute error tren validation h14.
-
-    python run_preview_x1.py --dataset-dir <ds_20261201_off2> --upstream-run <Regression/run_1> --preflight-only
-    python run_preview_x1.py --dataset-dir ... --upstream-run ... --out-dir <moi> --lineage <pkg/preview_lineage.json> --code-root <pkg>
-
-`--preflight-only` chi kiem ghim (dataset, luot upstream, khoa validation) — khong fit.
-Ma thoat: 0 xong (ke ca khi replay truot); 1 loi khi chay; 2 tham so; 3 dataset/upstream/lineage khong khop; 4 moi truong lech ghim.
-"""
+"""Refit the fixed 14-day model, verify it by replay, export the bundle and compare with XGBoost on validation."""
 from __future__ import annotations
 
 import argparse

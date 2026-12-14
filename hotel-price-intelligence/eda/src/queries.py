@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Callable
 
 import pandas as pd
 
@@ -14,7 +14,6 @@ import null_taxonomy
 import sql_builders as sqlb
 import timezone
 
-CoreTable = str
 
 CATALOG_VERSION = "eda-catalog-1.1.0"
 
@@ -322,7 +321,7 @@ def reference_observation_match_main(conn, snapshot: db.WarehouseSnapshot) -> "p
 
 @_register(
     "reference_observation_match_raw",
-    title="Nhu tren nhung scope RAW/toan bo non-sold-out (phu luc doi chieu the project rules) - aggregate THANG trong SQL",
+    title="Nhu tren nhung scope RAW/toan bo non-sold-out (phu luc doi chieu tai lieu thiet ke) - aggregate THANG trong SQL",
     grain="lead_time_bucket", scope="RAW",
     numerator="SUM(observation co canonical key = mot reference approved cua dung (hotel_id, checkin_date))",
     denominator="COUNT(*) observation RAW khong sold-out trong bucket (bao gom ca off-plan/duplicate/pre-protocol)",
@@ -362,7 +361,7 @@ def _series_exists_coverage_sql(bucket_case: str) -> str:
 @_register(
     "reference_series_exists_observation_coverage_raw",
     title="Observation thuoc mot SERIES co reference approved (KHONG doi hoi dung key) - metric turnover "
-          "phu tro, DA CHOT - KHAC voi exact-key o tren, xem series_has_approved_reference. "
+          "phu tro, KHAC voi exact-key o tren, xem series_has_approved_reference. "
           "Aggregate THANG trong SQL.",
     grain="lead_time_bucket", scope="RAW",
     numerator="SUM(observation ma (hotel_id, checkin_date) CO mot hang hotel_reference_rooms status=approved, "
@@ -378,7 +377,7 @@ def reference_series_exists_observation_coverage_raw(conn, snapshot: db.Warehous
 @_register(
     "reference_series_exists_observation_coverage_raw_legacy_bucket",
     title="Nhu reference_series_exists_observation_coverage_raw nhung bucket LEGACY (0-3 gop) - doi "
-          "chieu TRUC TIEP dinh dang bang lich su the project rules",
+          "chieu TRUC TIEP dinh dang bang lich su tai lieu thiet ke muc 7.2",
     grain="legacy_lead_time_bucket", scope="RAW",
     numerator="SUM(observation ma (hotel_id, checkin_date) CO mot hang hotel_reference_rooms status=approved)",
     denominator="COUNT(*) observation khong sold-out trong bucket (khong loc scope)",
@@ -648,7 +647,7 @@ def price_distribution_by_lead_time_bucket_main(conn, snapshot: db.WarehouseSnap
 
 @_register(
     "price_distribution_by_weekday_main",
-    title="Phan phoi gia theo thu trong tuan cua check-in (is_weekend_fri_sat = thu Sau/Bay, the project rules), MAIN",
+    title="Phan phoi gia theo thu trong tuan cua check-in (is_weekend_fri_sat = thu Sau/Bay, tai lieu thiet ke muc 5.1), MAIN",
     grain="observation", scope="MAIN", numerator="n/a - bang mo ta", denominator="COUNT(*) observation trong thu",
     output_schema=("weekday_number", "weekday", "is_weekend_fri_sat", *_PRICE_STATS, "n_distinct_checkin_dates"),
 )
@@ -855,7 +854,7 @@ def lead_time_bucket_distribution_by_city_source_main(conn, snapshot: db.Warehou
 
 @_register(
     "checkin_weekday_distribution_main",
-    title="Phan bo observation theo thu trong tuan cua check-in (+ is_weekend_fri_sat = thu Sau/Bay, the project rules), MAIN",
+    title="Phan bo observation theo thu trong tuan cua check-in (+ is_weekend_fri_sat = thu Sau/Bay, tai lieu thiet ke muc 5.1), MAIN",
     grain="observation", scope="MAIN", numerator="COUNT(*) trong thu", denominator="COUNT(*) observation co gia",
     output_schema=("weekday_number", "weekday", "is_weekend_fri_sat", "n_observations", "n_distinct_checkin_dates"),
 )
@@ -907,7 +906,7 @@ def observation_date_ranges_main(conn, snapshot: db.WarehouseSnapshot) -> "pd.Da
 
 @_register(
     "quality_price_total_per_night_inconsistent",
-    title="price_total <> price_per_night tren observation 1 dem (the project rules: price_total LUON = price_per_night)",
+    title="price_total <> price_per_night tren observation 1 dem (tai lieu thiet ke muc 4.3: price_total LUON = price_per_night)",
     grain="observation", scope="RAW", numerator="COUNT(*) lech", denominator="tat ca observation co gia (khong sold-out)",
     output_schema=("n_violations", "n_total"),
 )
@@ -942,7 +941,7 @@ def quality_price_non_positive(conn, snapshot: db.WarehouseSnapshot) -> "pd.Data
 
 
 @_register(
-    "quality_checkout_not_after_checkin", title="checkout_date <> checkin_date + 1 dem (the project rules: chi cao 1 dem)",
+    "quality_checkout_not_after_checkin", title="checkout_date <> checkin_date + 1 dem (tai lieu thiet ke muc 4.3: chi cao 1 dem)",
     grain="observation", scope="RAW", numerator="COUNT(*) vi pham", denominator="tat ca observation",
     output_schema=("n_violations",),
 )
@@ -1086,11 +1085,6 @@ QUALITY_SCALAR_IDS: tuple[str, ...] = (
     "quality_lead_time_mismatch", "quality_duplicate_daily_series", "quality_parent_mismatch",
     "quality_sold_out_sentinel_consistency", "quality_price_total_per_night_inconsistent",
 )
-
-
-def run_all_scalar_metrics(conn, snapshot: db.WarehouseSnapshot) -> dict[str, "pd.DataFrame"]:
-    scalar_ids = ("preflight_core_counts", "preflight_non_terminal_runs_items", *QUALITY_SCALAR_IDS)
-    return {metric_id: run_metric(metric_id, conn, snapshot) for metric_id in scalar_ids}
 
 
 @_register(
@@ -1675,7 +1669,7 @@ DUPLICATE_GROUP_COLUMNS = ("source_code", "city", "is_main", "item_id", "hotel_i
 
 @_register(
     "duplicate_series_groups",
-    title="Nhom (item x canonical_room_key x canonical_rate_key) co > 1 observation KHONG sold-out (RAW): nguon, city, so option, gia min/max",
+    title="Nhom (item x canonical_room_key x canonical_rate_key) co > 1 observation KHONG sold-out (RAW): nguon, city, so option, gia min/max (file 17 M3)",
     grain="item x canonical key (CHI nhom co > 1 observation, ~156k dong)", scope="RAW",
     numerator="n/a - dau vao trung gian cua 3 bang duplicate_series_*", denominator="n/a",
     output_schema=DUPLICATE_GROUP_COLUMNS,

@@ -1,0 +1,204 @@
+holiday_date,event_code,name,event_type,scope,city,is_tet,status,source_url
+2026-01-01,new_year,Tết Dương lịch,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2026-02-16,tet,Tết Nguyên đán - 29 tháng Chạp,public_holiday,national,,1,confirmed,https://baochinhphu.vn/thu-tuong-chinh-phu-dong-y-phuong-an-nghi-tet-binh-ngo-9-ngay-lien-tuc-102251013191235348.htm
+2026-02-17,tet,Tết Nguyên đán - Mùng 1,public_holiday,national,,1,confirmed,https://baochinhphu.vn/thu-tuong-chinh-phu-dong-y-phuong-an-nghi-tet-binh-ngo-9-ngay-lien-tuc-102251013191235348.htm
+2026-02-18,tet,Tết Nguyên đán - Mùng 2,public_holiday,national,,1,confirmed,https://baochinhphu.vn/thu-tuong-chinh-phu-dong-y-phuong-an-nghi-tet-binh-ngo-9-ngay-lien-tuc-102251013191235348.htm
+2026-02-19,tet,Tết Nguyên đán - Mùng 3,public_holiday,national,,1,confirmed,https://baochinhphu.vn/thu-tuong-chinh-phu-dong-y-phuong-an-nghi-tet-binh-ngo-9-ngay-lien-tuc-102251013191235348.htm
+2026-02-20,tet,Tết Nguyên đán - Mùng 4,public_holiday,national,,1,confirmed,https://baochinhphu.vn/thu-tuong-chinh-phu-dong-y-phuong-an-nghi-tet-binh-ngo-9-ngay-lien-tuc-102251013191235348.htm
+2026-02-26,phu_quoc_dinh_than_thang1,Lễ hội Đình Thần Dương Đông (10-11/1 âm lịch),festival,city,Phú Quốc,0,provisional,https://vinwonders.com/vi/wonderpedia/news/le-hoi-o-phu-quoc-nhung-su-kien-dac-sac-va-lon-nhat/
+2026-02-27,phu_quoc_dinh_than_thang1,Lễ hội Đình Thần Dương Đông (10-11/1 âm lịch),festival,city,Phú Quốc,0,provisional,https://vinwonders.com/vi/wonderpedia/news/le-hoi-o-phu-quoc-nhung-su-kien-dac-sac-va-lon-nhat/
+2026-03-06,hcm_ao_dai_festival,Lễ hội Áo dài TP. Hồ Chí Minh (cao điểm),festival,city,Hồ Chí Minh,0,confirmed,https://thanhnien.vn/khai-mac-le-hoi-ao-dai-tphcm-2026-soi-to-vang-son-det-khat-vong-thanh-pho-185260307091540592.htm
+2026-03-07,hcm_ao_dai_festival,Lễ hội Áo dài TP. Hồ Chí Minh (cao điểm),festival,city,Hồ Chí Minh,0,confirmed,https://thanhnien.vn/khai-mac-le-hoi-ao-dai-tphcm-2026-soi-to-vang-son-det-khat-vong-thanh-pho-185260307091540592.htm
+2026-03-08,hcm_ao_dai_festival,Lễ hội Áo dài TP. Hồ Chí Minh (cao điểm),festival,city,Hồ Chí Minh,0,confirmed,https://thanhnien.vn/khai-mac-le-hoi-ao-dai-tphcm-2026-soi-to-vang-son-det-khat-vong-thanh-pho-185260307091540592.htm
+2026-03-13,hanoi_tourism_festival,Lễ hội Du lịch Hà Nội,festival,city,Hà Nội,0,confirmed,https://hanoi.gov.vn/tin-so-nganh/ha-noi-to-chuc-le-hoi-du-lich-2026-voi-chu-de-du-lich-xanh-trai-nghiem-so-4260309201115867.htm
+2026-03-14,hanoi_tourism_festival,Lễ hội Du lịch Hà Nội,festival,city,Hà Nội,0,confirmed,https://hanoi.gov.vn/tin-so-nganh/ha-noi-to-chuc-le-hoi-du-lich-2026-voi-chu-de-du-lich-xanh-trai-nghiem-so-4260309201115867.htm
+2026-03-15,hanoi_tourism_festival,Lễ hội Du lịch Hà Nội,festival,city,Hà Nội,0,confirmed,https://hanoi.gov.vn/tin-so-nganh/ha-noi-to-chuc-le-hoi-du-lich-2026-voi-chu-de-du-lich-xanh-trai-nghiem-so-4260309201115867.htm
+2026-03-29,hanoi_cherry_blossom,Lễ hội hoa Anh đào Nhật Bản - Hà Nội,festival,city,Hà Nội,0,confirmed,https://truyenhinhthanhhoa.vn/le-hoi-hoa-anh-dao-nhat-ban-ha-noi-se-dien-ra-tu-29-den-313-tai-ha-noi-1808183788.htm
+2026-03-30,hanoi_cherry_blossom,Lễ hội hoa Anh đào Nhật Bản - Hà Nội,festival,city,Hà Nội,0,confirmed,https://truyenhinhthanhhoa.vn/le-hoi-hoa-anh-dao-nhat-ban-ha-noi-se-dien-ra-tu-29-den-313-tai-ha-noi-1808183788.htm
+2026-03-31,hanoi_cherry_blossom,Lễ hội hoa Anh đào Nhật Bản - Hà Nội,festival,city,Hà Nội,0,confirmed,https://truyenhinhthanhhoa.vn/le-hoi-hoa-anh-dao-nhat-ban-ha-noi-se-dien-ra-tu-29-den-313-tai-ha-noi-1808183788.htm
+2026-04-02,hcmc_tourism_day,Ngày hội Du lịch Thành phố Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://vietnamtourism.gov.vn/post/67260
+2026-04-03,hcmc_tourism_day,Ngày hội Du lịch Thành phố Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://vietnamtourism.gov.vn/post/67260
+2026-04-04,hcmc_tourism_day,Ngày hội Du lịch Thành phố Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://vietnamtourism.gov.vn/post/67260
+2026-04-05,hcmc_tourism_day,Ngày hội Du lịch Thành phố Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://vietnamtourism.gov.vn/post/67260
+2026-04-09,hanoi_vitm,Hội chợ Du lịch Quốc tế Việt Nam (VITM) Hà Nội,major_event,city,Hà Nội,0,confirmed,https://vitm.vn/vi/gioi-thieu-chuong-trinh-vitm-ha-noi
+2026-04-10,hanoi_vitm,Hội chợ Du lịch Quốc tế Việt Nam (VITM) Hà Nội,major_event,city,Hà Nội,0,confirmed,https://vitm.vn/vi/gioi-thieu-chuong-trinh-vitm-ha-noi
+2026-04-11,hanoi_vitm,Hội chợ Du lịch Quốc tế Việt Nam (VITM) Hà Nội,major_event,city,Hà Nội,0,confirmed,https://vitm.vn/vi/gioi-thieu-chuong-trinh-vitm-ha-noi
+2026-04-12,hanoi_vitm,Hội chợ Du lịch Quốc tế Việt Nam (VITM) Hà Nội,major_event,city,Hà Nội,0,confirmed,https://vitm.vn/vi/gioi-thieu-chuong-trinh-vitm-ha-noi
+2026-04-26,hung_kings,Giỗ Tổ Hùng Vương - 10/3 âm lịch,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2026-04-26,phu_quoc_vtv_marathon,VTV Phú Quốc Marathon (10/3 âm lịch),major_event,city,Phú Quốc,0,confirmed,https://nhandan.vn/vtv-lan-dau-to-chuc-giai-chay-marathon-tai-phu-quoc-post864250.html
+2026-04-30,reunification_day,Ngày Giải phóng miền Nam thống nhất đất nước,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2026-05-01,labour_day,Ngày Quốc tế Lao động,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2026-06-18,hcm_fashion_week,Vietnam International Fashion Week (Aquafina VIFW),major_event,city,Hồ Chí Minh,0,confirmed,https://news.tuoitre.vn/vietnam-international-fashion-weeks-21st-season-set-for-june-in-ho-chi-minh-city-103260523163048163.htm
+2026-06-19,hcm_fashion_week,Vietnam International Fashion Week (Aquafina VIFW),major_event,city,Hồ Chí Minh,0,confirmed,https://news.tuoitre.vn/vietnam-international-fashion-weeks-21st-season-set-for-june-in-ho-chi-minh-city-103260523163048163.htm
+2026-06-20,hcm_fashion_week,Vietnam International Fashion Week (Aquafina VIFW),major_event,city,Hồ Chí Minh,0,confirmed,https://news.tuoitre.vn/vietnam-international-fashion-weeks-21st-season-set-for-june-in-ho-chi-minh-city-103260523163048163.htm
+2026-06-20,hcm_music_festival,Lễ hội Âm nhạc TP. Hồ Chí Minh (Hò Dô),festival,city,Hồ Chí Minh,0,confirmed,https://nld.com.vn/le-hoi-am-nhac-tp-hcm-2026-dien-ra-trong-2-ngay-196260617202250008.htm
+2026-06-21,hcm_fashion_week,Vietnam International Fashion Week (Aquafina VIFW),major_event,city,Hồ Chí Minh,0,confirmed,https://news.tuoitre.vn/vietnam-international-fashion-weeks-21st-season-set-for-june-in-ho-chi-minh-city-103260523163048163.htm
+2026-06-21,hcm_music_festival,Lễ hội Âm nhạc TP. Hồ Chí Minh (Hò Dô),festival,city,Hồ Chí Minh,0,confirmed,https://nld.com.vn/le-hoi-am-nhac-tp-hcm-2026-dien-ra-trong-2-ngay-196260617202250008.htm
+2026-06-26,hanoi_lotus_festival,Lễ hội Sen Hà Nội,festival,city,Hà Nội,0,confirmed,https://sovhtt.hanoi.gov.vn/le-hoi-sen-ha-noi-2026-ton-vinh-gia-tri-van-hoa-thang-long-ha-noi/
+2026-06-27,hanoi_lotus_festival,Lễ hội Sen Hà Nội,festival,city,Hà Nội,0,confirmed,https://sovhtt.hanoi.gov.vn/le-hoi-sen-ha-noi-2026-ton-vinh-gia-tri-van-hoa-thang-long-ha-noi/
+2026-06-28,hanoi_lotus_festival,Lễ hội Sen Hà Nội,festival,city,Hà Nội,0,confirmed,https://sovhtt.hanoi.gov.vn/le-hoi-sen-ha-noi-2026-ton-vinh-gia-tri-van-hoa-thang-long-ha-noi/
+2026-07-23,phu_quoc_flute_festival,Vietnam International Flute Festival (Phú Quốc),festival,city,Phú Quốc,0,confirmed,https://vietnamnet.vn/phu-quoc-lan-dau-dang-cai-vietnam-international-flute-festival-2026-2536566.html
+2026-07-24,phu_quoc_flute_festival,Vietnam International Flute Festival (Phú Quốc),festival,city,Phú Quốc,0,confirmed,https://vietnamnet.vn/phu-quoc-lan-dau-dang-cai-vietnam-international-flute-festival-2026-2536566.html
+2026-07-25,phu_quoc_flute_festival,Vietnam International Flute Festival (Phú Quốc),festival,city,Phú Quốc,0,confirmed,https://vietnamnet.vn/phu-quoc-lan-dau-dang-cai-vietnam-international-flute-festival-2026-2536566.html
+2026-07-26,phu_quoc_flute_festival,Vietnam International Flute Festival (Phú Quốc),festival,city,Phú Quốc,0,confirmed,https://vietnamnet.vn/phu-quoc-lan-dau-dang-cai-vietnam-international-flute-festival-2026-2536566.html
+2026-07-27,phu_quoc_flute_festival,Vietnam International Flute Festival (Phú Quốc),festival,city,Phú Quốc,0,confirmed,https://vietnamnet.vn/phu-quoc-lan-dau-dang-cai-vietnam-international-flute-festival-2026-2536566.html
+2026-07-28,phu_quoc_flute_festival,Vietnam International Flute Festival (Phú Quốc),festival,city,Phú Quốc,0,confirmed,https://vietnamnet.vn/phu-quoc-lan-dau-dang-cai-vietnam-international-flute-festival-2026-2536566.html
+2026-08-21,hcm_concert_to_quoc_trong_tim,Concert Quốc gia: Tổ quốc trong tim,major_event,city,Hồ Chí Minh,0,confirmed,https://hochiminhcity.gov.vn/vi/web/hcm/w/to-chuc-chuong-trinh-nghe-thuat-ac-biet-concert-quoc-gia-to-quoc-trong-tim
+2026-08-27,hcm_ite,Hội chợ Du lịch Quốc tế TP.HCM (ITE HCMC),major_event,city,Hồ Chí Minh,0,confirmed,https://vneconomy.vn/sap-dien-ra-hoi-cho-du-lich-quoc-te-tpho-chi-minh-ite-hcmc-2026.htm
+2026-08-27,phu_quoc_dinh_than_thang7,Lễ hội Đình Thần Dương Đông (15/7 âm lịch),festival,city,Phú Quốc,0,provisional,https://vinwonders.com/vi/wonderpedia/news/le-hoi-o-phu-quoc-nhung-su-kien-dac-sac-va-lon-nhat/
+2026-08-28,hcm_ite,Hội chợ Du lịch Quốc tế TP.HCM (ITE HCMC),major_event,city,Hồ Chí Minh,0,confirmed,https://vneconomy.vn/sap-dien-ra-hoi-cho-du-lich-quoc-te-tpho-chi-minh-ite-hcmc-2026.htm
+2026-08-29,hcm_ite,Hội chợ Du lịch Quốc tế TP.HCM (ITE HCMC),major_event,city,Hồ Chí Minh,0,confirmed,https://vneconomy.vn/sap-dien-ra-hoi-cho-du-lich-quoc-te-tpho-chi-minh-ite-hcmc-2026.htm
+2026-08-30,vungtau_vnexpress_marathon,VnExpress Marathon Vũng Tàu,major_event,city,Vũng Tàu,0,confirmed,https://vnexpress.net/vnexpress-marathon-vung-tau-2026-cung-duong-ven-bien-moi-5096694.html
+2026-09-01,national_day,Quốc khánh - ngày liền kề,public_holiday,national,,0,confirmed,https://baochinhphu.vn/thu-tuong-chinh-phu-dong-y-phuong-an-nghi-tet-binh-ngo-9-ngay-lien-tuc-102251013191235348.htm
+2026-09-02,national_day,Quốc khánh,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2026-09-11,hanoi_thang_long_festival,Festival Thăng Long - Hà Nội,festival,city,Hà Nội,0,confirmed,https://baomoi.com/festival-thang-long-ha-noi-2026-se-to-chuc-vao-thang-9-c55093688.epi
+2026-09-12,hanoi_thang_long_festival,Festival Thăng Long - Hà Nội,festival,city,Hà Nội,0,confirmed,https://baomoi.com/festival-thang-long-ha-noi-2026-se-to-chuc-vao-thang-9-c55093688.epi
+2026-09-13,hanoi_thang_long_festival,Festival Thăng Long - Hà Nội,festival,city,Hà Nội,0,confirmed,https://baomoi.com/festival-thang-long-ha-noi-2026-se-to-chuc-vao-thang-9-c55093688.epi
+2026-09-14,hanoi_thang_long_festival,Festival Thăng Long - Hà Nội,festival,city,Hà Nội,0,confirmed,https://baomoi.com/festival-thang-long-ha-noi-2026-se-to-chuc-vao-thang-9-c55093688.epi
+2026-09-15,hanoi_thang_long_festival,Festival Thăng Long - Hà Nội,festival,city,Hà Nội,0,confirmed,https://baomoi.com/festival-thang-long-ha-noi-2026-se-to-chuc-vao-thang-9-c55093688.epi
+2026-09-16,hanoi_thang_long_festival,Festival Thăng Long - Hà Nội,festival,city,Hà Nội,0,confirmed,https://baomoi.com/festival-thang-long-ha-noi-2026-se-to-chuc-vao-thang-9-c55093688.epi
+2026-09-17,hanoi_thang_long_festival,Festival Thăng Long - Hà Nội,festival,city,Hà Nội,0,confirmed,https://baomoi.com/festival-thang-long-ha-noi-2026-se-to-chuc-vao-thang-9-c55093688.epi
+2026-09-18,hanoi_thang_long_festival,Festival Thăng Long - Hà Nội,festival,city,Hà Nội,0,confirmed,https://baomoi.com/festival-thang-long-ha-noi-2026-se-to-chuc-vao-thang-9-c55093688.epi
+2026-09-19,hanoi_thang_long_festival,Festival Thăng Long - Hà Nội,festival,city,Hà Nội,0,confirmed,https://baomoi.com/festival-thang-long-ha-noi-2026-se-to-chuc-vao-thang-9-c55093688.epi
+2026-09-20,hanoi_thang_long_festival,Festival Thăng Long - Hà Nội,festival,city,Hà Nội,0,confirmed,https://baomoi.com/festival-thang-long-ha-noi-2026-se-to-chuc-vao-thang-9-c55093688.epi
+2026-09-25,hcm_nghinh_ong_can_gio,Lễ hội Nghinh Ông Cần Giờ,festival,city,Hồ Chí Minh,0,provisional,https://svhtt.hochiminhcity.gov.vn/tin-chi-tiet/-/chi-tiet/le-hoi-nghinh-ong-huyen-can-gio-thanh-pho-ho-chi-minh-22374-1.html
+2026-09-25,mid_autumn,Tết Trung Thu,festival,national,,0,confirmed,computed via lunarcalendar (15/8 am lich)
+2026-09-26,hcm_nghinh_ong_can_gio,Lễ hội Nghinh Ông Cần Giờ,festival,city,Hồ Chí Minh,0,provisional,https://svhtt.hochiminhcity.gov.vn/tin-chi-tiet/-/chi-tiet/le-hoi-nghinh-ong-huyen-can-gio-thanh-pho-ho-chi-minh-22374-1.html
+2026-09-26,vungtau_nghinh_ong,Lễ hội Nghinh Ông - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,confirmed,https://vungtau.travel/cam-nang/le-hoi
+2026-09-27,hcm_nghinh_ong_can_gio,Lễ hội Nghinh Ông Cần Giờ,festival,city,Hồ Chí Minh,0,provisional,https://svhtt.hochiminhcity.gov.vn/tin-chi-tiet/-/chi-tiet/le-hoi-nghinh-ong-huyen-can-gio-thanh-pho-ho-chi-minh-22374-1.html
+2026-09-27,vungtau_nghinh_ong,Lễ hội Nghinh Ông - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,confirmed,https://vungtau.travel/cam-nang/le-hoi
+2026-09-28,vungtau_nghinh_ong,Lễ hội Nghinh Ông - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,confirmed,https://vungtau.travel/cam-nang/le-hoi
+2026-10-01,hanoi_book_fair,Hội Sách Hà Nội lần thứ XI,major_event,city,Hà Nội,0,confirmed,https://hanoi.gov.vn/infographics/hoi-sach-ha-noi-lan-thu-xi-nam-2026-4260223103039577.htm
+2026-10-02,hanoi_book_fair,Hội Sách Hà Nội lần thứ XI,major_event,city,Hà Nội,0,confirmed,https://hanoi.gov.vn/infographics/hoi-sach-ha-noi-lan-thu-xi-nam-2026-4260223103039577.htm
+2026-10-03,hanoi_book_fair,Hội Sách Hà Nội lần thứ XI,major_event,city,Hà Nội,0,confirmed,https://hanoi.gov.vn/infographics/hoi-sach-ha-noi-lan-thu-xi-nam-2026-4260223103039577.htm
+2026-10-04,hanoi_book_fair,Hội Sách Hà Nội lần thứ XI,major_event,city,Hà Nội,0,confirmed,https://hanoi.gov.vn/infographics/hoi-sach-ha-noi-lan-thu-xi-nam-2026-4260223103039577.htm
+2026-10-04,hanoi_techcombank_marathon,Techcombank Hanoi International Marathon,major_event,city,Hà Nội,0,confirmed,https://worldsmarathons.com/marathon/hanoi-marathon
+2026-10-07,phu_quoc_nguyen_trung_truc,Lễ hội Đền thờ Nguyễn Trung Trực,festival,city,Phú Quốc,0,confirmed,https://phuquoctrip.com/vi/blog/le-hoi-dinh-than-nguyen-trung-truc-o-phu-quoc-dau-an-van-hoa-linh-thieng-dao-ngoc.html
+2026-10-08,phu_quoc_nguyen_trung_truc,Lễ hội Đền thờ Nguyễn Trung Trực,festival,city,Phú Quốc,0,confirmed,https://phuquoctrip.com/vi/blog/le-hoi-dinh-than-nguyen-trung-truc-o-phu-quoc-dau-an-van-hoa-linh-thieng-dao-ngoc.html
+2026-10-09,phu_quoc_nguyen_trung_truc,Lễ hội Đền thờ Nguyễn Trung Trực,festival,city,Phú Quốc,0,confirmed,https://phuquoctrip.com/vi/blog/le-hoi-dinh-than-nguyen-trung-truc-o-phu-quoc-dau-an-van-hoa-linh-thieng-dao-ngoc.html
+2026-10-10,hanoi_thang_long_ngu_yen,Vở diễn Thăng Long Ngự Yến,major_event,city,Hà Nội,0,confirmed,https://baomoi.com/festival-thang-long-ha-noi-2026-se-to-chuc-vao-thang-9-c55093688.epi
+2026-10-17,vungtau_trung_cuu,Lễ hội Trùng Cửu - Nhà Lớn Long Sơn,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2026-10-18,vungtau_trung_cuu,Lễ hội Trùng Cửu - Nhà Lớn Long Sơn,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2026-11-01,phu_quoc_symphony_of_sea,Symphony of the Sea mùa 2 (khai màn),major_event,city,Phú Quốc,0,confirmed,https://sunworld.vn/hon-thom/tin-tuc-sunworld/nam-dao-phu-quoc-cuoi-nam-san-khau-moi-cua-le-hoi-va-trinh-dien-toan-cau-7762
+2026-11-20,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-11-21,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-11-21,hanoi_vietnam_culture_day,Ngày Văn hóa Việt Nam tại Hà Nội,festival,city,Hà Nội,0,confirmed,https://sovhtt.hanoi.gov.vn/ha-noi-se-to-chuc-ngay-van-hoa-viet-nam-tai-ha-noi-nam-2026-voi-nhieu-hoat-dong-dac-sac/
+2026-11-22,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-11-22,hanoi_vietnam_culture_day,Ngày Văn hóa Việt Nam tại Hà Nội,festival,city,Hà Nội,0,confirmed,https://sovhtt.hanoi.gov.vn/ha-noi-se-to-chuc-ngay-van-hoa-viet-nam-tai-ha-noi-nam-2026-voi-nhieu-hoat-dong-dac-sac/
+2026-11-23,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-11-23,hanoi_vietnam_culture_day,Ngày Văn hóa Việt Nam tại Hà Nội,festival,city,Hà Nội,0,confirmed,https://sovhtt.hanoi.gov.vn/ha-noi-se-to-chuc-ngay-van-hoa-viet-nam-tai-ha-noi-nam-2026-voi-nhieu-hoat-dong-dac-sac/
+2026-11-23,hcm_heritage_festival,Heritage Festival - Ngày Di sản Văn hoá Việt Nam,festival,city,Hồ Chí Minh,0,confirmed,https://baomoi.com/tp-ho-chi-minh-chuoi-su-kien-chao-mung-ngay-van-hoa-viet-nam-c55787739.epi
+2026-11-23,phu_quoc_dinh_cau_festival,Lễ hội Dinh Cậu Phú Quốc,festival,city,Phú Quốc,0,provisional,https://dulich.phuquoc.gov.vn/vi/detailnews/?id=44
+2026-11-24,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-11-24,hanoi_vietnam_culture_day,Ngày Văn hóa Việt Nam tại Hà Nội,festival,city,Hà Nội,0,confirmed,https://sovhtt.hanoi.gov.vn/ha-noi-se-to-chuc-ngay-van-hoa-viet-nam-tai-ha-noi-nam-2026-voi-nhieu-hoat-dong-dac-sac/
+2026-11-24,hcm_heritage_festival,Heritage Festival - Ngày Di sản Văn hoá Việt Nam,festival,city,Hồ Chí Minh,0,confirmed,https://baomoi.com/tp-ho-chi-minh-chuoi-su-kien-chao-mung-ngay-van-hoa-viet-nam-c55787739.epi
+2026-11-24,phu_quoc_dinh_cau_festival,Lễ hội Dinh Cậu Phú Quốc,festival,city,Phú Quốc,0,provisional,https://dulich.phuquoc.gov.vn/vi/detailnews/?id=44
+2026-11-24,vungtau_mieu_ba_ngu_hanh,Lễ hội Miếu Bà Ngũ Hành - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2026-11-25,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-11-25,vungtau_mieu_ba_ngu_hanh,Lễ hội Miếu Bà Ngũ Hành - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2026-11-26,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-11-26,vungtau_mieu_ba_ngu_hanh,Lễ hội Miếu Bà Ngũ Hành - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2026-11-27,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-11-28,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-11-29,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-11-30,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-12-01,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-12-02,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-12-03,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-12-04,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-12-04,hcm_tourism_week,Tuần lễ Du lịch TP. Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://tcdulichtphcm.vn/chuyen-hay/tphcm-tang-toc-chuoi-su-kien-2026-day-lich-le-hoi-va-hoat-dong-van-hoa-c17a111633.html
+2026-12-05,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-12-05,hcm_tourism_week,Tuần lễ Du lịch TP. Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://tcdulichtphcm.vn/chuyen-hay/tphcm-tang-toc-chuoi-su-kien-2026-day-lich-le-hoi-va-hoat-dong-van-hoa-c17a111633.html
+2026-12-06,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-12-06,hcm_tourism_week,Tuần lễ Du lịch TP. Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://tcdulichtphcm.vn/chuyen-hay/tphcm-tang-toc-chuoi-su-kien-2026-day-lich-le-hoi-va-hoat-dong-van-hoa-c17a111633.html
+2026-12-07,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-12-07,hcm_tourism_week,Tuần lễ Du lịch TP. Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://tcdulichtphcm.vn/chuyen-hay/tphcm-tang-toc-chuoi-su-kien-2026-day-lich-le-hoi-va-hoat-dong-van-hoa-c17a111633.html
+2026-12-08,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-12-08,hcm_tourism_week,Tuần lễ Du lịch TP. Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://tcdulichtphcm.vn/chuyen-hay/tphcm-tang-toc-chuoi-su-kien-2026-day-lich-le-hoi-va-hoat-dong-van-hoa-c17a111633.html
+2026-12-09,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-12-09,hcm_tourism_week,Tuần lễ Du lịch TP. Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://tcdulichtphcm.vn/chuyen-hay/tphcm-tang-toc-chuoi-su-kien-2026-day-lich-le-hoi-va-hoat-dong-van-hoa-c17a111633.html
+2026-12-10,hanoi_creative_design_festival,Lễ hội Thiết kế Sáng tạo Hà Nội,festival,city,Hà Nội,0,confirmed,https://vietnamnet.vn/le-hoi-thiet-ke-sang-tao-ha-noi-2026-keo-dai-ca-nam-2471366.html
+2026-12-10,hcm_tourism_week,Tuần lễ Du lịch TP. Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://tcdulichtphcm.vn/chuyen-hay/tphcm-tang-toc-chuoi-su-kien-2026-day-lich-le-hoi-va-hoat-dong-van-hoa-c17a111633.html
+2026-12-11,hcm_tourism_week,Tuần lễ Du lịch TP. Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://tcdulichtphcm.vn/chuyen-hay/tphcm-tang-toc-chuoi-su-kien-2026-day-lich-le-hoi-va-hoat-dong-van-hoa-c17a111633.html
+2026-12-12,hcm_tourism_week,Tuần lễ Du lịch TP. Hồ Chí Minh,festival,city,Hồ Chí Minh,0,confirmed,https://tcdulichtphcm.vn/chuyen-hay/tphcm-tang-toc-chuoi-su-kien-2026-day-lich-le-hoi-va-hoat-dong-van-hoa-c17a111633.html
+2026-12-19,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-20,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-21,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-22,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-23,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-24,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-25,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-26,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-27,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-28,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-29,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-30,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2026-12-31,dalat_flower_festival,Festival Hoa Đà Lạt lần thứ XI (giai đoạn trọng tâm),festival,city,Đà Lạt,0,confirmed,https://vovworld.vn/vi-VN/xa-hoi-doi-song/festival-hoa-da-lat-2026-co-36-chuong-trinh-hoat-dong-2443453.vov5
+2027-01-01,new_year,Tết Dương lịch,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2027-02-05,tet,Tết Nguyên đán - 29 tháng Chạp,public_holiday,national,,1,provisional,https://www.timeanddate.com/holidays/vietnam/tet-new-year
+2027-02-06,tet,Tết Nguyên đán - Mùng 1,public_holiday,national,,1,provisional,https://www.timeanddate.com/holidays/vietnam/tet-new-year
+2027-02-07,tet,Tết Nguyên đán - Mùng 2,public_holiday,national,,1,provisional,https://www.timeanddate.com/holidays/vietnam/tet-new-year
+2027-02-08,tet,Tết Nguyên đán - Mùng 3,public_holiday,national,,1,provisional,https://www.timeanddate.com/holidays/vietnam/tet-new-year
+2027-02-09,tet,Tết Nguyên đán - Mùng 4,public_holiday,national,,1,provisional,https://www.timeanddate.com/holidays/vietnam/tet-new-year
+2027-02-11,hanoi_giong_soc,Hội Gióng đền Sóc,festival,city,Hà Nội,0,provisional,https://hanoi.gov.vn/tin-dia-phuong/khai-hoi-giong-den-soc-nam-2026-4260222120209143.htm
+2027-02-12,hanoi_giong_soc,Hội Gióng đền Sóc,festival,city,Hà Nội,0,provisional,https://hanoi.gov.vn/tin-dia-phuong/khai-hoi-giong-den-soc-nam-2026-4260222120209143.htm
+2027-02-13,hanoi_giong_soc,Hội Gióng đền Sóc,festival,city,Hà Nội,0,provisional,https://hanoi.gov.vn/tin-dia-phuong/khai-hoi-giong-den-soc-nam-2026-4260222120209143.htm
+2027-02-15,phu_quoc_dinh_than_thang1,Lễ hội Đình Thần Dương Đông (10-11/1 âm lịch),festival,city,Phú Quốc,0,provisional,https://vinwonders.com/vi/wonderpedia/news/le-hoi-o-phu-quoc-nhung-su-kien-dac-sac-va-lon-nhat/
+2027-02-16,phu_quoc_dinh_than_thang1,Lễ hội Đình Thần Dương Đông (10-11/1 âm lịch),festival,city,Phú Quốc,0,provisional,https://vinwonders.com/vi/wonderpedia/news/le-hoi-o-phu-quoc-nhung-su-kien-dac-sac-va-lon-nhat/
+2027-02-23,phu_quoc_dinh_ba_ong_lang,Lễ hội Dinh Bà Ông Lang,festival,city,Phú Quốc,0,provisional,https://dulich.phuquoc.gov.vn/vi/dinhbaonglang
+2027-02-24,phu_quoc_dinh_ba_ong_lang,Lễ hội Dinh Bà Ông Lang,festival,city,Phú Quốc,0,provisional,https://dulich.phuquoc.gov.vn/vi/dinhbaonglang
+2027-03-17,vungtau_dinh_co,Lễ hội Dinh Cô,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2027-03-18,vungtau_dinh_co,Lễ hội Dinh Cô,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2027-03-19,vungtau_dinh_co,Lễ hội Dinh Cô,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2027-03-22,phu_quoc_lang_ong_nam_hai,Lễ hội Lăng Ông Nam Hải,festival,city,Phú Quốc,0,provisional,https://sunparadiseland.com/SunParadiseLandPhuQuoc/tin-tuc/nhung-dieu-du-khach-nen-biet-ve-le-hoi-lang-ong-nam-hai-19949
+2027-04-16,hung_kings,Giỗ Tổ Hùng Vương - 10/3 âm lịch,public_holiday,national,,0,confirmed,https://ngay.kabala.vn/event/Gi%E1%BB%97%20T%E1%BB%95%20H%C3%B9ng%20V%C6%B0%C6%A1ng-10-3-lich-am.html
+2027-04-16,phu_quoc_vtv_marathon,VTV Phú Quốc Marathon (10/3 âm lịch),major_event,city,Phú Quốc,0,provisional,https://nhandan.vn/vtv-lan-dau-to-chuc-giai-chay-marathon-tai-phu-quoc-post864250.html
+2027-04-30,reunification_day,Ngày Giải phóng miền Nam thống nhất đất nước,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2027-05-01,labour_day,Ngày Quốc tế Lao động,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2027-08-16,phu_quoc_dinh_than_thang7,Lễ hội Đình Thần Dương Đông (15/7 âm lịch),festival,city,Phú Quốc,0,provisional,https://vinwonders.com/vi/wonderpedia/news/le-hoi-o-phu-quoc-nhung-su-kien-dac-sac-va-lon-nhat/
+2027-09-01,national_day,Quốc khánh - ngày liền kề,public_holiday,national,,0,provisional,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2027-09-02,national_day,Quốc khánh,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2027-09-15,hcm_nghinh_ong_can_gio,Lễ hội Nghinh Ông Cần Giờ,festival,city,Hồ Chí Minh,0,provisional,https://svhtt.hochiminhcity.gov.vn/tin-chi-tiet/-/chi-tiet/le-hoi-nghinh-ong-huyen-can-gio-thanh-pho-ho-chi-minh-22374-1.html
+2027-09-15,mid_autumn,Tết Trung Thu,festival,national,,0,provisional,computed via lunarcalendar (15/8 am lich)
+2027-09-16,hcm_nghinh_ong_can_gio,Lễ hội Nghinh Ông Cần Giờ,festival,city,Hồ Chí Minh,0,provisional,https://svhtt.hochiminhcity.gov.vn/tin-chi-tiet/-/chi-tiet/le-hoi-nghinh-ong-huyen-can-gio-thanh-pho-ho-chi-minh-22374-1.html
+2027-09-16,vungtau_nghinh_ong,Lễ hội Nghinh Ông - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2027-09-17,hcm_nghinh_ong_can_gio,Lễ hội Nghinh Ông Cần Giờ,festival,city,Hồ Chí Minh,0,provisional,https://svhtt.hochiminhcity.gov.vn/tin-chi-tiet/-/chi-tiet/le-hoi-nghinh-ong-huyen-can-gio-thanh-pho-ho-chi-minh-22374-1.html
+2027-09-17,vungtau_nghinh_ong,Lễ hội Nghinh Ông - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2027-09-18,vungtau_nghinh_ong,Lễ hội Nghinh Ông - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2027-09-27,phu_quoc_nguyen_trung_truc,Lễ hội Đền thờ Nguyễn Trung Trực,festival,city,Phú Quốc,0,provisional,https://phuquoctrip.com/vi/blog/le-hoi-dinh-than-nguyen-trung-truc-o-phu-quoc-dau-an-van-hoa-linh-thieng-dao-ngoc.html
+2027-09-28,phu_quoc_nguyen_trung_truc,Lễ hội Đền thờ Nguyễn Trung Trực,festival,city,Phú Quốc,0,provisional,https://phuquoctrip.com/vi/blog/le-hoi-dinh-than-nguyen-trung-truc-o-phu-quoc-dau-an-van-hoa-linh-thieng-dao-ngoc.html
+2027-09-29,phu_quoc_nguyen_trung_truc,Lễ hội Đền thờ Nguyễn Trung Trực,festival,city,Phú Quốc,0,provisional,https://phuquoctrip.com/vi/blog/le-hoi-dinh-than-nguyen-trung-truc-o-phu-quoc-dau-an-van-hoa-linh-thieng-dao-ngoc.html
+2027-10-07,vungtau_trung_cuu,Lễ hội Trùng Cửu - Nhà Lớn Long Sơn,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2027-10-08,vungtau_trung_cuu,Lễ hội Trùng Cửu - Nhà Lớn Long Sơn,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2027-11-12,phu_quoc_dinh_cau_festival,Lễ hội Dinh Cậu Phú Quốc,festival,city,Phú Quốc,0,provisional,https://dulich.phuquoc.gov.vn/vi/detailnews/?id=44
+2027-11-13,phu_quoc_dinh_cau_festival,Lễ hội Dinh Cậu Phú Quốc,festival,city,Phú Quốc,0,provisional,https://dulich.phuquoc.gov.vn/vi/detailnews/?id=44
+2027-11-13,vungtau_mieu_ba_ngu_hanh,Lễ hội Miếu Bà Ngũ Hành - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2027-11-14,vungtau_mieu_ba_ngu_hanh,Lễ hội Miếu Bà Ngũ Hành - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2027-11-15,vungtau_mieu_ba_ngu_hanh,Lễ hội Miếu Bà Ngũ Hành - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2028-01-01,new_year,Tết Dương lịch,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2028-01-25,tet,Tết Nguyên đán - 29 tháng Chạp,public_holiday,national,,1,provisional,https://www.timeanddate.com/holidays/vietnam/tet-new-year
+2028-01-26,tet,Tết Nguyên đán - Mùng 1,public_holiday,national,,1,provisional,https://www.timeanddate.com/holidays/vietnam/tet-new-year
+2028-01-27,tet,Tết Nguyên đán - Mùng 2,public_holiday,national,,1,provisional,https://www.timeanddate.com/holidays/vietnam/tet-new-year
+2028-01-28,tet,Tết Nguyên đán - Mùng 3,public_holiday,national,,1,provisional,https://www.timeanddate.com/holidays/vietnam/tet-new-year
+2028-01-29,tet,Tết Nguyên đán - Mùng 4,public_holiday,national,,1,provisional,https://www.timeanddate.com/holidays/vietnam/tet-new-year
+2028-02-04,phu_quoc_dinh_than_thang1,Lễ hội Đình Thần Dương Đông (10-11/1 âm lịch),festival,city,Phú Quốc,0,provisional,https://vinwonders.com/vi/wonderpedia/news/le-hoi-o-phu-quoc-nhung-su-kien-dac-sac-va-lon-nhat/
+2028-02-05,phu_quoc_dinh_than_thang1,Lễ hội Đình Thần Dương Đông (10-11/1 âm lịch),festival,city,Phú Quốc,0,provisional,https://vinwonders.com/vi/wonderpedia/news/le-hoi-o-phu-quoc-nhung-su-kien-dac-sac-va-lon-nhat/
+2028-03-05,vungtau_dinh_co,Lễ hội Dinh Cô,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2028-03-06,vungtau_dinh_co,Lễ hội Dinh Cô,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2028-03-07,vungtau_dinh_co,Lễ hội Dinh Cô,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2028-04-04,hung_kings,Giỗ Tổ Hùng Vương - 10/3 âm lịch,public_holiday,national,,0,confirmed,https://ngay.kabala.vn/event/Gi%E1%BB%97%20T%E1%BB%95%20H%C3%B9ng%20V%C6%B0%C6%A1ng-10-3-lich-am.html
+2028-04-04,phu_quoc_vtv_marathon,VTV Phú Quốc Marathon (10/3 âm lịch),major_event,city,Phú Quốc,0,provisional,https://nhandan.vn/vtv-lan-dau-to-chuc-giai-chay-marathon-tai-phu-quoc-post864250.html
+2028-04-30,reunification_day,Ngày Giải phóng miền Nam thống nhất đất nước,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2028-05-01,labour_day,Ngày Quốc tế Lao động,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2028-09-01,national_day,Quốc khánh - ngày liền kề,public_holiday,national,,0,provisional,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2028-09-02,national_day,Quốc khánh,public_holiday,national,,0,confirmed,https://vanban.chinhphu.vn/?classid=1&docid=198540&pageid=27160&typegroupid=3
+2028-09-03,phu_quoc_dinh_than_thang7,Lễ hội Đình Thần Dương Đông (15/7 âm lịch),festival,city,Phú Quốc,0,provisional,https://vinwonders.com/vi/wonderpedia/news/le-hoi-o-phu-quoc-nhung-su-kien-dac-sac-va-lon-nhat/
+2028-10-03,mid_autumn,Tết Trung Thu,festival,national,,0,provisional,computed via lunarcalendar (15/8 am lich)
+2028-10-04,vungtau_nghinh_ong,Lễ hội Nghinh Ông - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2028-10-05,vungtau_nghinh_ong,Lễ hội Nghinh Ông - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2028-10-06,vungtau_nghinh_ong,Lễ hội Nghinh Ông - Đình Thần Thắng Tam,festival,city,Vũng Tàu,0,provisional,https://vungtau.travel/cam-nang/le-hoi
+2028-10-15,phu_quoc_nguyen_trung_truc,Lễ hội Đền thờ Nguyễn Trung Trực,festival,city,Phú Quốc,0,provisional,https://phuquoctrip.com/vi/blog/le-hoi-dinh-than-nguyen-trung-truc-o-phu-quoc-dau-an-van-hoa-linh-thieng-dao-ngoc.html
+2028-10-16,phu_quoc_nguyen_trung_truc,Lễ hội Đền thờ Nguyễn Trung Trực,festival,city,Phú Quốc,0,provisional,https://phuquoctrip.com/vi/blog/le-hoi-dinh-than-nguyen-trung-truc-o-phu-quoc-dau-an-van-hoa-linh-thieng-dao-ngoc.html
+2028-10-17,phu_quoc_nguyen_trung_truc,Lễ hội Đền thờ Nguyễn Trung Trực,festival,city,Phú Quốc,0,provisional,https://phuquoctrip.com/vi/blog/le-hoi-dinh-than-nguyen-trung-truc-o-phu-quoc-dau-an-van-hoa-linh-thieng-dao-ngoc.html
+2028-11-30,phu_quoc_dinh_cau_festival,Lễ hội Dinh Cậu Phú Quốc,festival,city,Phú Quốc,0,provisional,https://dulich.phuquoc.gov.vn/vi/detailnews/?id=44
+2028-12-01,phu_quoc_dinh_cau_festival,Lễ hội Dinh Cậu Phú Quốc,festival,city,Phú Quốc,0,provisional,https://dulich.phuquoc.gov.vn/vi/detailnews/?id=44

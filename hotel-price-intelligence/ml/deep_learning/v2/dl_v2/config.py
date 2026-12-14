@@ -25,7 +25,7 @@ LOCKED: dict[str, Any] = {
     "horizons.research": [],
     "dataset_pin.dataset_version": "ds_20261201_off2",
     "dataset_pin.content_sha256": "073c7de7eee94721afddbf2b5aaf80aa60899dece34f7904ec20b738220b9394",
-    "dataset_pin.output_checksums_sha256": "04f3f63c1e40b9a06d3ca56ec63e6bae2694902215cafa8780d31a50ba2e4bd0",
+    "dataset_pin.output_checksums_sha256": "7beeeab71bce8d705636142008dafdca652a9d5d88a70d60bb5f0848c692ef83",
     "dataset_pin.file_count": 22,
     "static_matrix.1": {"ratio_block": False, "expected_static_dim": 80},
     "static_matrix.3": {"ratio_block": True, "expected_static_dim": 92},

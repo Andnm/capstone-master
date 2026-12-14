@@ -1,0 +1,57 @@
+\chapter{Collection Environments and Throughput}
+\label{app:collection}
+
+Table~\ref{tab:app-schedule} gives the coverage of planned readings by the calendar that scheduled them, and Table~\ref{tab:app-environment} the completed sessions by the environment that ran them, for the environments of Table~\ref{tab:environments} on page~\pageref{tab:environments}. Coverage counts a planned reading with its calendar even when another computer ran it. The session table counts a session with the computer that ran it and leaves out one failed session and two sessions whose computer was not recorded. The time of a session runs from its start to its end, and each rate is computed per session before the median or quartile is taken. On 76 collection days, sessions of all three environments were running at the same time. A 240-second sample on the server on 13~November found that its host withheld on average 21\% of the virtual processor time.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Coverage of planned readings by collection calendar}
+\label{tab:app-schedule}
+\begin{tabular}{lrrrrr}
+\toprule
+Calendar & Planned & With a status & With a price & Technical errors & Not made \\
+\midrule
+Core, primary computer & 446{,}232 & 437{,}934 (98.14\%) & 373{,}076 (83.61\%) & 8{,}298 & 0 \\
+Second computer & 319{,}320 & 297{,}500 (93.17\%) & 253{,}484 (79.38\%) & 6{,}613 & 15{,}207 \\
+Server & 175{,}280 & 161{,}656 (92.23\%) & 136{,}153 (77.68\%) & 3{,}345 & 10{,}279 \\
+\midrule
+All & 940{,}832 & 897{,}090 (95.35\%) & 762{,}713 (81.07\%) & 18{,}256 & 25{,}486 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Completed sessions by the environment that ran them}
+\label{tab:app-environment}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+Measure & Primary computer & Second computer & Server \\
+\midrule
+Collection days with a completed session & 105 & 84 & 91 \\
+Completed sessions & 111 & 84 & 91 \\
+Check-in dates per property (sessions) & 12 (105); 5 (6) & 10 (82); 12 (1); 7 (1) & 5 (91) \\
+Readings & 456{,}852 & 297{,}018 & 161{,}120 \\
+\quad with a price & 381{,}378 & 247{,}268 & 134{,}017 \\
+\quad sold out & 51{,}596 & 31{,}835 & 18{,}780 \\
+\quad cannot be booked & 15{,}200 & 11{,}373 & 5{,}329 \\
+\quad technical error & 8{,}678 & 6{,}542 & 2{,}994 \\
+Share of readings with a price & 83.48\% & 83.25\% & 83.18\% \\
+Stored observation records & 3{,}431{,}429 & 2{,}275{,}815 & 1{,}232{,}014 \\
+Median readings per session & 4{,}248 & 3{,}540 & 1{,}770 \\
+\midrule
+Hours per session, median & 14.74 & 18.26 & 16.59 \\
+\quad lower and upper quartile & 13.74, 16.08 & 16.92, 19.34 & 15.66, 21.05 \\
+\quad 90th percentile & 18.81 & 22.76 & 22.61 \\
+Readings per hour, median & 286.2 & 193.9 & 106.7 \\
+\quad lower and upper quartile & 264.9, 305.7 & 183.6, 208.9 & 84.1, 113.1 \\
+Priced readings per hour, median & 237.6 & 164.9 & 89.3 \\
+Observation records per hour, median & 2{,}124.6 & 1{,}512.5 & 809.7 \\
+Sessions that ended on a later calendar day & 2 & 8 & 7 \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}

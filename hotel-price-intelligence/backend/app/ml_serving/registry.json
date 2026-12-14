@@ -4,65 +4,65 @@
   "codeDependencies": [
     {
       "path": "hotel-price-intelligence/ml/regression/training/__init__.py",
-      "sha256": "9ca810b7690f9fe2809510d46bc125d38a9df3855dc150fdb8a44cc2c1a4814b"
+      "sha256": "5eb225769dd942b1445e49d56b9be0c467ef5720d9ae025593c9a0547b2d4c4a"
     },
     {
       "path": "hotel-price-intelligence/ml/regression/training/config.py",
-      "sha256": "0f034197cc8b7f25ad96fecbc8eee7a72a171ff20fe1c8f47ec51a740c7acdf2"
+      "sha256": "06a1ac05331c72486e7913f5f30d5f52dd0d2db9b83c33dd02d845741eb0f9dd"
     },
     {
       "path": "hotel-price-intelligence/ml/regression/training/encoder.py",
-      "sha256": "8b1c37890b217633ba2082289df07fea9cea0cbf8c68c302e23c05d6f3aebfcf"
+      "sha256": "683421261a9fbf34f63fe2a5a310e501b2295e376f96cd5e6abc4a850a4b0e1f"
     },
     {
       "path": "hotel-price-intelligence/ml/regression/training/schema.py",
-      "sha256": "7f0e7dc7f84256f872367e043ab391e61cd3479aae182f4922bc4f27350ce590"
+      "sha256": "9ff74aad789fdb99342bfbcfb787f8e1464de52c192e25db761759f0840470f0"
     },
     {
       "path": "hotel-price-intelligence/ml/regression/training/v3_bundle.py",
-      "sha256": "4f00a7e732945e175424201f3efd4ba65f582e2ab7c094d7e7f5f02dad4a1624"
+      "sha256": "236d15773d11e722681c7e40b7c4a2bd2b3386781058452d68aeb41730f05ff3"
     },
     {
       "path": "hotel-price-intelligence/ml/regression/training/v3_contract.py",
-      "sha256": "224c653c2bc282bbc98df9d4993877978d95455eea6f6d2fc432628c19cd0c62"
+      "sha256": "9a5e422f29344fbeea479b71e1e2fe84effc4d098637337c89bd09ab08d5bb55"
     },
     {
       "path": "hotel-price-intelligence/ml/shared/dataset_builder/__init__.py",
-      "sha256": "71eac73ef024496b7a7143eecc021d6960d962b104eb79a7c5c05aa612ef3588"
+      "sha256": "7ab6f9d7a5667c3d77aafdc35ca47dbf02eeadb81771fc143afb43044b030bb8"
     },
     {
       "path": "hotel-price-intelligence/ml/shared/dataset_builder/feature_spec.py",
-      "sha256": "0605a93c940b52443bd44b512e231e88fb1800a813eb68596503e2f7e0f76872"
+      "sha256": "e1f482dbb7518ede8efc7502edce0daf616d523a843d83c28903f074a1835c1d"
     }
   ],
   "classificationCodeDependencies": [
     {
       "path": "hotel-price-intelligence/ml/classification/v1/cls_training/__init__.py",
-      "sha256": "60b16be65cb2099fad293f52360c05dd75be83e7f9dfc6e4f756708e8fc6d98b"
+      "sha256": "e1440b27873d01249f9df510c7122f5c1574c9e9930ae4c27fb7e1b185bcda4e"
     },
     {
       "path": "hotel-price-intelligence/ml/classification/v1/cls_training/features.py",
-      "sha256": "51a27e6c67ecc893415e98b7767d3ddb0800526fbcb2ee91437917cb7121f0e1"
+      "sha256": "deb5af6bca81ea7f0e954a6f681ca6a5007b33b37183dbda077e81344c5609b5"
     },
     {
       "path": "hotel-price-intelligence/ml/classification/v1/cls_training/upstream/__init__.py",
-      "sha256": "db39be99591b974e5960259ab855145f999ce2cd3aa47adc226db38693aa7708"
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "path": "hotel-price-intelligence/ml/classification/v1/cls_training/upstream/encoder.py",
-      "sha256": "d2efde25067ede8ed2298c43c8c6daa5e67c3013a56b44a5d46229f6c783179b"
+      "sha256": "349451e3387ed6cee6cd102fd6ef726beeac95d7752c6c78b8b71762531d147f"
     },
     {
       "path": "hotel-price-intelligence/ml/classification/v1/cls_training/upstream/feature_spec.py",
-      "sha256": "deedfa6b06a0b4f33d6f42a145ea6cb6d95ef21ce363d636500f002cad4202f1"
+      "sha256": "6b055c7893ed77a078c59f741f6658384b8667b3d27dcda7f8dfa74771573ea1"
     },
     {
       "path": "hotel-price-intelligence/ml/classification/v1/cls_training/upstream/ratio.py",
-      "sha256": "8c4e19861c36fa6f5c803c0cc9626d2d50948e6b03da89b50cd920a90f307490"
+      "sha256": "1521af0287ea3f754ca92fdb96e24ad36e0e71df005bc0c5bdca362ff338ceac"
     },
     {
       "path": "hotel-price-intelligence/ml/classification/v1/cls_training/upstream/schema.py",
-      "sha256": "46555538ea7406602cea2a0d61d136c12988f62d681dcaa7a0d01b0037d9a1ff"
+      "sha256": "b22eab6cb245f9f6c9dcdb1bb466a0ea6bc360f03066404fd078f5d37a4e37ad"
     }
   ],
   "extraLibs": [
@@ -147,7 +147,7 @@
       "compatibility": {
         "status": "dev_compatibility_empirically_checked",
         "toleranceVnd": 0.01,
-        "evidence": "full replay trên toàn bộ hàng validation+test đã lưu (builder chạy lại mỗi lần build, số đo nằm trong manifest snapshot); notes m01 + reviewer 02/06 (max|Δ|~1e-8 VND, 0 hàng > 0,01 VND)"
+        "evidence": "full replay trên toàn bộ hàng validation+test đã lưu (builder chạy lại mỗi lần build, số đo nằm trong manifest snapshot); replay measurements recorded in the snapshot manifest"
       },
       "predictions": {
         "path": "hotel-price-intelligence/ml/regression/models/train_v3_nf/ds_20261010_nf1/run_20261010_152240/h1_predictions_v3.parquet",
@@ -196,7 +196,7 @@
       "compatibility": {
         "status": "dev_compatibility_empirically_checked",
         "toleranceVnd": 0.01,
-        "evidence": "full replay trên toàn bộ hàng validation+test đã lưu (builder chạy lại mỗi lần build, số đo nằm trong manifest snapshot); notes m01 + reviewer 02/06 (max|Δ|~1e-8 VND, 0 hàng > 0,01 VND)"
+        "evidence": "full replay trên toàn bộ hàng validation+test đã lưu (builder chạy lại mỗi lần build, số đo nằm trong manifest snapshot); replay measurements recorded in the snapshot manifest"
       },
       "predictions": {
         "path": "hotel-price-intelligence/ml/regression/models/train_v3_nf/ds_20261010_nf3/run_20261010_152421/h3_predictions_v3.parquet",
@@ -265,7 +265,7 @@
         "toleranceProbability": 1e-06,
         "loadMode": "booster_model_section_only",
         "reason": "bundle huấn luyện trên Linux/GPU; xgboost Windows không nạp được buffer đầy đủ của Booster do rng_state (thập phân libstdc++ vs thập lục phân MSVC) nên chỉ nạp khối Model (xgb_compat)",
-        "evidence": "full replay mỗi lần build (số đo nằm trong manifest snapshot); notes artifacts/measurements/m06_classifier_probe_result.json (h1: 41479 hàng validation+test, max|Δp|=1.19e-07 <= 1e-06, 0 hàng lệch lớp)"
+        "evidence": "full replay mỗi lần build (số đo nằm trong manifest snapshot); replay measurements recorded in the snapshot manifest"
       }
     },
     {
@@ -324,7 +324,7 @@
         "toleranceProbability": 1e-06,
         "loadMode": "booster_model_section_only",
         "reason": "bundle huấn luyện trên Linux/GPU; xgboost Windows không nạp được buffer đầy đủ của Booster do rng_state (thập phân libstdc++ vs thập lục phân MSVC) nên chỉ nạp khối Model (xgb_compat)",
-        "evidence": "full replay mỗi lần build (số đo nằm trong manifest snapshot); notes artifacts/measurements/m06_classifier_probe_result.json (h3: 21653 hàng validation+test, max|Δp|=1.19e-07 <= 1e-06, 0 hàng lệch lớp)"
+        "evidence": "full replay mỗi lần build (số đo nằm trong manifest snapshot); replay measurements recorded in the snapshot manifest"
       }
     }
   ]

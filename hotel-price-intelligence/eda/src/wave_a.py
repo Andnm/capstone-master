@@ -22,7 +22,6 @@ import scipy
 import seaborn
 
 import artifacts
-import contracts
 import coverage_matrix
 import db
 import holidays
@@ -85,12 +84,6 @@ _PLAIN_METRICS: tuple[str, ...] = (
     "duplicate_series_groups", "duplicate_series_observation_totals",
     "wave_b_dataset_version_readiness",
 )
-_SPECIAL_METRICS: tuple[str, ...] = (
-    "preflight_core_counts", "preflight_non_terminal_runs_items", "collision_item_pairs", "item_identity_actual_raw",
-    "protocol_continuity_actual",
-    "price_distribution_by_calendar_flags_main",
-)
-COLLECTED_METRIC_IDS: frozenset[str] = frozenset(_PLAIN_METRICS) | frozenset(_SPECIAL_METRICS) | frozenset(queries.QUALITY_SCALAR_IDS)
 
 
 def collect_wave_a_data(
@@ -500,7 +493,7 @@ def build_quality_findings(data: dict[str, Any]) -> "pd.DataFrame":
     add("price_non_positive", severity="high" if p["n_violations"] else "info", scope="RAW", grain="observation",
        count=p["n_violations"], denominator=p["n_total"],
        sample_keys=_samples("price_non_positive", p["n_violations"]),
-       likely_cause="Parser ghi gia <=0 tren observation khong sold-out (khong duoc phep - muc 4.5 the project rules).",
+       likely_cause="Parser ghi gia <=0 tren observation khong sold-out (khong duoc phep - muc 4.5 tai lieu thiet ke).",
        action="Neu >0: dieu tra record_id cu the, kiem tra selector/parser tai thoi diem crawl.")
 
     c = m["quality_checkout_not_after_checkin"].iloc[0]
@@ -529,7 +522,7 @@ def build_quality_findings(data: dict[str, Any]) -> "pd.DataFrame":
     add("city_outside_scope", severity="medium" if city["n_violations"] else "info", scope="RAW", grain="hotel",
        count=city["n_violations"], denominator=city["n_total"],
        sample_keys=_samples("city_outside_scope", city["n_violations"]),
-       likely_cause="hotels.city ngoai 5 thanh pho scope (the project rules) - co the do merge_policy hoac cohort sai.",
+       likely_cause="hotels.city ngoai 5 thanh pho scope (tai lieu thiet ke muc 2) - co the do merge_policy hoac cohort sai.",
        action="Neu >0: liet ke hotel_id, doi chieu cohort manifest.")
 
     _add_null_taxonomy_findings(add, data)
@@ -577,7 +570,7 @@ def build_quality_findings(data: dict[str, Any]) -> "pd.DataFrame":
     add("price_total_per_night_inconsistent", severity="medium" if tpn["n_violations"] else "info",
        scope="RAW", grain="observation", count=tpn["n_violations"], denominator=tpn["n_total"],
        sample_keys=_samples("price_total_per_night_inconsistent", tpn["n_violations"]),
-       likely_cause="price_total phai LUON = price_per_night (the project rules: chi cao 1 dem/toi da 1 dem).",
+       likely_cause="price_total phai LUON = price_per_night (tai lieu thiet ke muc 4.3: chi cao 1 dem/toi da 1 dem).",
        action="Neu >0: kiem tra parser co vo tinh tinh price_total theo so dem khac 1 hay khong.")
 
     outliers = m["price_outlier_summary_by_hotel_main"]
@@ -593,7 +586,7 @@ def build_quality_findings(data: dict[str, Any]) -> "pd.DataFrame":
        ] if n_outliers else [],
        likely_cause=f"Gia lech >= {queries.OUTLIER_MAD_MULTIPLIER:g} robust-sigma (MAD) khoi median cua CHINH hotel (hotel >= "
                     f"{queries.OUTLIER_MIN_HOTEL_OBSERVATIONS} observation). Co the la phong cao cap/villa hop le trong cung hotel, HOAC gia bat "
-                    "thuong that (xem anomaly registry v2, the project rules) - rule nay CHI FLAG, khong ket luan.",
+                    "thuong that (xem anomaly registry v2, tai lieu thiet ke muc 4.5) - rule nay CHI FLAG, khong ket luan.",
        action="Khong xoa observation nao. Doi chieu sample_keys voi anomaly registry truoc khi coi la loi; day khong phai co is_anomaly.")
 
     unattributed_df = data["protocol_unattributed_errors"]
@@ -642,9 +635,6 @@ def build_quality_findings(data: dict[str, Any]) -> "pd.DataFrame":
     return pd.DataFrame(rows)
 
 
-_ROOT_LEVEL_TABLES = frozenset(name for name, spec in publication.PUBLISHED_TABLES.items() if spec.root_level)
-
-
 def _price_sensitivity_summary(sensitivity: "pd.DataFrame") -> "pd.DataFrame":
     columns = ["aggregation", "n_units", "min_value", "p1", "p5", "p50", "p75", "p95", "p99", "max_value", "mean_value"]
     rows = []
@@ -681,10 +671,6 @@ def _cohort_attrition(data: dict[str, Any]) -> "pd.DataFrame":
     table = metrics.cohort_attrition_table(data["cohort_history_versions"])
     keep = ["cohort_version", "effective_from_crawl_date", "size", "size_change", "change_type", "members_sha256"]
     return table[[c for c in keep if c in table.columns]]
-
-
-def _availability(data: dict[str, Any], metric_id: str) -> "pd.DataFrame":
-    return metrics.item_status_rates(data["m"][metric_id])
 
 
 def _effective_items(data: dict[str, Any]) -> "pd.DataFrame":

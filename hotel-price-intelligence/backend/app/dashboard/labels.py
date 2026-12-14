@@ -1,10 +1,8 @@
-# Fixed message templates, number rendering and banned-phrase scan for dashboard text
+# Fixed message templates and number rendering for dashboard text
 from __future__ import annotations
 
-import hashlib
 import re
 import unicodedata
-from typing import Mapping
 
 TEMPLATES: dict[str, str] = {
     "snapshot_label": "Dữ liệu hồi cứu tới {data_as_of}. Mô hình thử nghiệm (dev). Không phải giá hiện tại.",
@@ -56,31 +54,10 @@ TEMPLATES: dict[str, str] = {
     "err_internal": "Đã xảy ra lỗi nội bộ.",
 }
 
-NEGATION_ALLOWED: frozenset[str] = frozenset()
-
-BANNED_PATTERNS = (
-    r"chinh xac", r"do chinh xac", r"dam bao", r"toi uu", r"nen (dat|mua|cho)", r"dat ngay", r"cho them", r"mua ngay", r"nhat dinh", r"chac chan",
-    r"da (trien khai|duyet|kiem chung)", r"production", r"khong (overfit|ro ri|leak)", r"tin cay (cao|thap|trung binh)", r"confidence", r"ai (du doan|biet)",
-    r"du lieu mau", r"hu cau", r"mock",
-)
-_BANNED = re.compile(r"\b(?:" + "|".join(BANNED_PATTERNS) + r")\b")
-
 
 def fold(text: str) -> str:
     text = text.replace("đ", "d").replace("Đ", "d")
     return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn").lower()
-
-
-def banned_hits(text: str) -> list[str]:
-    return sorted({m.group(0) for m in _BANNED.finditer(fold(text))})
-
-
-def template_hash(label_id: str) -> str:
-    return hashlib.sha256(TEMPLATES[label_id].encode("utf-8")).hexdigest()
-
-
-def all_hashes() -> dict[str, str]:
-    return {k: template_hash(k) for k in sorted(TEMPLATES)}
 
 
 def render(label_id: str, **values: object) -> str:
@@ -99,7 +76,3 @@ def fmt_pct(value: float) -> str:
 
 def fmt_plain(value: float, digits: int = 1) -> str:
     return f"{value:.{digits}f}".replace(".", ",")
-
-
-def messages_for_scan() -> Mapping[str, str]:
-    return dict(TEMPLATES)

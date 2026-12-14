@@ -12,23 +12,6 @@ from .weights import canonical_sample_weight
 EstimatorFactory = Callable[[], Any]
 
 
-def hgb_kwargs(params: Mapping[str, Any], fixed: Mapping[str, Any], seed: int) -> dict[str, Any]:
-    merged = {**dict(fixed), **dict(params)}
-    return {"loss": "absolute_error", "random_state": int(seed), **merged}
-
-
-def make_estimator_factory(params: Mapping[str, Any], fixed: Mapping[str, Any], seed: int) -> EstimatorFactory:
-    from sklearn.ensemble import HistGradientBoostingRegressor  # noqa: PLC0415
-
-    kwargs = hgb_kwargs(params, fixed, seed)
-
-    def factory():
-        return HistGradientBoostingRegressor(**kwargs)
-
-    factory.kwargs = kwargs  # type: ignore[attr-defined]
-    return factory
-
-
 class FitLedger:
     def __init__(self, limits: Mapping[int, int]):
         self.limits = {int(k): int(v) for k, v in limits.items()}

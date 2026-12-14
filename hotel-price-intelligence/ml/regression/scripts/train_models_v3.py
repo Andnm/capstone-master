@@ -1,14 +1,4 @@
-"""Huan luyen/danh gia v3 (hop dong C1-C18; thread notes): 3 ho L1/robust + controls + champion A/B + routing + null + TEST khoa.
-
-    python hotel-price-intelligence/ml/regression/scripts/train_models_v3.py --dataset-dir outputs/datasets/ds_20261006_dev1b --device auto [--allow-env-drift] [--colab-manifest COLAB_MANIFEST.json]
-
-v3 KHONG bao gio la `--official` (dev research, exploratory). Ket qua -> `<output-root>/<dataset_version>/<run_id>/h{k}_report.json` (+ du doan, bundle, ledger) trong GIAO DICH nhu v2
-(thu muc tam -> doi ten nguyen tu khi PASS; loi => `<run_id>.failed-...`). v2 va artifact v2 BAT BIEN; ten run da ton tai => tu choi.
-
-Fail-closed: kiem dataset/provenance VA moi truong (phien ban thu vien) TRUOC khi tao thu muc nao; moi truong lech phien ban da ghim => thoat 4 (tru khi --allow-env-drift, ghi
-`exploratory_env_drift`). `--smoke` (kiem cuc bo): thu nho pool/ho/null, run-id phai bat dau `smoke_`, config_sha256 khac, khong phai ket qua.
-Ma thoat: 0 ok, 1 loi luc chay, 2 tham so/thu muc ton tai, 3 dataset/provenance, 4 moi truong lech phien ban.
-"""
+"""Train and evaluate the v3 regression families: L1 and robust models, controls, champion selection and routing."""
 from __future__ import annotations
 
 import argparse

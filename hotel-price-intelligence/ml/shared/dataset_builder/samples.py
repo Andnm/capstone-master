@@ -8,7 +8,7 @@ from typing import Any, Callable
 
 from . import env  # noqa: F401
 from .anomaly import replay_registry
-from .db import analyze_tables, execute, executemany, fetch_all, scalar, utc_now
+from .db import analyze_tables, execute, executemany, scalar, utc_now
 from .feature_spec import CITIES, HORIZONS
 
 _VN_DATE = "DATE(DATE_ADD(po.observed_at, INTERVAL 7 HOUR))"

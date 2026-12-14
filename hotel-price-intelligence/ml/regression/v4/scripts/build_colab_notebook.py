@@ -1,11 +1,4 @@
-"""Sinh MOT notebook Colab tu chua cho hoi quy train-v4 (quy uoc `ml/COLAB.md`): cai ghim -> kiem -> Drive (chi du lieu) -> `%%writefile` ma + lineage nhung -> chay -> ket qua ra Drive.
-
-    python build_colab_notebook.py --out <thu muc giao hang> --delivery-id d1_20261201
-
-Mo ta dau ra: `<out>/regression_v4_<delivery>.ipynb`, `NOTEBOOK_MANIFEST.json` (SHA-256 notebook + lineage + danh sach tep), `HANDOFF.md`. Ma duoc doc TRUC TIEP tu repo (khong zip, khong Drive).
-Lineage (SHA-256 CRLF/LF-chuan hoa tung tep + tong hop + config + dataset ghim + delivery_id) duoc nhung vao notebook va verify (fail-closed) truoc khi chay. SHA notebook va delivery_id do ben
-ngoai cap (NOTEBOOK_MANIFEST/HANDOFF); trong notebook chi GHI delivery_id vao run manifest.
-"""
+"""Build the self-contained Colab notebook for the regression v4 run."""
 from __future__ import annotations
 
 import argparse
@@ -202,7 +195,7 @@ def build_notebook(delivery_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
         "assert not VERIFY_ONLY, \"VERIFY_ONLY=True: khong chay train; bo qua cell nay va cell chep, chay cell xac minh cuoi\"\n"
         "rc = run(\"official\", RUN_ID)\n"
         "print(\"EXIT CODE\", rc)\n"
-        "assert rc != 5, \"AUDIT: journal ghi nhan nhan TEST da duoc mo ma chua hoan tat - DUNG, gui log cho implementer/reviewer (khong chay lai)\"\n"
+        "assert rc != 5, \"AUDIT: journal ghi nhan nhan TEST da duoc mo ma chua hoan tat - DUNG, gui log de kiem tra (khong chay lai)\"\n"
         "assert rc == 0, \"run official khong thanh cong; xem log. Neu runtime chet: chay lai notebook (journal Drive bao ve: horizon xong duoc khoi phuc; horizon da mo nhan => rc 5)\"\n")
     cells.append(_cell_code(run_cmd))
     cells.append(_cell_code(
@@ -238,7 +231,7 @@ def build_notebook(delivery_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
         "summary = verify_regression_run(OUT_DRIVE, journal_root=JOURNAL_DRIVE)   # identity journal tinh bang ham chuan tu chinh run (mode/config/dataset/lineage/family); khong do tim\n"
         "assert json.load(open(OUT_DRIVE + \"/LINEAGE.json\", encoding=\"utf-8\"))[\"aggregate_sha256\"] == lineage[\"code\"][\"aggregate_sha256\"], \"lineage cua run khac goi notebook\"\n"
         "print(json.dumps(summary, indent=1, default=str))\n"
-        "print(\"RUN HOP LE (toan ven) - gui thu muc\", OUT_DRIVE, \"cho implementer/reviewer. contract_complete xem theo horizon o tren (tach khoi toan ven).\")\n"))
+        "print(\"RUN HOP LE (toan ven) - gui thu muc\", OUT_DRIVE, \"de kiem tra. contract_complete xem theo horizon o tren (tach khoi toan ven).\")\n"))
     cells.append(_cell_code(
         "# Tuy chon: research h7 (tran C2, KHONG phai ket qua official). Dat RUN_RESEARCH_H7 = True o Cell 3 truoc khi chay cell nay.\n"
         "if RUN_RESEARCH_H7:\n"
@@ -274,13 +267,13 @@ Chi doi `RUN_ID` o Cell 3 neu thu muc ket qua `<RUN_ID>` da ton tai tren Drive (
 ## 3. Ket qua
 `MyDrive/CAPSTONE/Regression/<RUN_ID>/`: `h1_report.json`, `h3_report.json`, `h14_report.json`, `*_tune_lock.json`/`*_eval_lock.json`/`*_test_lock.json`, `*_test_pred_receipt.json`, `test_pred/h*/`,
 `hgb_pure_manifest.json`, `comparator_snapshot.json`, `LINEAGE.json`, `run_manifest.json`. Cell cuoi chay `verify_regression_run` (khong doc dataset/nhan). Sau khi tai ve co the kiem lai tren may:
-`python scripts/verify_regression_run.py --run-dir <thu muc> --notebook-manifest NOTEBOOK_MANIFEST.json [--journal-root <_journal>]` (thoat 0 = dat; `--journal-root` tinh duong dan journal tu identity cua run, khong tao/ghi gi). Gui lai cho implementer/reviewer: ten thu muc nay (hoac zip toan bo).
+`python scripts/verify_regression_run.py --run-dir <thu muc> --notebook-manifest NOTEBOOK_MANIFEST.json [--journal-root <_journal>]` (thoat 0 = dat; `--journal-root` tinh duong dan journal tu identity cua run, khong tao/ghi gi). Gui lai de kiem tra: ten thu muc nay (hoac zip toan bo).
 
 ## 4. Quy tac van hanh
 - **Journal ben vung tren Drive** (`MyDrive/CAPSTONE/Regression/_journal/<identity>/`; identity = lineage + config + dataset + mode, KHONG phu thuoc RUN_ID; dung xoa/sua tay): truoc moi lan mo nhan TEST,
   khoa + receipt + du doan duoc dong bo (kiem SHA) roi marker doc quyen `h<k>.outcomes_opened.json` moi duoc tao. Runtime chet bat ky luc nao (ke ca doi RUN_ID, `/content` mat het):
   chay lai notebook tu dau — horizon da `done` duoc khoi phuc tu journal (khong cham lai); chua co marker => chay lai binh thuong (cache CV TRAIN-only giup nhanh);
-  **da co marker `outcomes_opened` ma chua `done` => notebook DUNG (exit 5, "AUDIT")**: gui log cho implementer/reviewer, khong tu chay lai.
+  **da co marker `outcomes_opened` ma chua `done` => notebook DUNG (exit 5, "AUDIT")**: gui log de kiem tra, khong tu chay lai.
   **Pham vi bao dam cua journal: mot phien Colab / he tep co exclusive-create** (khong tuyen bo da do atomicity/durability giua hai mount Drive doc lap); `fsync` chi cai thien noi mount ho tro, bang chung dong bo la doc-lai-bam SHA.
 - **Mat phien trong luc chep ket qua ra Drive:** ket qua duoc chep vao thu muc tam `.partial-*/<RUN_ID>` (da kiem), roi doi ten; neu phien chet o giua, `OUT_DRIVE` chua ton tai (xoa thu muc `.partial-*` neu con) — chay lai notebook: journal khoi phuc ket qua da hoan tat (KHONG cham lai test) va chep lai.
 - **Cell xac minh cuoi dung SAU khi da publish** (`OUT_DRIVE` da ton tai; vi du `AssertionError`): KHONG chay lai train va KHONG doi `RUN_ID`. Journal + ket qua tren Drive khong bi doi (verifier chi doc, khong tao thu muc). Cach chay lai chi cell xac minh:
@@ -288,7 +281,7 @@ Chi doi `RUN_ID` o Cell 3 neu thu muc ket qua `<RUN_ID>` da ton tai tren Drive (
   Hoac tai thu muc ket qua + `_journal` ve may va chay `scripts/verify_regression_run.py --run-dir <thu muc> --journal-root <_journal> --notebook-manifest NOTEBOOK_MANIFEST.json`.
   Nhieu journal cung cau hinh/khac lineage tren Drive la binh thuong: verifier tinh duong dan tu identity cua run (mode, config, dataset, lineage, family), khong do tim theo config/mode.
 - Khong chay smoke tren dataset nay (cong cu tu choi). Khong sua cell `%%writefile`: lineage se bao loi.
-- Tran claim: h1/h3 `C3_if_confirmed` (can PASS RESULTS + kiem exposure), h14 `fixed_not_tuned`, h7 `C2_exploratory`.
+- Tran claim: h1/h3 `C3_if_confirmed` (can independent result review + kiem exposure), h14 `fixed_not_tuned`, h7 `C2_exploratory`.
 """
 
 

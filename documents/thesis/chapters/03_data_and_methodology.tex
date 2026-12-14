@@ -1,0 +1,321 @@
+\chapter{Research Methodology and Data}
+\label{ch:data-methodology}
+
+This chapter explains how the study was carried out, what data were collected, and how forecasts were compared. Chapter~\ref{ch:system-design} on page~\pageref{ch:system-design} describes the software, and Chapter~\ref{ch:results} on page~\pageref{ch:results} reports the results.
+
+\section{Research approach}
+\label{sec:method-approach}
+
+The study has two parts that support each other: building a piece of software, and measuring on past data how good the forecasts of that software are. This follows a view of software engineering research known as design science, as described by Engström et al.: start from a practical problem, propose a solution, and gather evidence that fits the kind of claim made about the solution \cite{engstrom2020}. The practical problem here is that one look at a listed hotel price shows neither how the price of a comparable offer has moved nor how it is likely to move. The system built for this study reads listed prices again and again, turns the readings into comparable price histories, forecasts them a few days ahead, and shows the forecasts together with their limits.
+
+The two parts call for two kinds of evidence, which are kept apart. Software tests show that the programs do what they were designed to do. Evidence about the forecasts rests on one fixed dataset, on time periods that serve different purposes, on comparing each model with reference methods on exactly the same rows, and on selection rules written down before the results were read. Table~\ref{tab:rq-evidence} on page~\pageref{tab:rq-evidence} links each research question of Chapter~\ref{ch:introduction} on page~\pageref{ch:introduction} to the evidence, the comparison, the outcome measure, and the unit of analysis that an answer needs.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Evidence required for each research question}
+\label{tab:rq-evidence}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}@{}}
+\toprule
+Question & Evidence and unit & Comparator & Outcome measure \\
+\midrule
+1. Comparable collection over months & Matching rules applied to the collected readings; unit: one property and check-in date & Stated conditions for an exact or alias match & Shares of readings answered and of offers matched; gaps in series \\
+\addlinespace
+2. Gain of tuned regressors & Forecasts locked before the test period was scored; unit: labeled daily sample, resampled by property & Persistence; ridge regression and other squared-error controls & MAE, relative lift with a confidence interval, and further error measures by segment \\
+\addlinespace
+3. Feature groups behind the forecast & Attribution for the selected models and refits without each feature group; unit: labeled sample & The same model with all features & Change in error and attribution by group \\
+\addlinespace
+4. Support for decisions & Retrospective simulation of the two signals against prices observed later; unit: price series or competitive set & Acting at the first reading; position without a forecast & Listed-price difference and regret; detected position deviations \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\section{Monitored properties and collection protocol}
+\label{sec:method-protocol}
+
+The monitored properties came from a list prepared before collection began and covered five destinations: Hanoi, Ho Chi Minh City, Da Lat, Vung Tau, and Phu Quoc. The list held 355 properties. On 19~August 2026, one property that could not be booked on the first collection day was replaced by another. From 3~September the list held 354 properties: one property was removed from the monitoring list after its listing link became unusable, and no replacement was added. Whether that property had left the platform for good was not established. Readings taken for it before its removal were kept, because dropping a property only because it was removed later would favor the properties that stayed.
+
+Collection started on 18~August 2026 and ended on 30~November 2026. The formal three-month study window began on 1~September, and the two weeks before it used the same search settings and rules. All readings came from Booking.com. One \emph{reading} means one property for one check-in date in one collection session, where a session is one run of the collection program. Every reading asked for one room for two adults and no children, for a single night, with prices in Vietnam Dong (VND).
+
+Collection ran in three environments with the same search settings (Table~\ref{tab:environments} on page~\pageref{tab:environments}). The primary computer collected the core calendar: twelve check-in dates for each property on each collection day, nine in the near future and three further away. A Linux virtual private server and a second computer added further check-in dates from calendars of their own.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Collection environments, with hardware as recorded in November and December 2026}
+\label{tab:environments}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.23\textwidth}@{}}
+\toprule
+Environment & Check-in dates scheduled per property on a collection day & Processor & Memory, system, storage \\
+\midrule
+Primary computer & 12, the core calendar & Intel Core Ultra 7 255HX, 20 cores, 20 threads & 32~GiB; Windows~11; 1~TB NVMe SSD \\
+\addlinespace[2pt]
+Virtual private server & 5 further dates & 4 virtual processors (KVM) & About 8~GB; Ubuntu 20.04; 58~GB disk \\
+\addlinespace[2pt]
+Second computer & 10 further dates on average & Intel Core i5-8250U, 4 cores, 8 threads & 8~GiB; Windows~11; 128~GB SATA SSD for the database \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+A reading opened the public page of the property for the requested stay and recorded every room and rate option shown there, with its price, the number of guests it allows, the bed description, the floor area, whether breakfast is included, the cancellation terms, and any message that only a few rooms were left. Requests were spaced out in time, and no user account or personal data were involved. How much of this plan was achieved is reported in Section~\ref{sec:results-data} on page~\pageref{sec:results-data}.
+
+\section{Observation grain, two dates, and comparability}
+\label{sec:method-comparability}
+
+\subsection{Two dates and the outcome of a reading}
+
+Every price observation carries two calendar dates in Vietnam time: the day on which it was read, written $t$, and the check-in date, written $d$. The number of days still remaining before the stay, $d-t$, is the lead time. It can be zero, when a price is read on the day of arrival. A forecast with horizon $h$ asks for the price of the same offer for the same check-in date as it will be read $h$ days later. For example, if a price for a stay on 20~October is read on 1~October, the lead time is 19 days, and the three-day forecast concerns the price of that stay as read on 4~October. Figure~\ref{fig:two-dates} shows the two intervals.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[->] (0,0) -- (12.6,0);
+  \node[anchor=south east] at (12.6,0.05) {calendar time};
+  \foreach \x/\lab in {1.4/t,3.0/t{+}1,6.2/t{+}3} {
+    \fill (\x,0) circle (2.4pt);
+    \node[below=3pt] at (\x,0) {$\lab$};
+  }
+  \draw[very thick] (10.6,-0.18) -- (10.6,0.18);
+  \node[below=3pt] at (10.6,0) {$d$ (check-in)};
+  \draw[<->] (1.4,0.75) -- node[above] {lead time at $t$: $d-t$ days} (10.6,0.75);
+  \draw[<->] (1.4,-0.85) -- node[below] {horizon $h=3$: the price read on $t{+}3$ is the target} (6.2,-0.85);
+\end{tikzpicture}
+\caption{Observation date, check-in date, lead time, and forecast horizon (schematic)}
+\label{fig:two-dates}
+\end{figure}
+
+A reading can end in several ways. The page may show offers with prices. It may report that the property is sold out for that stay, which is stored as a status without a price. It may say that the property cannot currently be booked, or the web address may no longer lead to the property. A reading may also fail for a technical reason, for example when a page does not load. A sold-out result is neither a price of zero nor an unchanged price: the price is simply missing, and no missing price was ever filled in.
+
+\subsection{A reference offer for each stay}
+
+The cheapest offer on a page is not a stable product, because the room, the meal plan, or the cancellation terms behind it may change from one reading to the next. The study therefore follows one fixed offer, called the \emph{reference offer}, for each pair of property and check-in date. An offer is described by two things. The first is the room identity: the room name written in a standard form, the maximum number of guests, the bed description, and the floor area. The second is the rate plan: whether breakfast is included, whether free cancellation is offered, and the text of the cancellation policy. The same double room sold with breakfast and sold without breakfast, for instance, counts as two different offers.
+
+The reference offer was chosen as if the collection sessions were being watched one by one, in the order in which they finished, using only what had been seen up to that moment. Candidate offers were ranked first by whether they appeared at most once in every reading, then by the number of readings and sessions in which they appeared, with a preference for offers for up to two guests. The leading candidate became the reference once it had appeared in at least three sessions and in at least 80\% of the readings with a priced offer, and exactly once in each reading that contained it. From that moment the reference was fixed and never changed, and readings taken before that moment were used neither for training nor for evaluation. Choosing the offer in this way uses no knowledge of how long it would stay available afterwards.
+
+Of 33,421 pairs of property and check-in date with a priced reading, 25,675 obtained a reference, the first on 20~August 2026. The other 7,746 did not. For 5,394 of them the leading candidate stayed below 80\% coverage, for 2,674 it appeared in fewer than three sessions, and for 1,518 it appeared more than once within a reading; some pairs failed more than one condition. These counts should not be confused with the approval share of 48.5\% in Table~\ref{tab:system-checks} on page~\pageref{tab:system-checks}. That is a different figure, since it judges candidates over the whole collection period rather than at the moment of choosing.
+
+Each later reading of a pair with a reference was then compared with the reference. It is an \emph{exact} match when it contains an offer with the same room identity and rate plan, which scores one. Failing that, another offer with the same rate plan is accepted as an \emph{alias}, a near-identical version of the reference, when a weighted similarity score reaches 0.80. The score gives a weight of 0.65 to the overlap of words in the room name, 0.15 to the same maximum number of guests, 0.10 to the same floor area, and 0.10 to the same rate plan. A reading is \emph{ambiguous} when two offers tie for the best score, including a case in which a second offer differs from the reference only in its bed description, and the offer is \emph{unavailable} when none qualifies. Among 627,659 priced readings of pairs with a reference, 444,607 (70.8\%) matched exactly, 72,834 (11.6\%) matched through an alias, 6,710 (1.1\%) were ambiguous, and 103,508 (16.5\%) did not show the offer.
+
+One weakness in the collected descriptions affects this comparison: part of the readings lack a bed description. Among the selected samples observed from 28~August to 28~September 2026, 41,393 of 107,115 (38.6\%) lacked it, and on single days from 29~August the missing share ranged from 19\% to 57\%. Such a reading could not match exactly a reference that had a bed description, so only the alias rule could apply; that rule compares name, number of guests, and floor area, requires the same rate plan, and takes the single best offer. Of the samples without a bed description in that interval, 35,914 (86.8\%) were selected in this way. Over the whole time periods defined in Section~\ref{sec:method-split} on page~\pageref{sec:method-split}, before any filtering by horizon, alias matches made up 34,913 of 103,137 samples in the training period (33.9\%), 9,716 of 92,465 in validation (10.5\%), and 1,726 of 95,228 in the test period (1.8\%). The cause of the missing descriptions was not established. In a reading that showed no other qualifying offer, an offer differing from the reference only in its beds could have been accepted, and the effect of this on forecast errors was not measured.
+
+\section{Dataset construction and eligibility}
+\label{sec:method-construction}
+
+The collected readings were brought together, checked for completeness and consistency, and turned into a dataset prepared for analysis, which carries a version number and a record of the settings used to build it. Trial sessions run before the monitored list was fixed were kept for checking but left out of the dataset. The basic unit of the dataset is a \emph{daily sample}: the price of the reference offer of one property for one check-in date, as observed on one day.
+
+A sample required a successful reading with a matched and priced reference offer, taken at or after the moment the reference was fixed, for a one-night stay with a lead time of zero or more at a property in one of the five destinations. Two further filters were then applied. The first, a list of manually reviewed implausible prices, removed no observation that had met these conditions. The second excluded five whole properties under predefined data-quality criteria. Finally, when a series had more than one eligible reading on one calendar day in Vietnam, the successful reading of that day's scheduled session was preferred, and otherwise the earliest reading was kept. Table~\ref{tab:selection-funnel} follows the counts through these steps.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Selection of daily samples from readings of pairs with a reference offer}
+\label{tab:selection-funnel}
+\begin{tabular}{lrr}
+\toprule
+Step & Remaining & Removed \\
+\midrule
+Successful priced readings of pairs with a reference & 627,659 & \\
+Reference offer matched exactly or through an alias & 517,441 & 110,218 \\
+Reading at or after the reference was fixed & 408,939 & 108,502 \\
+Outside the five excluded properties & 406,271 & 2,668 \\
+One sample per series and calendar day & 403,899 & 2,372 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+The final dataset holds 403,899 daily samples in 23,991 series. A \emph{series} is one pair of property and check-in date followed over time. The samples come from 339 properties and have 77 columns, which hold identifiers, model inputs, and the later prices used as answers, called \emph{labels}. They span 102 observation dates from 21~August to 30~November 2026 and 96 check-in dates from 22~August 2026 to 2~March 2027. Lead time ranged from 0 to 151 days with a median of 17, and 3,686 samples were read on the check-in date itself. A series held a median of 16 daily samples (mean 16.8, maximum 102). Exact matches account for 340,110 samples and alias matches for 63,789. By destination, Hanoi held 122 properties and 157,737 samples, Ho Chi Minh City 49 and 53,509, Da Lat 56 and 67,020, Vung Tau 50 and 66,104, and Phu Quoc 62 and 59,529.
+
+\subsection{Which properties contributed data, and how completely}
+\label{sec:method-coverage}
+
+The monitored list held 355 properties from 19~August and 354 from 3~September, while the dataset holds samples from 339 properties. Table~\ref{tab:property-flow} on page~\pageref{tab:property-flow} accounts for the difference, counting against the 355 properties on the list of 19~August.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{From the monitored list to the properties in the dataset}
+\label{tab:property-flow}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Group of properties & Properties \\
+\midrule
+Never showed a listed price & 2 \\
+Showed prices, but no reference offer could be fixed & 8 \\
+Had a reference offer, but no reading met the conditions for a daily sample & 1 \\
+Excluded under predefined data-quality criteria & 5 \\
+\midrule
+Without any daily sample & 16 \\
+With at least one daily sample & 339 \\
+\midrule
+Monitored list of 19~August & 355 \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+One of the two properties that never showed a price was reported sold out in all of its readings. The readings of the other ended in technical errors, in a message that the property could not be booked, or in sold-out results. The 339 properties in the dataset are 338 of the 354 on the final list, together with the one property removed from the monitoring list during collection, whose earlier samples remain.
+
+The 339 properties do not all have a complete record. Table~\ref{tab:property-coverage} on page~\pageref{tab:property-coverage} counts, for each property, on how many of the 102 observation dates it has at least one daily sample.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Properties by the number of observation dates with at least one daily sample}
+\label{tab:property-coverage}
+\begin{tabular}{lrr}
+\toprule
+Observation dates with a sample (of 102) & Properties & Daily samples \\
+\midrule
+All 102 & 201 & 280,840 \\
+92 to 101 & 78 & 91,894 \\
+52 to 91 & 32 & 23,877 \\
+Fewer than 52 & 28 & 7,288 \\
+\midrule
+Total & 339 & 403,899 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+A date counts for a property when it has at least one sample on that date, however many check-in dates lie behind it. Even a property counted on all 102 dates therefore need not have every check-in date, or a later price at every horizon. Some properties have very little data. The least covered property appears on only 2 dates, 7 properties have fewer than 30 samples, and 33 properties have no sample after 15~November. Of the 23,991 series, 14,964 have no missing day between their first and last sample, a count that includes series with a single sample. Taking all series together, 7.39\% of the days between the first and the last sample of a series have no sample.
+
+Properties with incomplete records were kept rather than removed: every sample of theirs that met the rules above entered the dataset on the same terms as any other. No experiment measured whether keeping them helped or harmed the forecasts.
+
+\section{Target and features}
+\label{sec:method-target}
+
+For each daily sample, the quantity to be predicted, called the \emph{target}, is the price of the same series $h$ days later. For a price read on 1~October for a stay on 20~October, the target at a horizon of three days is the price of the same room and booking conditions for 20~October, as read on 4~October. If the series has no sample on exactly that day, the row has no target at that horizon, and a neighboring day is not used instead.
+
+Regression models do not predict the price directly. They predict how much the price changes, written as the logarithm of the ratio between the later price and the current price. For a series $s$ with listed price $y_{s,t}$ on day $t$, this is $z_{s,t} = \ln(y_{s,t+h}/y_{s,t})$, and the price forecast is recovered as $\hat y = y_{s,t}\exp(\hat z)$. A predicted value of $\hat z = 0$ therefore gives exactly the current price, which is persistence. Not every sample has such a later price. Across all dates, 365,093 samples had a target at one day, 322,155 at three days, 247,837 at seven days, and 144,369 at fourteen days. The study also looks at the direction of change alone. There, a rise or a fall means a change of more than 2\% upward or downward, and a change of at most 2\% either way, including no change, counts as stable.
+
+Each regression model received the 36 inputs summarized in Table~\ref{tab:feature-groups} on page~\pageref{tab:feature-groups}. Every input is known at the moment the forecast is made. The current price, the discount, and the message about the number of rooms left come from the observation on the forecast day. The maximum number of guests, the floor area, breakfast, and free cancellation are taken from the reference offer, which was fixed before the first sample of its series. The calendar inputs describe the check-in date, using a list of public holidays and local events prepared in advance, and the lead time follows from the two dates. Price-history inputs use only earlier daily samples of the same series, which begin when the reference was fixed. The price three days earlier, for example, is the price of the sample taken exactly three days before, while summaries such as an average use the earlier samples inside their time window. Where that earlier history did not exist, the dataset left the input empty.
+
+A sample whose series has at most two earlier daily samples is called \emph{cold start} (69,218 samples), because there is little history to learn from, and the other samples are called \emph{history enriched} (334,681 samples). This distinction is itself an input, and results are also reported separately for each of the two.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Model inputs by group}
+\label{tab:feature-groups}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}r>{\raggedright\arraybackslash}X@{}}
+\toprule
+Group & Inputs & Content \\
+\midrule
+Offer and property & 9 & Destination, history mode, current price, discount, rooms-left message, maximum occupancy, floor area, breakfast, free cancellation \\
+Price history & 14 & Prices 1, 3, 7, and 14 days earlier; trailing means over 7 and 14 days; 7-day standard deviation; 14-day minimum and maximum; ratio to the 30-day mean; last relative change; days since the last change; count and span of earlier samples \\
+Check-in calendar & 10 & Day of week, weekend, week, month, quarter, public holiday, holiday eve, days to the nearest holiday, Tet period, festival period \\
+Lead time & 3 & Days to check-in, lead-time band, last-minute indicator \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+Several kinds of information stayed out of the inputs. Review scores, amenities, weather, and tourist-arrival statistics were not inputs, because no record showed what their values had been at each forecast date. Summaries of competing hotels and external context, two groups of inputs that the third research question names, were not built. A block of six ratios between recent price history and the current price was tested as an optional addition under a rule fixed in advance and was not adopted.
+
+\section{Chronological partitions and exposure}
+\label{sec:method-split}
+
+A forecasting model has to be tested on days it has not learned from. The observation dates were therefore divided, in time order, into three periods: a \emph{training} period, from which models learn; a \emph{validation} period, used to choose between them; and a \emph{test} period, used for the final judgement. Between these periods, 14 days were left out, as shown in Figure~\ref{fig:split} on page~\pageref{fig:split} and Table~\ref{tab:chronological-split} on page~\pageref{tab:chronological-split}. Fourteen days is the longest horizon, so a gap of this length ensures that no target of an earlier period can fall inside a later one. A sample counts at horizon $h$ only if both its observation date and its target date lie in the same period. The dates were not split at random, because prices of one series on neighboring days are closely related, and a random split would place such near-copies on both sides of a comparison.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize, x=0.139cm]
+  \fill[black!22] (0,0) rectangle (32,0.7);
+  \fill[black!55] (46,0) rectangle (67,0.7);
+  \fill[black!80] (81,0) rectangle (102,0.7);
+  \draw (0,0) rectangle (102,0.7);
+  \foreach \x in {32,46,67,81} \draw (\x,0) -- (\x,0.7);
+  \node at (16,0.35) {Training};
+  \node[white] at (56.5,0.35) {Validation};
+  \node[white] at (91.5,0.35) {Test};
+  \node at (39,0.35) {14 d};
+  \node at (74,0.35) {14 d};
+  \foreach \x/\lab in {0/21 Aug,32/22 Sep,46/6 Oct,67/27 Oct,81/10 Nov} {
+    \draw (\x,0) -- (\x,-0.12);
+    \node[below] at (\x,-0.1) {\lab};
+  }
+  \draw (102,0) -- (102,-0.12);
+  \node[anchor=north east, inner xsep=0pt] at (102,-0.1) {end of 30 Nov};
+  \draw (0,0.9) -- (0,1.02) -- (45,1.02) -- (45,0.9);
+  \node[above] at (22.5,1.0) {dates also used in development experiments (to 4 Oct)};
+\end{tikzpicture}
+\caption{Time partitions of observation dates in 2026, with the excluded 14-day intervals}
+\label{fig:split}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small\setlength{\tabcolsep}{5pt}
+\caption{Chronological partitions of the analytic dataset in 2026}
+\label{tab:chronological-split}
+\begin{tabular}{llrrr}
+\toprule
+Partition & Observation dates (days) & Daily samples & Properties & Series \\
+\midrule
+Training & 21 Aug--21 Sep (32) & 103,137 & 335 & 8,386 \\
+Validation & 6--26 Oct (21) & 92,465 & 318 & 8,841 \\
+Test & 10--30 Nov (21) & 95,228 & 307 & 9,645 \\
+Excluded & 22 Sep--5 Oct, 27 Oct--9 Nov (28) & 113,069 & 327 & 13,040 \\
+\midrule
+All dates & 21 Aug--30 Nov (102) & 403,899 & 339 & 23,991 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+Models were fitted and tuned with the training period only, using repeated trials inside that period that respect time order, a procedure called cross-validation. The validation period was used for the choices assigned to it in advance: choosing among the best candidates, deciding whether a learned model could be shown in the application, and judging the extensions. Each model family was scored once on the test period, after its settings and the selection rules had been locked.
+
+The evidence is not entirely free of earlier exposure. Experiments on an earlier development dataset, which ran to 4~October, influenced which training objectives, inputs, and extensions entered the final plan, and that dataset overlaps the final training period and comes before the validation and test periods. One early reading of stored results was also not entered in the record of access to evaluation outcomes. No change of a model, setting, or decision based on test results was found, and that statement extends only as far as the records show.
+
+\section{Evaluation design}
+\label{sec:method-evaluation}
+
+\subsection{Requirements by horizon}
+
+Before any model was fitted, each horizon had to meet minimum requirements on the number of observation dates with targets, the number of rows, and the number of properties in every period. Training needed at least 28 such dates at one, three, and seven days and at least 14 at fourteen days, while validation and test needed at least 7. At one to seven days, training also needed 5,000 rows with targets, and each evaluation period 1,000 rows from at least 150 properties, with 20 in each destination; at fourteen days the corresponding figures were 2,500, 500, 100, and 15. Cross-validation inside the training period divides it into successive parts called folds, with a gap as long as the horizon between the data used for fitting and the data used for checking. Table~\ref{tab:horizon-design} on page~\pageref{tab:horizon-design} shows the outcome for each horizon.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Eligible observation dates and resulting design by horizon}
+\label{tab:horizon-design}
+\begin{tabularx}{\textwidth}{@{}rrr>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
+\toprule
+Horizon & Training (required) & Validation, test & Cross-validation inside training (validation days per fold) & Role \\
+\midrule
+1 & 31 (28) & 20, 20 & Three folds (6, 5, 5) & Primary, tuned \\
+3 & 29 (28) & 18, 18 & Two folds (6, 6) & Primary, tuned \\
+7 & 25 (28) & 14, 14 & Two short folds (2, 2) & Exploratory, reported apart \\
+14 & 18 (14) & 7, 7 & Not possible: 30 training dates needed & Fixed settings \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+At seven days the requirements on rows and properties were met, but only 25 training dates qualified, short of the 28 required. Both dates of a pair must lie in the training period, so only observation dates from 21~August to 14~September can carry a seven-day target, and reaching 28 would have needed at least 35 calendar days of training. Reading more check-in dates adds rows on the same days but no new dates. The period boundaries and the requirement were left unchanged, and the seven-day horizon was analyzed separately as exploratory, on the same periods and with checks for each fold.
+
+The case of fourteen days is different. With 18 training dates, the minimum of 14 was met, which is enough to fit a model once with fixed settings. It is not enough for choosing settings by cross-validation with a 14-day gap, which needs at least 30 training dates. The fourteen-day models therefore took settings fixed from the three-day search and were fitted once. Their test targets cover only the observation dates from 10 to 16~November.
+
+\subsection{Comparators, candidates, and selection}
+
+Persistence, which forecasts that the listed price stays at its current value, is the main reference and is scored on exactly the same rows as every model. Against it stand three tuned families of gradient-boosting models, trained with objectives that react less strongly to very large price changes, and four comparison models trained with squared error. Section~\ref{sec:design-forecasting} on page~\pageref{sec:design-forecasting} describes them and the search for their settings. The best configuration of each tuned family became a finalist, and at each tuned horizon the selected model was the finalist with the lowest average error on validation. A separate \emph{serving rule} decided what the application shows by default. For each of the two history modes, a learned forecast replaces persistence only if its improvement over persistence on validation (the lift, defined below) is positive, the lower end of its 95\% confidence interval is above zero, and the mode holds at least 300 rows, 20 properties, and three dates.
+
+Three extensions were each compared with their own references under conditions fixed in advance: giving more weight to rows whose price changed, predicting only the direction of change, and neural networks (Sections~\ref{sec:design-forecasting} and~\ref{sec:results-extensions}).
+
+\subsection{Metrics, uncertainty, and populations}
+
+Two measures carry the main comparison. The mean absolute error (MAE) is the average size of the forecast mistake in VND per night, whatever its direction. The \emph{lift} states by what fraction a model reduces that error compared with persistence. Let $y_r$ be the observed later price of row $r$, $\hat y_r$ the forecast, $c_r$ the current price, and $\mathcal{E}$ the set of $n$ rows evaluated at one horizon:
+\begin{equation}
+\mathrm{MAE} = \frac{1}{n}\sum_{r\in\mathcal{E}}\lvert\hat y_r - y_r\rvert, \qquad
+L = 1 - \frac{\sum_{r\in\mathcal{E}}\lvert\hat y_r - y_r\rvert}{\sum_{r\in\mathcal{E}}\lvert c_r - y_r\rvert}.
+\end{equation}
+A lift of $+10\%$ means that the total error of the model is 10\% smaller than the total error of keeping the current price, and a negative lift means that the model is worse. As a made-up illustration with a single row, suppose the current price is 1,000,000 VND, the later price is 1,050,000 VND, and a model forecasts 1,030,000 VND. The error of persistence is then 50,000 VND, the error of the model 20,000 VND, and the lift 60\%. In practice the errors are added up over all rows before the ratio is taken.
+
+A lift measured on one set of hotels could have been different on another set, so each lift is given with a 95\% confidence interval. To form the interval, the study created 2,000 resamples. Each resample drew as many properties as the comparison holds, at random and with replacement, and kept all rows of every property drawn. The lift was computed on each resample, and the interval runs from the 2.5th to the 97.5th percentile of those 2,000 lifts. Rows of one property are thus not treated as independent. When the interval includes zero, the data do not show that the model is better or worse than persistence. The intervals treat the observed dates as fixed and do not cover events that affect all properties on the same day.
+
+The study also set a target of at least 80\% for \emph{accuracy within 20\%}, the share of rows whose forecast lies within 20\% of the later price, that is, $\lvert\hat y_r - y_r\rvert / y_r \le 0.20$. This share is reported next to the same share for persistence. Further measures were computed after the test results had been scored: the root mean squared error (RMSE), percentage errors, the coefficient of determination on prices pooled over all rows, and direction accuracy under the $\pm$2\% band. Of the percentage errors, the symmetric form is the mean of $2\lvert\hat y_r - y_r\rvert/(\lvert y_r\rvert + \lvert\hat y_r\rvert)$. None of these further measures carries an interval or entered any selection. The model that predicts the direction of change has its own measure, the macro-averaged F1 score over the three classes (fall, stable, rise), a score that gives each class the same importance however rare it is.
+
+Three further terms are used when the results are reported. The \emph{primary population} at a horizon holds the rows with a target at properties that have at least one training row at that horizon, and other rows are counted separately. A \emph{pure} forecast is the output of a model, and a \emph{routed} forecast is what the application would show by default after the serving rule is applied.

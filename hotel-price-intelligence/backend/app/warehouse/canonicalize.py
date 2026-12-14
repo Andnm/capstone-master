@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Iterable, Mapping
+from typing import Any, Mapping
 
 from app.scraper.reference import rate_plan_key, room_identity_key
 
@@ -90,12 +90,3 @@ def compute_canonical_keys(row: Mapping[str, Any]) -> CanonicalKeys:
         canonical_series_id=canonical_series_id(row["hotel_id"], row["checkin_date"], room_key, rate_key),
         is_sold_out=bool(sold_out),
     )
-
-
-def iter_canonical_keys(rows: Iterable[Mapping[str, Any]]) -> Iterable[CanonicalKeys]:
-    for row in rows:
-        yield compute_canonical_keys(row)
-
-
-def is_empty_room_identity(keys: CanonicalKeys) -> bool:
-    return keys.canonical_room_key == EMPTY_ROOM_KEY and keys.canonical_rate_key == EMPTY_RATE_KEY

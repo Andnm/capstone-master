@@ -1,7 +1,4 @@
-"""Xac minh doc lap mot run weighted_v2 (khong doc dataset/nhan).
-
-    python verify_weighted_run.py --run-dir <.../ds_20261201_off2/wl_run_1> [--journal-root <.../Weighted/_journal>]   (thoat 0 = dat)
-"""
+"""Independently verify a weighted loss v2 run without reading the dataset or labels."""
 from __future__ import annotations
 
 import argparse

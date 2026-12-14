@@ -1,11 +1,4 @@
-"""Xuất MỘT LẦN metadata hotel tối thiểu từ DB vận hành (CHỈ ĐỌC) ra JSON offline có checksum, để builder snapshot dùng mà API KHÔNG cần DB.
-
-Một câu SELECT duy nhất (xem app/ml_serving/hotel_meta.py), phiên `READ ONLY`, `time_zone='+00:00'`. Không ghi vào DB. Không ghi đè file có sẵn.
-
-    C:\\Users\\ADMIN\\anaconda3\\python.exe -B scripts\\export_hotel_metadata.py --out <đường dẫn .json>
-
-Kết nối đọc thông số từ `backend/.env` (chỉ script xuất này, không phải API/builder). Không in mật khẩu.
-"""
+"""Export minimal hotel metadata from the operational database to a checksummed JSON file (read-only)."""
 from __future__ import annotations
 
 import argparse

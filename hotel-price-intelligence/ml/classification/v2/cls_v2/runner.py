@@ -23,9 +23,9 @@ from .config import canonical_sha256, cap_for
 from .data import check_and_encode_labels
 from .decision import classify_claim, delta_gate
 from .features import feature_sets, prepare_frame
-from .labels import LABELS, assert_all_classes
+from .labels import assert_all_classes
 from .panel import C0_ID, C1_ID, UpstreamPanel, momentum_class, pick_comparator
-from .selection import FreezeError, _pick, choose_champion, fit_on_train, freeze_record, predict_frame, run_cv, select_finalists, verify_freeze
+from .selection import _pick, choose_champion, fit_on_train, freeze_record, predict_frame, run_cv, select_finalists, verify_freeze
 
 PROTOCOL = "CLS-PROTO-v2"
 FIXED_PREFIX = "cls_fixed:"

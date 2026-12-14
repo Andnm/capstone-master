@@ -27,7 +27,3 @@ def _lf_bytes(path: Path) -> bytes:
 def runtime_code_sha256() -> str:
     entries = {str(p.relative_to(V1_DIR)).replace("\\", "/"): hashlib.sha256(_lf_bytes(p)).hexdigest() for p in runtime_files()}
     return sha256_json(entries)
-
-
-def runtime_code_listing() -> dict[str, str]:
-    return {str(p.relative_to(V1_DIR)).replace("\\", "/"): hashlib.sha256(_lf_bytes(p)).hexdigest() for p in runtime_files()}

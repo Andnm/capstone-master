@@ -1,0 +1,327 @@
+{
+ "baseManifestSha256": "bedc073f10589ccf27c0062685f186e063d3db2ceafae065da875d9c59f96e84",
+ "baseSnapshotId": "serve-v2-2026-11-30-20937ee2",
+ "builder": {
+  "codeDependencies": [
+   {
+    "path": "hotel-price-intelligence/ml/regression/training/__init__.py",
+    "sha256": "9ca810b7690f9fe2809510d46bc125d38a9df3855dc150fdb8a44cc2c1a4814b"
+   },
+   {
+    "path": "hotel-price-intelligence/ml/regression/training/config.py",
+    "sha256": "0f034197cc8b7f25ad96fecbc8eee7a72a171ff20fe1c8f47ec51a740c7acdf2"
+   },
+   {
+    "path": "hotel-price-intelligence/ml/regression/training/encoder.py",
+    "sha256": "8b1c37890b217633ba2082289df07fea9cea0cbf8c68c302e23c05d6f3aebfcf"
+   },
+   {
+    "path": "hotel-price-intelligence/ml/regression/training/schema.py",
+    "sha256": "7f0e7dc7f84256f872367e043ab391e61cd3479aae182f4922bc4f27350ce590"
+   },
+   {
+    "path": "hotel-price-intelligence/ml/regression/training/v3_contract.py",
+    "sha256": "224c653c2bc282bbc98df9d4993877978d95455eea6f6d2fc432628c19cd0c62"
+   },
+   {
+    "path": "hotel-price-intelligence/ml/shared/dataset_builder/__init__.py",
+    "sha256": "71eac73ef024496b7a7143eecc021d6960d962b104eb79a7c5c05aa612ef3588"
+   },
+   {
+    "path": "hotel-price-intelligence/ml/shared/dataset_builder/feature_spec.py",
+    "sha256": "0605a93c940b52443bd44b512e231e88fb1800a813eb68596503e2f7e0f76872"
+   },
+   {
+    "path": "hotel-price-intelligence/ml/regression/v4/reg_v4/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "path": "hotel-price-intelligence/ml/regression/v4/reg_v4/locks.py",
+    "sha256": "1121066c2bf11b3ff43716af740aaa20f62690411cbbbb54f40ecfa901cd088e"
+   },
+   {
+    "path": "hotel-price-intelligence/ml/evaluation/decision_d0.py",
+    "sha256": "2228f95e619f8c7df97a3312b81b1d23a84344854d7bc70dbc51eda5271963ce"
+   }
+  ],
+  "codeInventory": {
+   "app/dashboard/preview_rules.py": "868b04118fcb090d5b40a7108fbeae503cbcd2aada34da913a192683a79b636d",
+   "app/dashboard/rules.py": "d42cdcd1ae4b9ce747415a96aaa051f70c763fc40a396cb07c266f24300e6cfd",
+   "app/dashboard/store.py": "8d1b3e2e1cae331f4bb2a3e02c21642c821c51016d2418d76e8b6117e9443389",
+   "app/ml_serving/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "app/ml_serving/classify.py": "806e5eb07d9bbd0d6b61950355496253fa6985e368131add77c866a2de8e0fdc",
+   "app/ml_serving/errors.py": "5196b02811d0e0d1b66bb8fcf0a1a7021678eba6d4f6bb87bcff90b98e3db95b",
+   "app/ml_serving/inference.py": "0b080aa3e69c0d6686b37cfbedb1925df868e4d8b1df6cf3db701df450ed8049",
+   "app/ml_serving/preview.py": "fd15343c684ca116d0c8cf276ec755fe7be65e058c69f896babc25459d2c2266",
+   "app/ml_serving/registry.py": "3fd033d9966d6c7e872f490725191e00b0b8294a64d38b85fea313b56f42747e",
+   "app/ml_serving/snapshot.py": "e0fa5e563a8586f4961e009d1bbb82a8ec997f0359b86ae2ec8a722964c416bf",
+   "app/ml_serving/xgb_compat.py": "4301facf60779e72151aa180571dd29ed98a66ffe9e10160c95927f73881b256",
+   "scripts/build_preview_snapshot.py": "a4a021091362f454c0a147e8c503afbf4c7f0b822e36d271d7d8925b9a8e259d"
+  },
+  "codeSha256": "929277aa90a132dfadebfcdc7c1649c40073f759f22b18c17fb6b74ffae826ab",
+  "replayToleranceVnd": 0.01,
+  "version": "preview-builder-1.1.0"
+ },
+ "compatibility": {
+  "actualRuntime": {
+   "joblib": "1.5.2",
+   "numpy": "2.1.3",
+   "pandas": "2.3.3",
+   "python": "3.13.9",
+   "scikit-learn": "1.7.2",
+   "xgboost": "3.4.1"
+  },
+  "declaredDrift": [
+   "scikit-learn 1.6.1 -> 1.7.2",
+   "pandas 2.2.3 -> 2.3.3",
+   "joblib 1.6.0 -> 1.5.2"
+  ],
+  "evidence": [
+   "validation results of the preview models checked",
+   "full validation replay of every bundle at each build, tolerance 0.01 VND"
+  ],
+  "status": "preview_replay_checked",
+  "trainedEnvironment": {
+   "joblib": "1.6.0",
+   "numpy": "2.1.3",
+   "pandas": "2.2.3",
+   "python": "3.13.18",
+   "scikit-learn": "1.6.1",
+   "xgboost": "3.4.1"
+  },
+  "validatedRuntime": {
+   "joblib": "1.5.2",
+   "numpy": "2.1.3",
+   "pandas": "2.3.3",
+   "python": "3.13.9",
+   "scikit-learn": "1.7.2",
+   "xgboost": "3.4.1"
+  },
+  "vendoredLibs": [
+   {
+    "bytecodeIgnored": 53,
+    "bytecodePolicy": {
+     "dontWriteBytecode": true,
+     "policyOwnedPrefix": true,
+     "pycachePrefixSet": true,
+     "replacedExistingPrefix": false
+    },
+    "distribution": "xgboost",
+    "filesVerified": 61,
+    "recordSha256": "d6591567b8005732bfa2d132bbc0dff34b43bf7d0cb25223b631f98f8a915ab5",
+    "version": "3.4.1",
+    "wheelTag": "py3-none-win_amd64"
+   }
+  ]
+ },
+ "contentSha256": "e874a1e1c71a3a0742533b6a2d516b8f6abb60ef3d5c7810d2a97f913e320f1a",
+ "counts": {
+  "forecasts": {
+   "1": 4738,
+   "14": 2980,
+   "3": 4549,
+   "7": 4227
+  },
+  "pairs": 4738,
+  "signals": {
+   "book": 4243,
+   "insufficient": 0,
+   "wait": 495
+  },
+  "unseenHotelForecasts": {
+   "1": 51,
+   "14": 70,
+   "3": 49,
+   "7": 66
+  }
+ },
+ "dataAsOf": "2026-11-30",
+ "dataset": {
+  "columnsRead": [
+   "hotel_id",
+   "checkin_date",
+   "canonical_series_id",
+   "vn_observation_date",
+   "prediction_time",
+   "warehouse_record_id",
+   "inference_mode",
+   "city",
+   "lead_time",
+   "current_price",
+   "max_occupancy",
+   "room_area_m2",
+   "breakfast_included",
+   "free_cancellation",
+   "history_observation_count",
+   "history_span_days",
+   "split",
+   "hotel_seen_in_train_h1",
+   "hotel_seen_in_train_h3",
+   "hotel_seen_in_train_h7",
+   "hotel_seen_in_train_h14",
+   "price_lag_1",
+   "price_lag_3",
+   "price_lag_7",
+   "price_lag_14",
+   "price_rolling_mean_7",
+   "price_rolling_mean_14",
+   "price_rolling_std_7",
+   "price_velocity",
+   "price_min_trailing_14",
+   "price_max_trailing_14",
+   "price_vs_own_mean_30",
+   "days_since_last_price_change",
+   "day_of_week",
+   "is_weekend",
+   "month",
+   "week_of_year",
+   "quarter",
+   "is_public_holiday",
+   "is_holiday_eve",
+   "days_to_nearest_holiday",
+   "is_tet_period",
+   "is_festival_period",
+   "lead_time_bucket",
+   "is_last_minute",
+   "rooms_left",
+   "discount_percent"
+  ],
+  "id": "ds_20261201_off2",
+  "samplesFileSha256": "969ad1f2a7899fe15a9fcb3a0ae85d2040bacbdc84fd19d1fcc52ba5e59cfadb"
+ },
+ "files": {
+  "evaluation.json": {
+   "bytes": 3066,
+   "sha256": "5acdce4349c96527937a20fcf3c0b040c1372fce7212a3e3ab03bc699b5b59c9"
+  },
+  "predictions.json": {
+   "bytes": 3871960,
+   "sha256": "3979d1cfc77c15d409b2bdf020858fe51ff935300fca5510e945180a1a03cca9"
+  }
+ },
+ "generatedAt": "2026-12-05T20:39:40Z",
+ "models": [
+  {
+   "family": "xgb_abs",
+   "horizon": 1,
+   "kind": "xgb",
+   "loadWarnings": [],
+   "modelName": "xgb_abs-g13",
+   "modelSha256": "e05132b64c3634ef31f2689226d11a3796c6c741615653e594299bcf21a991c8",
+   "replay": {
+    "maxAbsDiffVnd": 4.656612873077393e-10,
+    "rowKeysSha256": "09f4fac33852ce624517b661bd735cdd50bf08281d15e3fceaecbae0a954fe73",
+    "rows": 80985,
+    "rowsNotBitEqual": 25,
+    "rowsOverTolerance": 0,
+    "toleranceVnd": 0.01,
+    "validationDays": 20,
+    "validationHotels": 315
+   },
+   "role": "champion_A",
+   "sealedPredictionsSha256": "23d5a3d3dccd0b829b79bb98b8f9c82fd5fb4314329594c039f43e06da6136c3",
+   "specSha256": "d084fb812f30bd654a5381444a6ac357df1f6b72ba770caeb03e9d88ce2f01f0"
+  },
+  {
+   "family": "xgb_abs",
+   "horizon": 3,
+   "kind": "xgb",
+   "loadWarnings": [],
+   "modelName": "xgb_abs-g04",
+   "modelSha256": "d3521a34e1763992c9ff65621bc443d905612a6380e7845691053bfaea94dc1a",
+   "replay": {
+    "maxAbsDiffVnd": 1.862645149230957e-09,
+    "rowKeysSha256": "3bea7c7db78c386068e8705d9a1abb8a9ead25cd927ecf4c8d3e0d9767605b42",
+    "rows": 65031,
+    "rowsNotBitEqual": 10,
+    "rowsOverTolerance": 0,
+    "toleranceVnd": 0.01,
+    "validationDays": 18,
+    "validationHotels": 311
+   },
+   "role": "champion_A",
+   "sealedPredictionsSha256": "639679efd550571effaf72d832f639a2b2ac76eb090b8a9c76829338cf242457",
+   "specSha256": "9f2ce1f0d42a81d533462639064c477af60f723a0051410592454cbb416bb3db"
+  },
+  {
+   "family": "hgb_l1",
+   "horizon": 7,
+   "kind": "hgb",
+   "loadWarnings": [
+    "InconsistentVersionWarning"
+   ],
+   "modelName": "hgb_l1-g15",
+   "modelSha256": "c3bba9f2bd66201d35a22ac7ab283094d861ce6360cd9989fa907b499abceae8",
+   "replay": {
+    "maxAbsDiffVnd": 4.656612873077393e-10,
+    "rowKeysSha256": "0b9bee39d42c4ee3fd0787192fb64ff12a9028e335b6ce1ed7137ca81590cbce",
+    "rows": 40555,
+    "rowsNotBitEqual": 7,
+    "rowsOverTolerance": 0,
+    "toleranceVnd": 0.01,
+    "validationDays": 14,
+    "validationHotels": 308
+   },
+   "role": "champion_A",
+   "sealedPredictionsSha256": "334d4b8a0f58493d6f9fd7fa9c66595b73ccf718f8d1d84b9ca5c8c91599e467",
+   "specSha256": "f630e3420e720b1e0f75a0467264d41557fc51dd84c4bda9a25d88b56cda800f"
+  },
+  {
+   "family": "hgb_l1",
+   "horizon": 14,
+   "kind": "hgb",
+   "loadWarnings": [
+    "InconsistentVersionWarning"
+   ],
+   "modelName": "hgb_l1_fixed",
+   "modelSha256": "ed3322108f1a062c4eb86bf954ca680afb8d2478be7bb4534b79b8852c13ae9b",
+   "replay": {
+    "maxAbsDiffVnd": 1.862645149230957e-09,
+    "rowKeysSha256": "a2663a54e9a401db991baa103d36e66de86ca06bc17e4f8a0fd43b71b57591ed",
+    "rows": 11795,
+    "rowsNotBitEqual": 5,
+    "rowsOverTolerance": 0,
+    "toleranceVnd": 0.01,
+    "validationDays": 7,
+    "validationHotels": 297
+   },
+   "role": "pipeline_fixed",
+   "sealedPredictionsSha256": "8c046facf3bb5dc2d103a44982c6815d5b6936bd2e28f3b0339adbb012d2fe49",
+   "specSha256": "705631b406d667898db49005ee6dbf9c38524cd974088e17ffc5b6ae6a216af3"
+  }
+ ],
+ "previewId": "preview-v1-2026-11-30-e874a1e1",
+ "registrySha256": "e432cc849b88698e6c3f863261b7134d17d01d643910dc8fedca7456c22cc747",
+ "schema": "preview-snapshot-1",
+ "semanticConfig": {
+  "direction": {
+   "comparison": "strict: > +T up, < -T down, else stable; unrounded",
+   "thresholdPct": 2.0
+  },
+  "horizons": [
+   1,
+   3,
+   7,
+   14
+  ],
+  "leadPolicy": "lead_time >= horizon",
+  "schema": "preview-snapshot-1",
+  "signal": {
+   "comparison": "wait iff min((forecast-current)/current) < -T/100 over needed horizons",
+   "horizons": [
+    1,
+    3
+   ],
+   "lead0": "book",
+   "missingForecast": "insufficient",
+   "rule": "decision_d0.model_rule",
+   "thresholdPct": 2.0
+  },
+  "status": {
+   "1": "trial",
+   "14": "fixed_not_tuned",
+   "3": "trial",
+   "7": "exploratory"
+  }
+ }
+}

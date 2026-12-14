@@ -40,12 +40,6 @@ def _validation(ctx: StepContext) -> dict[str, Any]:
     return validate_dataset(ctx.conn, dataset_version=ctx.dataset_version, config=ctx.config, manifest=manifest, output_root=ctx.output_root)
 
 
-def _not_implemented(name: str):
-    def run(ctx: StepContext) -> dict[str, Any]:
-        raise NotImplementedError(f"step {name!r} chua duoc cai dat (xem notes batch plan).")
-    return run
-
-
 STEP_FUNCTIONS = {
     "causal_references": _causal_references,
     "item_matches": _item_matches,

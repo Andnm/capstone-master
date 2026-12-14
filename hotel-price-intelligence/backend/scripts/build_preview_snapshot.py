@@ -1,8 +1,4 @@
-"""Dựng snapshot XEM THỬ mô hình cho dashboard (offline; chỉ suy luận). Snapshot chính (giữ nguyên giá) không đổi.
-
-    python -B scripts/build_preview_snapshot.py            # ghi data/serving/preview/<previewId> + CURRENT.json
-    python -B scripts/build_preview_snapshot.py --dry-run  # chạy đủ kiểm + replay + nạp thử bằng store của API (thư mục tạm), không ghi vào chỗ phục vụ
-"""
+"""Build the offline preview-model snapshot for the dashboard (inference only)."""
 from __future__ import annotations
 
 import argparse

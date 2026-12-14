@@ -10,12 +10,7 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.core.database import get_db_connection
-from app.scraper.anomaly_registry_lib import (
-    SourceIdentityError,
-    canonical_json,
-    observation_fingerprint,
-    require_source_identity,
-)
+from app.scraper.anomaly_registry_lib import SourceIdentityError, observation_fingerprint, require_source_identity
 
 
 def build_query(args) -> tuple[str, list]:

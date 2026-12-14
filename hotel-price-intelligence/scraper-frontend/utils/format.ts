@@ -21,11 +21,3 @@ export function formatDateTime(value: string | Date | null | undefined): string 
 export function toISODate(date: Date): string {
   return dayjs(date).format("YYYY-MM-DD");
 }
-
-export function fromISODate(value: string): Date {
-  return dayjs(value, "YYYY-MM-DD").toDate();
-}
-
-export function isPastDate(value: string | Date): boolean {
-  return dayjs(value).startOf("day").isBefore(dayjs().startOf("day"));
-}

@@ -1,10 +1,4 @@
-"""Sinh MOT notebook Colab tu chua cho dl_v2 (deep learning v2) (quy uoc `ml/COLAB.md`): cai ghim -> kiem -> Drive (dataset + KET QUA hoi quy upstream) -> `%%writefile` ma + lineage -> xac minh upstream
-(cau truc) -> chay -> chep + xac minh -> ket qua ra Drive.
-
-    python build_colab_notebook.py --out <thu muc giao hang> --delivery-id dd1_20261202 --upstream-manifest <NOTEBOOK_MANIFEST.json cua goi hoi quy DA PASS>
-
-`--upstream-manifest` ghim goi hoi quy (delivery_id + lineage aggregate + config) vao notebook: cau truc run hoi quy phai khop (fail-closed). SHA notebook/delivery_id do ben ngoai cap.
-"""
+"""Build the self-contained Colab notebook for the deep learning v2 run."""
 from __future__ import annotations
 
 import argparse
@@ -74,7 +68,7 @@ def build_notebook(delivery_id: str, upstream_manifest: bytes) -> tuple[dict[str
     up_pin = RB.pinned_upstream_manifest(upstream_manifest, cfg["upstream"])
     lineage = build_lineage(
         code_root=Path("/"), relative_files=[], family=FAMILY, delivery_id=delivery_id, config_sha256=cfg["config_sha256"], dataset_pin=cfg["dataset_pin"],
-        protocol={"plan_lock": "DL_V2_PLAN_LOCK_CANDIDATE_r1.md SHA 0229d17f...01f8 + reviewer 50", "upstream_delivery": up_pin,
+        protocol={"plan_lock": "registered deep learning v2 plan", "upstream_delivery": up_pin,
                   "claim_ceiling": {"1": "C3_if_confirmed", "3": "C3_if_confirmed", "14": "fixed_not_tuned"}},
         env_policy={"pinned": cfg["environment"]["expected_versions"], "record_only": cfg["environment"].get("record_only", [])}, source=RB._git_state())
     lineage["code"]["files"] = {rel: hashlib.sha256(normalized_bytes(path.read_bytes())).hexdigest() for rel, path in sorted(files.items())}
@@ -130,7 +124,7 @@ def build_notebook(delivery_id: str, upstream_manifest: bytes) -> tuple[dict[str
         "       \"--regression-notebook-manifest\", UP_MANIFEST, \"--mode\", \"official\", \"--run-id\", RUN_ID, \"--lineage\", PKG + \"/lineage.json\", \"--code-root\", PKG, \"--output-root\", \"/content/out\",\n"
         "       \"--journal-root\", JOURNAL_DRIVE, \"--units-root\", UNITS_DRIVE, \"--device\", \"cuda\"]\n"
         "proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)\nfor line in proc.stdout: print(line, end=\"\")\nrc = proc.wait()\nprint(\"EXIT CODE\", rc)\n"
-        "assert rc != 5, \"AUDIT: journal ghi nhan nhan TEST da duoc mo (hoac provenance upstream khac marker) ma chua hoan tat - DUNG, gui log cho implementer/reviewer (khong chay lai)\"\n"
+        "assert rc != 5, \"AUDIT: journal ghi nhan nhan TEST da duoc mo (hoac provenance upstream khac marker) ma chua hoan tat - DUNG, gui log de kiem tra (khong chay lai)\"\n"
         "assert rc in (0, 1), \"run DL khong thanh cong (loi tham so/dataset/upstream/moi truong); xem log\"\n"
         "if rc == 1: print(\"CANH BAO: co horizon FAILED/INCOMPLETE (bao cao van duoc giu; don vi fit da xong van con tren Drive) - xem h*_report.json; van chep + xac minh ket qua\")\n"))
     cells.append(RB._cell_code(
@@ -148,7 +142,7 @@ def build_notebook(delivery_id: str, upstream_manifest: bytes) -> tuple[dict[str
         "import json, os, sys\nsys.path[:0] = [PKG]\nfrom dl_v2.verify_run import verify_dl_run\nassert os.path.isdir(OUT_DRIVE), f\"khong thay {OUT_DRIVE}\"\n"
         "summary = verify_dl_run(OUT_DRIVE, journal_root=JOURNAL_DRIVE)\n"
         "assert json.load(open(OUT_DRIVE + \"/LINEAGE.json\", encoding=\"utf-8\"))[\"aggregate_sha256\"] == lineage[\"code\"][\"aggregate_sha256\"], \"lineage cua run khac goi notebook\"\n"
-        "print(json.dumps(summary, indent=1, default=str))\nprint(\"RUN HOP LE (toan ven) - gui thu muc\", OUT_DRIVE, \"cho implementer/reviewer.\")\n"))
+        "print(json.dumps(summary, indent=1, default=str))\nprint(\"RUN HOP LE (toan ven) - gui thu muc\", OUT_DRIVE, \"de kiem tra.\")\n"))
     notebook = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python"},
                                               "colab": {"provenance": []}}, "nbformat": 4, "nbformat_minor": 5}
     return notebook, lineage
@@ -170,14 +164,14 @@ Chay lan luot tu tren xuong. DL chay h1, h3 (CV: 24 ung vien x 3 seed), roi h14 
 
 ## 3. Ket qua
 `MyDrive/CAPSTONE/DeepLearning/<RUN_ID>/`: `h*_report.json`, `h*_tune_lock.json`, `h*_eval_lock.json`, `h*_test_lock.json`, `h*_test_pred_receipt.json`, `test_pred/`, `val_pred/`, `units/` (checkpoint dang ky), `h*_upstream_pin.json`, `LINEAGE.json`, `run_manifest.json`.
-Cell cuoi chay `verify_dl_run` (chi doc). Tren may: `python scripts/verify_dl_run.py --run-dir <thu muc> --journal-root <_journal>`. Gui lai ten thu muc (hoac zip) + log cho implementer/reviewer.
+Cell cuoi chay `verify_dl_run` (chi doc). Tren may: `python scripts/verify_dl_run.py --run-dir <thu muc> --journal-root <_journal>`. Gui lai ten thu muc (hoac zip) + log de kiem tra.
 
 ## 4. Quy tac van hanh
 - Journal ben vung tren Drive (`DeepLearning/_journal/<identity>/`; identity = mode/config/dataset/lineage/family — KHONG chua upstream; provenance upstream ghim trong `h*_upstream_pin.json` + marker). Runtime chet bat ky luc nao:
   chay lai notebook; horizon `done` duoc khoi phuc (khong cham lai); da co marker `outcomes_opened` ma chua `done`, HOAC provenance upstream khac marker, HOAC identity khac da mo nhan o cung ho/dataset => notebook DUNG (exit 5, AUDIT): gui log, khong tu chay lai.
 - Upstream khong phai ban hoi quy da ky/khong dung duoc => comparator `not_evaluable`, tran C1 (khong thay the).
 - Cell xac minh cuoi dung SAU khi da publish: KHONG chay lai DL, KHONG doi `RUN_ID`; dat `VERIFY_ONLY = True` (Cell 3) + chay cac cell `%%writefile`/lineage, bo qua cell chay va cell chep, roi chay cell xac minh cuoi.
-- Khong sua cell `%%writefile` (lineage bao loi). Tran claim: h1/h3 `C3_if_confirmed` (can PASS RESULTS + exposure audit), h14 `fixed_not_tuned`. Khong chay smoke tren dataset official.
+- Khong sua cell `%%writefile` (lineage bao loi). Tran claim: h1/h3 `C3_if_confirmed` (can independent result review + exposure audit), h14 `fixed_not_tuned`. Khong chay smoke tren dataset official.
 - **Pham vi goi:** chi chay h1, h3, h14 (h7 TAT; khong co fit nghien cuu). **Sau khi khoi phuc tu journal** (chay lai khi horizon da `done`): co `h*_report.json`, cac khoa, receipt, `val_pred/`, `test_pred/` (artifact niem phong) va checkpoint dang ky (chep lai tu kho don vi, kiem SHA);
   KHONG co bang danh gia theo hang `h*_evaluation_validation.parquet`/`h*_evaluation_test.parquet` (journal khong giu; so lieu da nam trong report). Muon bang theo hang thi dung artifact niem phong da luu, khong mo lai nhan.
 """

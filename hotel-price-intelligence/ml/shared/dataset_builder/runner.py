@@ -12,7 +12,7 @@ from typing import Any, Callable, Iterator
 
 from . import env
 from .cleanup import cleanup_from
-from .code_identity import CodeIdentityError, assert_official_clean, verify_code_identity
+from .code_identity import assert_official_clean, verify_code_identity
 from .db import connect, execute, scalar, utc_now
 from .n1_policy import verify_policy as verify_n1_policy
 from .manifest import (

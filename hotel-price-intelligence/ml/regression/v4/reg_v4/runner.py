@@ -731,7 +731,7 @@ def _stage3(access: SplitAccess, report: dict[str, Any], cfg, features, enc, enc
     report["warnings"] = issues + (["moi truong lech phien ban da ghim (exploratory_env_drift)"] if (report.get("environment") or {}).get("status") == "exploratory_env_drift" else []) + (
         ["run smoke: khong phai ket qua"] if cfg.get("smoke") else [])
     report["claims"] = {"claim_ceiling": report["claim_ceiling"], "claim_ready": False,
-                        "why": "claim C3 can PASS RESULTS + exposure ledger audit (holdout validity); runner khong tu tuyen bo"}
+                        "why": "claim C3 can independent result review + exposure ledger audit (holdout validity); runner khong tu tuyen bo"}
     report["status"] = "ok"
     report["elapsed_seconds"] = round(time.time() - started, 1)
     report["donor_payload"] = dict(donor_payload) if donor_payload else None

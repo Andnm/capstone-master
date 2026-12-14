@@ -1,13 +1,4 @@
-"""weighted_ext_v1 (WX-PROTO-v1): HGB-L1 trong so su kien cho h7 (research CV, tran C2_exploratory) va h14 (FIXED, alpha=2 dang ky truoc, tran fixed_not_tuned), tren dataset official + run hoi quy d3.
-
-    python run_weighted_ext_v1.py --dataset-dir <ds_20261201_off2> --regression-run-dir <.../Regression/run_1> --regression-h7-run-dir <.../Regression/run_1_h7> --mode wx_official \
-        --run-id wx_run_1 --lineage lineage.json --journal-root <Drive/Weighted/_journal> --regression-journal-root <Drive/Regression/_journal> --regression-notebook-manifest <...>
-
-Thu tu: dataset + lineage + moi truong -> upstream CAU TRUC theo horizon (khong doc Parquet; thieu/hong => horizon `dependency_unverified`, 0 lan mo nhan, KHONG thay bang persistence) -> tien kiem audit
-(guard xuyen identity/mode) -> tung horizon: [journal: restore/AuditRequired/chay] -> TRAIN -> TUNE-LOCK -> validation -> EVAL-LOCK -> [chi C1/C2] TEST.
-Ma thoat: 0 ok, 1 co horizon failed/dependency_unverified/FAILED_REPRODUCIBILITY (bao cao van duoc giu), 2 tham so/run ton tai/journal, 3 dataset/lineage, 4 moi truong lech, 5 can audit (journal).
-`smoke`: dataset KHAC dataset official ghim; run-id `smoke_*`; khong phai ket qua.
-"""
+"""Event-weighted HGB-L1 for the research horizon h7 and the fixed horizon h14."""
 from __future__ import annotations
 
 import argparse

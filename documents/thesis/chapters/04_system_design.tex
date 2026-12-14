@@ -1,0 +1,205 @@
+\chapter{System and Forecasting Design}
+\label{ch:system-design}
+
+This chapter describes what was built to collect listed prices and to show forecasts, and how the forecasting models were set up. It builds on Chapter~\ref{ch:data-methodology} on page~\pageref{ch:data-methodology}, which defines what was collected, the dataset, the model inputs, and the evaluation rules, and it leaves the measured results to Chapter~\ref{ch:results} on page~\pageref{ch:results}.
+
+\section{Requirements and use cases}
+\label{sec:design-requirements}
+
+The system serves three kinds of user. An \emph{operator} maintains the property list, runs collection sessions, and exports the results. A \emph{hotelier} at an independent property compares its listed price with those of similar properties for a given stay date and looks a few days ahead. A \emph{traveller} looks at the price history of one property for a chosen check-in date together with a short forecast. None of the views takes a booking or a payment, and no study with real users was carried out.
+
+Table~\ref{tab:requirements} on page~\pageref{tab:requirements} lists the requirements, with the criterion used to check each one and the kind of evidence behind it; R3 to R5 carry numeric targets. Requirement R9, that a fitted model supply the default forecast, was not met under the final serving rule (Section~\ref{sec:results-main} on page~\pageref{sec:results-main}), and R6 to R8 were met only in part, as Section~\ref{sec:design-serving} on page~\pageref{sec:design-serving} describes.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Requirements and how each was checked}
+\label{tab:requirements}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\toprule
+No. & Requirement & Criterion & Evidence \\
+\midrule
+R1 & The operator starts a session from a property list and chosen check-in dates, and reading runs in the background & One reading is created for each property and date, and the session continues after the browser is closed & Software tests, fault injection \\
+R2 & The operator follows progress, repeats failed readings, and exports results & Counts and outcomes are shown, and offers can be downloaded as a spreadsheet & Software tests \\
+R3 & Every parsed option of a successful reading is stored & Parsed options equal stored options plus removed exact duplicates (target 100\%) & Integrity query \\
+R4 & Sessions succeed technically & At least 90\% of readings in a session finish without a technical failure & Session records \\
+R5 & A large longitudinal record is built & At least 100,000 price observations & Record count \\
+R6 & The traveller sees price history and short forecasts for a property and date, with informational timing guidance & Each answer states its data date, and unavailable values carry a reason & Contract and display tests \\
+R7 & The hotelier compares with 5 to 15 properties chosen by destination, review score, and review count & Group figures are shown only for a group that is large enough & Contract tests \\
+R8 & The hotelier sees the forecast level of the group over 14 days and alerts on a price gap or a predicted market movement around a holiday & Each alert states its rule and threshold & Contract tests \\
+R9 & At least one selected regression model supplies the default forecast & The default forecast comes from a fitted model that passed the serving rule & Serving rule on validation \\
+R10 & Service measures are reported & Response time, data freshness, retraining time, and recovery after interruption & Measurements, logs, fault injection \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\section{Logical architecture and technology}
+\label{sec:design-architecture}
+
+Figure~\ref{fig:architecture} on page~\pageref{fig:architecture} shows how information flows from a public listing page to a screen. The operator interface creates a collection session. A background program, the \emph{worker}, takes the planned readings of the session one by one from a waiting list, called a job queue, and stores the results in a database. A data preparation step reads those records, applies the eligibility rules of Section~\ref{sec:method-construction} on page~\pageref{sec:method-construction}, and writes the versioned analytic dataset as files. Models are fitted and evaluated from these files only. A separate step then builds a \emph{forecast snapshot}, a set of files holding observed prices, forecasts, and property information as of one date, called the data date. A service that can only read answers the two product applications from that snapshot, so every forecast shown on a screen belongs to one snapshot built from stated inputs.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=1.05cm, text width=2.75cm}]
+  \node[box] (src) at (0,3.3) {Booking.com public property pages};
+  \node[box] (col) at (4.05,3.3) {Collection: operator interface, session service, worker};
+  \node[box] (db) at (8.1,3.3) {Observation database};
+  \node[box] (prep) at (12.15,3.3) {Quality checks and data preparation};
+  \node[box] (data) at (12.15,1.35) {Versioned analytic dataset (files)};
+  \node[box] (fit) at (8.1,1.35) {Offline model fitting and evaluation};
+  \node[box] (snap) at (4.05,1.35) {Forecast snapshot (files)};
+  \node[box] (api) at (0,1.35) {Read-only forecast service};
+  \node[box] (hot) at (0,-0.95) {Hotelier application};
+  \node[box] (trv) at (4.05,-0.95) {Traveller application};
+  \draw[->] (src) -- (col);
+  \draw[->] (col) -- (db);
+  \draw[->] (db) -- (prep);
+  \draw[->] (prep) -- (data);
+  \draw[->] (data) -- (fit);
+  \draw[->] (fit) -- (snap);
+  \draw[->] (data.south) -- ++(0,-0.35) -| ([xshift=6mm]snap.south);
+  \draw[->] (snap) -- (api);
+  \draw[->] (api) -- (hot);
+  \draw[->] (api.south east) -- (trv.north west);
+\end{tikzpicture}
+\caption{Logical architecture, from public listing pages to the two product applications}
+\label{fig:architecture}
+\end{figure}
+
+The web interfaces use Next.js and the services use FastAPI in Python, both widely used web frameworks. Because the offer tables of a Booking.com page are filled in by scripts, the collection program opens each page in a Chrome browser without a visible window, controlled by Selenium, and reads the page content with BeautifulSoup. A MySQL 8 database holds the records and the job queue. The analytic dataset is a set of versioned Parquet files, a compact format for tables. Regression and classification models use scikit-learn and XGBoost, the neural networks use PyTorch, and the models were fitted in hosted notebooks on Google Colab.
+
+\section{Collection application}
+\label{sec:design-collection}
+
+Section~\ref{sec:method-protocol} on page~\pageref{sec:method-protocol} defines what a session reads. The application that runs a session has a web page for the operator, a service that records sessions, and a worker that opens property pages one at a time, with pauses of random length between them. The service only checks the request and creates one planned reading for each property and check-in date. The worker then stores each result as it goes, so the browser can be closed while a session runs. An interrupted reading can be tried again while attempts remain. The offers of a reading and its status are saved together in one database transaction, so that either both are stored or neither is. Table~\ref{tab:workflow} on page~\pageref{tab:workflow} lists the daily steps.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Daily workflow of the operator}
+\label{tab:workflow}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Step & Operator & Application response \\
+\midrule
+1. Check the list & Uploads the spreadsheet of property names and addresses, one sheet per destination & Reports valid, invalid, and repeated addresses before any page is requested \\
+2. Start & Selects the day's check-in dates from the sampling calendar and starts the session & Rejects past or repeated dates and other destinations, creates the readings, and warns if no worker is running \\
+3. Follow and repeat & Watches the session and requests another attempt for technical errors & Shows counts, filters readings by destination and outcome, and returns repeats to the queue \\
+4. Check and export & Runs the session report and downloads the results & Marks each check as pass, warning, or fail and produces a spreadsheet of offers, addresses read, and option counts \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+Table~\ref{tab:outcomes} on page~\pageref{tab:outcomes} shows how the possible outcomes of a reading, introduced in Section~\ref{sec:method-comparability} on page~\pageref{sec:method-comparability}, are recorded. The first outcome in that table rests on a check that the option counts add up. This check can only confirm what was saved; it cannot show that a page was read completely. The other outcomes differ in what they tell: a sold-out result, or a property that cannot be booked, says something about availability, whereas a technical error says nothing about the property. One outcome needs a further rule. Sometimes Booking.com redirects the address of a property to a search page. The link is treated as dead only if a second check of the address, without stay dates, gives the same result. That second check was added during the collection period, after a single redirect proved unreliable. Confirmed redirects on three calendar days in a row mark a property for manual review, and no property is removed automatically.
+
+The session report reads the stored records without changing them. It checks that every planned reading is accounted for, that option counts add up, that stored web addresses match the requested stay, how the number of properties compares with the previous session, which errors occurred, how often a price or a room description is missing, and whether any price lies outside broad limits for its destination. All of these checks concern the quality of the collection, and the report draws no conclusion about prices.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Outcomes of a reading and the records kept}
+\label{tab:outcomes}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Outcome & Assigned when & Record kept \\
+\midrule
+Priced offers & Parsed offers were reconciled with stored options & One observation per distinct parsed room-and-rate option \\
+Incomplete & Options were rejected or the counts did not reconcile & The stored options and the counts that show the gap \\
+Sold out & The page reports no availability for the stay & A status record without a price \\
+Cannot be booked & The page states that the property cannot currently be booked & The property status and no price \\
+Dead link & The address redirects to a search page and a second check confirms it & A technical error naming this cause and no price \\
+Technical error & The page could not be loaded or read & The type and message of the error; the reading can be repeated \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+Two limits come with this design. First, the application depends on the layout of Booking.com pages, and the platform may show different offers on different visits, so each record describes one reading at one moment. Second, every session was started by the operator, so a missed session appears as missing coverage (Section~\ref{sec:results-data} on page~\pageref{sec:results-data}).
+
+\section{Forecasting design}
+\label{sec:design-forecasting}
+
+The target and inputs are defined in Section~\ref{sec:method-target} on page~\pageref{sec:method-target}, and the evaluation rules in Section~\ref{sec:method-evaluation} on page~\pageref{sec:method-evaluation}. This section describes the models that were compared and how their settings were chosen.
+
+\subsection{Persistence and the learned target}
+
+Persistence returns the current price of the series, which is the same as predicting a log ratio of zero. A learned model predicts a log ratio $\hat z$ and returns the price $y_{s,t}\exp(\hat z)$. Working with ratios puts cheap and expensive rooms on a common relative scale. It also means that a model is not trained directly on the quantity that is reported. For one row, the error in dong is $y_{s,t}\lvert\exp(\hat z)-\exp(z)\rvert$, so rows of expensive rooms count for more in the reported error than they did during training.
+
+\subsection{Regression families}
+
+Gradient boosting builds a forecast as the sum of many small decision trees, added one at a time, each trained to reduce the error left by the trees before it \cite{chen2016}. Two implementations were used: histogram-based gradient boosting from the scikit-learn library, and XGBoost with histogram splitting. The tuned families differ mainly in their loss, the measure of error that training tries to reduce. With $e=z-\hat z$ the difference between the true and the predicted log ratio, the absolute-error loss is $\lvert e\rvert$. The pseudo-Huber loss with slope $\delta$ is $\delta^2\bigl(\sqrt{1+(e/\delta)^2}-1\bigr)$; it behaves like a squared error for small differences and like an absolute error for large ones. Squared error, $e^2$, punishes a large difference far more heavily. This matters here because most targets are zero while a few changes are very large: an absolute or pseudo-Huber loss limits how strongly those extreme rows pull the fitted values. In experiments on the earlier development dataset, models with squared error showed no clear gain over persistence while models with absolute error did. This led to tuning the robust losses and keeping squared-error versions as comparisons. Those experiments are exploratory and overlap the final training period (Section~\ref{sec:method-split} on page~\pageref{sec:method-split}).
+
+Three families were therefore tuned: boosting with absolute-error loss in scikit-learn (HGB-AE), XGBoost with an absolute-error objective (XGB-AE), and XGBoost with a pseudo-Huber objective (XGB-PH). Against these stood four comparison models trained with squared error. A random forest averages many trees trained on random resamples of the rows \cite{breiman2001}; ridge regression fits a linear relationship while keeping its coefficients small; and the two boosting implementations were also run with squared error and fixed settings.
+
+Choosing the settings of a model, called tuning, used the training period only. Each tuned family first tried twelve settings drawn at random and then searched a small grid of at most 81 combinations around the best of them. The random forest had a search of the same form with a grid of at most 27, and ridge regression compared three strengths of its penalty. The validation period then chose among the finalists, and the test period gave the final judgement. So that runs can be repeated, early stopping was switched off and random seeds were fixed. Appendix~\ref{app:segments} on page~\pageref{app:segments} gives the search ranges and, in Table~\ref{tab:model-settings} on page~\pageref{tab:model-settings}, the settings that reached evaluation.
+
+The inputs were then prepared to suit each family. Tree models received yes-or-no inputs as 0 or 1, and destination, lead-time band, and history mode as whole-number codes from lists fixed before fitting; missing values stayed missing. For ridge regression, each category became a column of its own, and missing numeric values were filled with the median and marked, after which numeric inputs were standardized, using only the fitting rows of each fold.
+
+\subsection{History modes and the serving rule}
+
+One model covers both history modes of Section~\ref{sec:method-target} on page~\pageref{sec:method-target} and receives the mode as an input. The serving rule of Section~\ref{sec:method-evaluation} on page~\pageref{sec:method-evaluation} then decides, separately for each mode, what the application shows by default. A mode that does not pass the rule receives the persistence forecast even when a model had been selected for that horizon.
+
+\subsection{Direction classifier}
+
+The direction model, a \emph{classifier}, answers a simpler question: will the price fall by more than 2\%, stay within that band, or rise by more than 2\% by the target date? Logistic regression, histogram gradient boosting, and XGBoost were each fitted with and without balanced class weights. Because falls and rises are rarer than stable prices, a balanced weight gives a row of class $k$ the value $n/(3n_k)$, computed from the $n$ fitting rows, of which $n_k$ belong to class $k$, so that the three classes carry the same total weight. Three settings of logistic regression and four of each boosting implementation, each with both weight options, gave 22 candidates. The predicted class was the one with the highest estimated probability. The probabilities were not calibrated, so they should not be read as reliable chances.
+
+To judge it, the classifier was compared with simple rules: always answering stable; momentum, which repeats the direction of the latest observed change if that change exceeded 2\% and otherwise answers stable; and the direction implied by each regression forecast under the same band. Two fixed variants, one adding six ratios between recent price history and the current price and one removing the price-history inputs, showed how much the classifier depended on these inputs. The condition for adding value is stated in Section~\ref{sec:results-extensions} on page~\pageref{sec:results-extensions}.
+
+\subsection{Weighting rows with changed prices}
+
+Most daily prices do not change (Table~\ref{tab:train-change} on page~\pageref{tab:train-change}). Removing the unchanged rows would throw away information about stability, so the weighting experiment kept every row and instead raised the weight of the rows whose price changed. With current price $c_r$ and target $y_r$, a training row received
+\begin{equation}
+w_r = \frac{1 + (\alpha - 1)\,\mathbf{1}\bigl[\lvert y_r - c_r\rvert / c_r > 0.02\bigr]}{\bar w},
+\end{equation}
+where $\mathbf{1}[\cdot]$ equals one when the condition inside holds and zero otherwise, and $\bar w$ is the average of the numerator over the fitting rows, which keeps the average weight equal to one. A row whose price moved by more than 2\% thus counts $\alpha$ times as much as a stable row. The values tried were 2, 4, and 8. Weights were computed from the fitting rows of each fold only. All other settings were those of the unweighted HGB-AE fit at the same horizon, and $\alpha = 1$ reproduces that fit. The conditions for accepting a weighted model, and the handling of the longer horizons, are given with the results in Section~\ref{sec:results-extensions} on page~\pageref{sec:results-extensions}.
+
+\subsection{Neural networks}
+
+Four network designs took on the same task as the regression models, predicting the log ratio, and were trained with absolute-error loss. The first, a static design, received the model inputs expanded into 80 numbers: categories became columns of their own, missing values were marked, and numeric values were rescaled using the fitting rows. At three days, six ratios of recent price history to the current price and their missing-value markers were added, giving 92 numbers, although the regression models had not adopted those ratios. The other three designs also received the recent history of the same series as a sequence of up to 14 daily samples ending on the forecast date. Each step of the sequence carried the logarithm of its price relative to the current price, the rooms-left message and the discount with a marker when either was missing, the age of the step, the gap to the step before it, and the lead time. Shorter histories were padded and the padding ignored, and no step after the forecast date was included. One design laid the sequence out flat as input to a plain feed-forward network, one read it with a single-layer long short-term memory (LSTM) network \cite{hochreiter1997}, and one with a single-layer Transformer encoder that was told the age of each step \cite{vaswani2017}. In the last two, a summary of the sequence was combined with a transformed version of the static inputs before the final output.
+
+Each design came in a small and a large size and was trained for 20, 30, or 60 passes over the data (Appendix~\ref{app:segments}). The reported forecast was the average of the prices predicted by three copies of the model started from different random seeds. Two fixed comparisons were added: the static design trained with squared error, and the selected sequence design without the inputs derived from price history. Replacing the boosted model required several results at once. A network would have replaced it only if, on validation, its lift over persistence had an interval above zero, its error was at least 2\% below that of HGB-AE with an interval of the difference above zero, and each of the three seeds had an error below that of HGB-AE; the same margin and interval were then required on the test period.
+
+\subsection{Comparison contract}
+
+Table~\ref{tab:contract} on page~\pageref{tab:contract} summarizes the comparisons. At each horizon, the contenders of a comparison were scored on the same rows within the periods of Section~\ref{sec:method-split} on page~\pageref{sec:method-split}. The test period was scored only after the choice named in the last column had been made, and the weighting comparison stopped before reaching it (Section~\ref{sec:results-extensions} on page~\pageref{sec:results-extensions}).
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Design of the model comparisons}
+\label{tab:contract}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.19\textwidth}@{}}
+\toprule
+Comparison & Changed & Held fixed & Judged against & Decided on \\
+\midrule
+Regression families & Model family and loss & Rows, inputs, target & Persistence & Training folds, then validation \\
+Squared-error controls & Linear, forest, and boosting with squared loss & Rows, inputs, target & Persistence and the robust-loss families & Reported, not selected for default forecasts \\
+Six history ratios & Six added inputs & HGB with absolute error, rows & Same family without them & Training folds and validation \\
+Sample weighting & Weight $\alpha$ on changed rows & HGB settings, inputs, folds & Unweighted fit & Training folds, then validation; no folds at 14 days \\
+Direction classifier & A class replaces a price & Rows, 2\% band & Constant, momentum, and regression directions & Training folds, then validation \\
+Neural networks & Architecture and sequence input & Target, loss, rows & Persistence and HGB with absolute error & Out-of-fold training rows, then validation \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\section{Serving and dashboard}
+\label{sec:design-serving}
+
+The product side of the system works on past data. A program run offline builds the forecast snapshot, which holds, for each supported pair of property and check-in date, the latest observed offer with its price history, forecasts one and three days ahead, and property information, all as of one data date. The service loads the snapshot when it starts, checks it, and answers requests from memory; it keeps no database connection and runs no model while answering. Both product applications, whose interface text is in Vietnamese, use this service, which also returns the rules it applies. Seven and fourteen days, for which the default forecast holds no value, are answered as unavailable, and invalid requests receive clear messages.
+
+The demonstration reads by default a snapshot that follows the final serving rule and uses data up to 30~November 2026. Since no history mode passed that rule (Section~\ref{sec:results-main} on page~\pageref{sec:results-main}), its default forecasts at one and three days equal the current price, and the default screens show no estimated direction and no classifier output. The service can also read a snapshot with model forecasts, which the final demonstration does not use. Each application states which data date it shows. No snapshot shows live prices, and the service does not read a new page when a user asks about a date that the snapshot does not contain.
+
+In the traveller application, a user chooses a destination, a property, and one of the supported check-in dates. The screen shows the observed price and the time at which it was read, the room conditions, how many earlier observations exist and over what period, a chart of the price history, and a card for each horizon. With a model snapshot, one sentence per horizon states the estimated direction and size of the change under the 2\% band, with a note that this is not a recommendation to buy. With the snapshot of the final rule, the main view states instead that the demonstration gives no sufficient basis for advising a booking now or a wait for another price. Informational guidance on booking now or waiting appears only as those direction sentences and as the trial signal of the model preview described below.
+
+The hotelier application compares a chosen property with a group of similar properties, called peers, in the same destination and for the same check-in date. Peers are other properties that have a one-day forecast and a review score within 0.5 points of the chosen one; the 15 closest are kept, and group figures appear only when at least five are found. The screen shows the median listed price of the group, the rank of the property, and the median forecast and change when at least five peers have a forecast. A position alert appears when the listed price of the property differs from the peer median by 15\% or more, a threshold that is a design choice and was not checked against outcomes. A market alert appears when the median forecast change of the group exceeds 2\% in either direction. The first alert uses observed prices only. The second cannot appear under persistence, because every predicted change is zero. These screens have three limits: the number of reviews is not used to choose peers, the group forecast covers one and three days only, and no alert is tied to holidays, although both views list national and local events for the check-in date.
+
+Both applications also offer a model preview, which is switched off by default and leaves the default forecast unchanged. An offline step builds it on the demonstration snapshot from four regression models fitted on the training period only: the selected XGB-AE models at one and three days, the exploratory HGB-AE model at seven days, and the fixed HGB-AE settings at fourteen days. It is built only if each model reproduces its earlier validation forecasts. Where the target date does not pass the check-in date, the screen shows the current price and the model estimate side by side, with the status of each model and its lift on validation and test. The traveller view adds a signal that follows the rule of the booking simulation (Section~\ref{sec:results-decisions} on page~\pageref{sec:results-decisions}): wait when the lowest estimate at one or three days within the remaining lead time lies more than 2\% below the current price, and otherwise book. If any estimate required by the remaining lead time is missing, the view displays insufficient information and gives no booking signal. The test outcome of that rule and a note that the signal is not advice appear with it. The hotelier view adds peer medians at one and three days (Appendix~\ref{app:preview} on page~\pageref{app:preview}).
+
+\newpage\section{Implementation and traceability}
+\label{sec:design-traceability}
+
+The code keeps the services, the three web applications, and the modules for the dataset and each model family apart. Automated tests cover the services, the data and model modules, and the display logic of the two product applications, but not the collection interface. So that results can be traced, the final runs used fixed library versions and saved their settings and predictions. The requirements in Table~\ref{tab:requirements} on page~\pageref{tab:requirements} are addressed by four kinds of evidence: automated tests, including checks of what the service returns and what the screens display; integrity queries, such as the option counts and the use of earlier observations only; session records and operating logs; and direct measurements, with one deliberately injected fault. Table~\ref{tab:system-checks} in Chapter~\ref{ch:results} on page~\pageref{tab:system-checks} reports each result with its scope.

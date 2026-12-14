@@ -1,0 +1,157 @@
+{
+ "builder": {
+  "codeInventory": {
+   "app/dashboard/rules.py": "d42cdcd1ae4b9ce747415a96aaa051f70c763fc40a396cb07c266f24300e6cfd",
+   "app/ml_serving/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "app/ml_serving/baseline_snapshot.py": "4dd3d8e34274442d984a646878aba0df995831aa156553d0b8f2c9b5646ab910",
+   "app/ml_serving/errors.py": "5196b02811d0e0d1b66bb8fcf0a1a7021678eba6d4f6bb87bcff90b98e3db95b",
+   "app/ml_serving/hotel_meta.py": "edddc9ad77be009e54b426ffacc81088cf0fba06fbddd950464e9720222a9c31",
+   "app/ml_serving/registry.py": "3fd033d9966d6c7e872f490725191e00b0b8294a64d38b85fea313b56f42747e",
+   "app/ml_serving/snapshot.py": "e0fa5e563a8586f4961e009d1bbb82a8ec997f0359b86ae2ec8a722964c416bf",
+   "scripts/build_serving_snapshot.py": "3995846c25b58012ea612a11353d6c44b9c7cb8e4631f55b61cb43bbbaf13cc9"
+  },
+  "codeSha256": "f1a8659615214533c3c55ab36caae1dd45709a4e9305c84964bfd58c24e389df",
+  "config": {
+   "change7Policy": "price at exact asOf-7 of same series else null",
+   "columnsRead": [
+    "hotel_id",
+    "checkin_date",
+    "canonical_series_id",
+    "vn_observation_date",
+    "prediction_time",
+    "warehouse_record_id",
+    "inference_mode",
+    "city",
+    "lead_time",
+    "current_price",
+    "max_occupancy",
+    "room_area_m2",
+    "breakfast_included",
+    "free_cancellation",
+    "history_observation_count",
+    "history_span_days"
+   ],
+   "historyPolicy": "vn_observation_date <= dataAsOf (causal, no fill)",
+   "prediction": "predicted price = observed price at dataAsOf"
+  },
+  "version": "serving-baseline-1.0.0"
+ },
+ "bundles": [],
+ "capabilities": {
+  "classifier": {
+   "available": false,
+   "reason": "not_validated"
+  },
+  "horizons": [
+   1,
+   3
+  ],
+  "predictionSource": "persistence_baseline"
+ },
+ "claimLevel": "baseline_only_retrospective",
+ "contentSha256": "20937ee2eac6849bb1e8e83b84d8bdeb38257f3459b007483ea000f5b904967d",
+ "counts": {
+  "historySeries": 4738,
+  "historySpanNull": 244,
+  "hotelCityMismatchWithMetadata": 0,
+  "hotels": 294,
+  "hotelsWithoutMetadata": 0,
+  "lead0Excluded": 65,
+  "pairs": 4738,
+  "pairsH1": 4738,
+  "pairsH3": 4549
+ },
+ "dataAsOf": "2026-11-30",
+ "datasetInputs": {
+  "observations": {
+   "columnsRead": [
+    "hotel_id",
+    "checkin_date",
+    "canonical_series_id",
+    "vn_observation_date",
+    "prediction_time",
+    "warehouse_record_id",
+    "inference_mode",
+    "city",
+    "lead_time",
+    "current_price",
+    "max_occupancy",
+    "room_area_m2",
+    "breakfast_included",
+    "free_cancellation",
+    "history_observation_count",
+    "history_span_days"
+   ],
+   "contentSha256": "073c7de7eee94721afddbf2b5aaf80aa60899dece34f7904ec20b738220b9394",
+   "fileSha256": "969ad1f2a7899fe15a9fcb3a0ae85d2040bacbdc84fd19d1fcc52ba5e59cfadb",
+   "purpose": "official",
+   "rows": 403899
+  }
+ },
+ "datasetVersions": {
+  "h1": "ds_20261201_off2",
+  "h3": "ds_20261201_off2"
+ },
+ "files": {
+  "catalog.json": {
+   "bytes": 4063162,
+   "sha256": "49f59134025436a98037803f8f23cef102b68ca7e57526e947c77f7d11571822"
+  },
+  "history.json": {
+   "bytes": 2310769,
+   "sha256": "91323a827132827ddf228670e8e0ed8254d81cff25d57f1573513ae3ef3c84f9"
+  },
+  "hotels.json": {
+   "bytes": 38930,
+   "sha256": "fef30d890923777b2e59f8a04002c1bac67a3edb81daadf451e856de5790e7c2"
+  },
+  "modelinfo.json": {
+   "bytes": 118,
+   "sha256": "5a92324d30441e4ec5ca70c13b94508acb935ac0626b20627b47e0476a141422"
+  }
+ },
+ "generatedAt": "2026-12-03T20:34:48Z",
+ "hotelsMeta": {
+  "exportedAtUtc": "2026-12-03T20:34:43Z",
+  "fileSha256": "7607bfa0224b30787554645655dd3a9d0ec945ab39c1d43a6e9f0f09da432d22",
+  "hotelsSha256": "c612c9af460d7020d08ea0e85ddc13997dd86ac8b35fd7d25a68be775a810727",
+  "rowCount": 358,
+  "select": "SELECT hotel_id, name, city, review_score FROM hotels ORDER BY hotel_id"
+ },
+ "registrySha256": null,
+ "schema": "serving-snapshot-2",
+ "semanticConfig": {
+  "alerts": {
+   "marketComparison": ">",
+   "marketPct": 2.0,
+   "positionComparison": ">=",
+   "positionPct": 15.0
+  },
+  "compset": {
+   "aggregation": "median",
+   "bandTenths": 5,
+   "maxPeers": 15,
+   "minGroupSize": 5,
+   "noWidening": true,
+   "reviewRepresentation": "integer tenths",
+   "scope": "same city, same check-in, quote at as-of"
+  },
+  "direction": {
+   "comparison": "strict: > +T up, < -T down, else stable; unrounded",
+   "thresholdPct": 2.0
+  },
+  "horizons": {
+   "leadPolicy": "lead_time >= horizon",
+   "served": [
+    1,
+    3
+   ],
+   "unsupported": [
+    7,
+    14
+   ]
+  },
+  "pctUnit": "percentage_points"
+ },
+ "snapshotId": "serve-v2-2026-11-30-20937ee2"
+}

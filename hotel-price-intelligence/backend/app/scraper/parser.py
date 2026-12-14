@@ -107,19 +107,3 @@ def infer_max_occupancy(room_type_raw: Optional[str], scraped_occupancy: Optiona
     if re.search(r'\bquad(?:ruple)?\b', text):
         return max(4, scraped_occupancy or 0)
     return scraped_occupancy
-
-
-def select_reference_room(rooms: List[Dict[str, Any]]) -> Optional[int]:
-    if not rooms:
-        return None
-
-    def price_of(r):
-        return r.get("price_per_night") if r.get("price_per_night") is not None else float("inf")
-
-    two_person_rooms = [
-        (i, r) for i, r in enumerate(rooms)
-        if r.get("max_occupancy") is not None and r["max_occupancy"] <= 2
-    ]
-    candidates = two_person_rooms if two_person_rooms else list(enumerate(rooms))
-    best_index, _ = min(candidates, key=lambda pair: price_of(pair[1]))
-    return best_index

@@ -84,18 +84,6 @@ def classify_validation(*, tech_status: str, gate: dict[str, Any] | None) -> dic
     return {"class": "C1", "stage": "final", "reasons": list(gate["hgb_reasons"])}
 
 
-def finalize_after_test(validation_class: dict[str, Any], test_delta_point: float | None) -> dict[str, Any]:
-    if validation_class["class"] != "validation_gate_met":
-        return dict(validation_class)
-    if test_delta_point is not None and math.isfinite(test_delta_point) and test_delta_point > 0:
-        return {"class": "C2", "stage": "final", "reasons": [], "note": "dev conditional gain; test da lo, khong phai xac nhan doc lap"}
-    return {"class": "C1", "stage": "final", "reasons": ["test_guard_fail"]}
-
-
-def trial_class() -> dict[str, Any]:
-    return {"class": "trial_only/not_evaluated", "stage": "trial", "reasons": []}
-
-
 def finalize_after_test_v2(validation_class: dict[str, Any], *, gain_vs_hgb: float | None, delta_ci: dict[str, Any] | None, delta_point: float | None, margin: float = MARGIN,
                            holdout_valid: bool = True, contract_complete: bool = True) -> dict[str, Any]:
     if validation_class["class"] != "validation_gate_met":
@@ -103,7 +91,7 @@ def finalize_after_test_v2(validation_class: dict[str, Any], *, gain_vs_hgb: flo
     state = _ci_state(delta_ci)
     margin_ok = bool(gain_vs_hgb is not None and math.isfinite(gain_vs_hgb) and gain_vs_hgb >= margin)
     if margin_ok and state == "lower_positive" and holdout_valid and contract_complete:
-        return {"class": "C3_if_confirmed", "stage": "final", "reasons": [], "note": "can PASS RESULTS + exposure audit; khong phai xac nhan doc lap"}
+        return {"class": "C3_if_confirmed", "stage": "final", "reasons": [], "note": "can independent result review + exposure audit; khong phai xac nhan doc lap"}
     if delta_point is not None and math.isfinite(delta_point) and delta_point > 0:
         why = []
         if not margin_ok:

@@ -17,10 +17,10 @@ from reg_v4.locks import KEY_COLUMNS, LockError, SplitAccess, read_test_predicti
 from reg_v4.runner import _stable, _write_json
 from training.v3_contract import feature_list_sha256
 
-from . import PROTOCOL_ID, __version__, claims, metrics, pipeline as pl
+from . import PROTOCOL_ID, __version__, claims, pipeline as pl
 from .artifact import PREPROCESS_FILE, WEIGHTS_FILE, UnitStore
-from .common import DLFailed, DLInvalid, sha256_json
-from .config import candidate_by_id, candidate_table, cv_pin, static_pin
+from .common import DLFailed
+from .config import candidate_by_id, candidate_table
 from .data import HorizonData, extend_validation, prepare_test, prepare_train
 from .features import vocab
 from .ids import ids_sha256
@@ -31,10 +31,6 @@ CLAIM_CEILING = {"cv": "C3_if_confirmed", "fixed": "fixed_not_tuned"}
 
 class DLRunFailed(DLFailed):
     pass
-
-
-def _safe(name: str) -> str:
-    return name.replace(":", "__")
 
 
 def _clean(obj: Any) -> Any:

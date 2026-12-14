@@ -24,7 +24,6 @@ class ErrorCode(str, Enum):
 
 
 PERMANENT_ERROR_CODES = {ErrorCode.DEAD_LINK, ErrorCode.DEAD_LINK_SKIPPED}
-BLOCK_ERROR_CODES = {ErrorCode.CAPTCHA, ErrorCode.BLOCKED}
 
 
 @dataclass(frozen=True)
@@ -32,9 +31,6 @@ class ScrapeFailure:
     code: ErrorCode
     message: str
     retryable: bool = True
-
-    def as_dict(self) -> dict:
-        return {"code": self.code.value, "message": self.message, "retryable": self.retryable}
 
 
 def classify_exception(message: str, default: ErrorCode = ErrorCode.UNKNOWN) -> ScrapeFailure:

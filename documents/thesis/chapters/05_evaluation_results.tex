@@ -1,0 +1,432 @@
+\chapter{Evaluation, Results, and Discussion}
+\label{ch:results}
+
+This chapter reports what was measured on the final dataset, which rows each measurement covers, and which conclusions the measurements support. It starts with the data and the testing rules, then gives the main regression results, three controlled extensions, checks of how stable the results are, an analysis of which inputs the models use, two decision simulations, and checks of the system. It closes with the answers to the research questions and their limits.
+
+\section{Evaluation data and descriptive evidence}
+\label{sec:results-data}
+
+Table~\ref{tab:labeled-rows} counts the rows used for evaluation at each horizon, that is, rows whose later price was observed, called \emph{labeled} rows. A row enters the primary population when its hotel has at least one training row at the same horizon. This rule removed 140 validation rows and 661 test rows at one day, 104 and 516 at three days, and 131 and 178 at fourteen days. Two horizons call for care when the table is read. The seven-day horizon had 25 usable training dates against a minimum of 28 and is reported only as an exploratory analysis. The fourteen-day horizon used fixed settings because 18 training dates were too few for tuning.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Labeled rows in the primary population, with eligible observation dates in parentheses}
+\label{tab:labeled-rows}
+\begin{tabular}{rrrrl}
+\toprule
+Horizon (days) & Training & Validation & Test & Role \\
+\midrule
+1 & 89,372 (31) & 80,985 (20) & 81,670 (20) & Primary \\
+3 & 76,512 (29) & 65,031 (18) & 65,371 (18) & Primary \\
+7 & 53,945 (25) & 40,555 (14) & 39,334 (14) & Exploratory \\
+14 & 25,454 (18) & 11,795 (7) & 12,719 (7) & Fixed settings \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+The collection plan can be compared with what was achieved. Of 940,832 planned readings of a hotel and check-in date, 897,090 (95.35\%) returned a status, meaning a price, sold out, or not bookable, and 762,713 (81.07\%) returned a price. The readings that returned no status either belonged to sessions that did not run or did not finish, or ended in technical errors. Wherever no price was observed, the analysis left it missing.
+
+\subsection{Unchanged and changed prices}
+
+Most listed prices did not move over a few days. Table~\ref{tab:train-change} describes the training rows only. At one day, 81.8\% of rows showed exactly the same price after the interval, and 86.8\% stayed within 2\% of the current price. At fourteen days these shares fell to 52.6\% and 58.7\%. Where prices did change, the changes were very uneven: a small number of large changes accounts for much of the error of keeping the current price. At one day, the 1\% of training rows with the largest changes carried 48.4\% of the total absolute error of that forecast.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Price changes in the labeled training rows}
+\label{tab:train-change}
+\begin{tabular}{rrrrrr}
+\toprule
+Horizon & Rows & Hotels & Exactly & Within & Error share of \\
+(days) & & & unchanged & $\pm$2\% & the top 1\% rows \\
+\midrule
+1 & 89,372 & 334 & 81.8\% & 86.8\% & 48.4\% \\
+3 & 76,512 & 334 & 73.4\% & 79.0\% & 38.3\% \\
+14 & 25,454 & 321 & 52.6\% & 58.7\% & 25.8\% \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+Prices changed more often close to arrival. At one day, the share of exactly unchanged prices was 74.4\% for lead times below three days and 84.6\% above 60 days, with no steady pattern in between. At three days, Ho Chi Minh City had the lowest unchanged share among the destinations (64.3\%, against 73.9\% to 76.0\% elsewhere). These figures describe the training period only and do not separate the effect of lead time or location from other differences.
+
+The share of rows whose price changed by more than 2\% also differed between periods. At one day it was 9.3\% in validation and 25.8\% in the test period; at three days, 17.2\% and 35.4\%; and at fourteen days, 35.8\% and 49.4\%. Prices therefore moved by more than 2\% more often in the test period than in validation. The cause of this difference was not examined.
+
+\section{Evaluation protocol}
+\label{sec:results-protocol}
+
+Persistence, which keeps the current listed price, was the main reference on identical rows. Section~\ref{sec:design-forecasting} on page~\pageref{sec:design-forecasting} describes the three tuned families with robust losses (HGB-AE, XGB-AE, and XGB-PH), the comparison models trained with squared error (a random forest, RF-SE; ridge regression; HGB-SE; and XGB-SE), and their cross-validation, and Table~\ref{tab:model-settings} (Appendix~\ref{app:segments}, p.~\pageref{tab:model-settings}) lists the evaluated settings. Ridge regression and a historical median, the median of the prices of the same series up to the forecast date, served as simple baselines. The median needs no fitting; it was added after the test results had been scored and entered no selection. MAE and lift, defined in Section~\ref{sec:method-evaluation} on page~\pageref{sec:method-evaluation}, are the main measures.
+
+At each tuned horizon, the selected model was the finalist with the lowest validation MAE. A second rule, the serving rule, fixed what the application shows by default: for each history mode, a learned forecast replaces persistence only if its validation lift is positive, the lower bound of the 95\% confidence interval is above zero, and the mode has at least 300 rows, 20 hotels, and three dates. The settings and the rules were locked before the test period was scored once, within the limits stated in Section~\ref{sec:method-split} on page~\pageref{sec:method-split}. The confidence intervals behind these comparisons come from 2,000 resamples of whole hotels with a fixed random seed and apply to the observed dates only.
+
+\section{Main regression results}
+\label{sec:results-main}
+
+\subsection{One and three days}
+
+Table~\ref{tab:main-h1h3} on page~\pageref{tab:main-h1h3} reports the main comparison. Its columns are read as follows. MAE is the average error in VND per night, so a smaller number is better. Lift is the percentage by which a model reduces the error of persistence, so a positive number is better than keeping the current price and a negative number is worse. The brackets give the 95\% confidence interval of the lift, and an interval that contains zero means that the data do not show a difference from persistence. The last column, Acc@20\%, is the share of test rows whose forecast lies within 20\% of the later price.
+
+The selected XGB-AE model had a validation lift of about 2\% at both horizons, with intervals that included zero. On the test period its lift was $-1.06$\% at one day and $+0.45$\% at three days, again with intervals that included zero. A single hotel also accounted for 61.4\% of the net reduction in absolute error behind the three-day test figure (Section~\ref{sec:results-concentration} on page~\pageref{sec:results-concentration}). The results therefore do not show a reliable advantage over persistence at either horizon.
+
+The comparison models trained with squared error, and the historical median, had higher error than persistence at both horizons and in both periods, with intervals entirely below zero. These comparison models differ from the robust-loss finalists in tree depth, number of rounds, and the way they were selected, so this contrast does not show that the loss function alone made the difference. The three families with robust losses were close to one another and to persistence, and none is claimed to be better than the others.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Regression results at one and three days (primary population, MAE in VND per night, lift against persistence with 95\% hotel-bootstrap interval)}
+\label{tab:main-h1h3}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrlrlr}
+\toprule
+ & \multicolumn{2}{c}{Validation} & \multicolumn{3}{c}{Test} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Model & MAE & Lift (\%) & MAE & Lift (\%) & Acc@20\% \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{One day: 80,985 validation rows, 81,670 test rows from 303 hotels}} \\
+Persistence & 34,780 & 0 & 73,240 & 0 & 98.00\% \\
+XGB-AE (selected) & 34,056 & $+2.08$ [$-2.99$, $+7.43$] & 74,015 & $-1.06$ [$-3.24$, $+0.87$] & 98.03\% \\
+HGB-AE & 34,411 & $+1.06$ [$-4.55$, $+6.89$] & 74,339 & $-1.50$ [$-3.00$, $-0.03$] & 98.09\% \\
+XGB-PH & 35,361 & $-1.67$ [$-7.35$, $+4.03$] & 75,228 & $-2.71$ [$-4.89$, $-0.70$] & 98.05\% \\
+RF-SE & 45,251 & $-30.11$ [$-38.08$, $-22.01$] & 86,717 & $-18.40$ [$-23.24$, $-14.27$] & 97.79\% \\
+HGB-SE & 47,157 & $-35.59$ [$-44.43$, $-27.80$] & 90,276 & $-23.26$ [$-30.60$, $-16.36$] & 97.62\% \\
+XGB-SE & 47,901 & $-37.73$ [$-47.36$, $-29.22$] & 93,608 & $-27.81$ [$-38.21$, $-18.53$] & 97.35\% \\
+Ridge & 69,320 & $-99.31$ [$-124.07$, $-79.56$] & 102,855 & $-40.44$ [$-53.10$, $-30.02$] & 97.91\% \\
+Historical median$^{a}$ & 101,275 & $-191.2$ [$-251.1$, $-140.0$] & 197,786 & $-170.1$ [$-245.3$, $-115.8$] & 92.88\% \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Three days: 65,031 validation rows, 65,371 test rows from 298 hotels}} \\
+Persistence & 66,556 & 0 & 119,900 & 0 & 95.61\% \\
+XGB-AE (selected) & 65,136 & $+2.13$ [$-0.63$, $+4.95$] & 119,357 & $+0.45$ [$-1.62$, $+2.06$] & 95.36\% \\
+HGB-AE & 65,920 & $+0.96$ [$-2.52$, $+4.25$] & 119,078 & $+0.69$ [$-0.22$, $+1.66$] & 95.79\% \\
+XGB-PH & 66,118 & $+0.66$ [$-2.71$, $+4.14$] & 119,689 & $+0.18$ [$-1.11$, $+1.46$] & 95.82\% \\
+RF-SE & 74,221 & $-11.52$ [$-17.19$, $-6.24$] & 126,682 & $-5.66$ [$-8.28$, $-3.37$] & 95.76\% \\
+HGB-SE & 81,565 & $-22.55$ [$-30.10$, $-15.56$] & 135,731 & $-13.20$ [$-18.94$, $-8.42$] & 95.65\% \\
+XGB-SE & 81,918 & $-23.08$ [$-32.50$, $-14.92$] & 139,160 & $-16.06$ [$-24.60$, $-9.43$] & 95.59\% \\
+Ridge & 100,170 & $-50.50$ [$-68.00$, $-35.60$] & 143,597 & $-19.76$ [$-27.48$, $-13.16$] & 96.04\% \\
+Historical median$^{a}$ & 120,990 & $-81.8$ [$-116.4$, $-53.1$] & 228,327 & $-90.4$ [$-140.6$, $-53.2$] & 91.71\% \\
+\bottomrule
+\end{tabular}
+
+\raggedright\scriptsize $^{a}$Added after the test results had been scored; no fitting, and used for no selection.
+\end{singlespace}
+\end{table}
+
+The accuracy within 20\% of the selected and fixed models was above the 80\% target at every horizon and in both periods, but so was that of persistence (98.00\% and 95.61\% on the one-day and three-day test rows) and that of the historical median. This threshold therefore cannot tell a useful model from a very simple forecast, and the MAE with the paired lift remains the informative comparison.
+
+No history mode passed the serving rule on validation, so the locked policy returns the current price at one and three days for cold-start and history-enriched requests alike, and no fitted regression model is used for default forecasts. The fourteen-day settings and the exploratory seven-day models were not considered for default forecasts.
+
+\subsection{Fourteen days and the exploratory seven-day horizon}
+
+At fourteen days, the HGB-AE settings found by the three-day search were applied without tuning or cross-validation. On validation the lift was close to zero ($-0.02$\% [$-2.93$, $+2.80$]). On test it was $+2.50$\% [$+0.92$, $+4.10$], over 12,719 rows from 277 hotels and seven observation dates. This positive test interval comes from a short window and from fixed settings that showed no gain on validation, so it does not confirm an advantage. Accuracy within 20\% was 91.37\% for the model and 90.84\% for persistence. The comparison models trained with squared error remained worse than persistence, with test lifts from $-6.32$\% (RF-SE) to $-18.78$\% (XGB-SE). A separate comparison with XGB-AE at this horizon, added after testing, is given in Appendix~\ref{app:preview} on page~\pageref{app:preview}.
+
+The seven-day analysis is exploratory and is reported separately, because its training coverage of 25 dates was below the minimum set for the main evaluation. Its selected HGB-AE model had a validation lift of $+1.66$\% [$-0.21$, $+3.88$] and a test lift of $+1.89$\% [$+1.06$, $+2.94$] on 39,334 rows, with an accuracy within 20\% of 93.05\% against 92.64\% for persistence. At both of these longer horizons, seven and fourteen days, the historical median again had higher error than persistence, with lifts of $-47.00$\% and $-30.16$\% in validation and $-58.58$\% and $-90.63$\% on test, all with intervals below zero.
+
+Figure~\ref{fig:lift-intervals} on page~\pageref{fig:lift-intervals} places the lifts of the robust-loss models at the four horizons side by side. In the figure, a point to the right of the dashed zero line means a smaller error than persistence, and the horizontal line through each point is its 95\% interval. Every validation interval includes zero. On the test period, the one-day intervals of HGB-AE (upper bound $-0.03$\%) and XGB-PH lie below zero, and those of the seven-day and fourteen-day models lie above it.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+    valci/.style={black!45, line width=0.7pt}, tstci/.style={black, line width=0.9pt},
+    valpt/.style={circle, draw=black!60, fill=white, inner sep=0pt, minimum size=4.2pt},
+    tstpt/.style={rectangle, draw=black, fill=black, inner sep=0pt, minimum size=3.6pt}]
+  \draw[black!45, dashed] (0,-0.15) -- (0,-5.100);
+  \draw[valci] (-3.200,0.15) -- (-2.600,0.15); \node[valpt] at (-2.9,0.15) {}; \node[anchor=west] at (-2.55,0.15) {Validation};
+  \draw[tstci] (0.600,0.15) -- (1.200,0.15); \node[tstpt] at (0.9,0.15) {}; \node[anchor=west] at (1.25,0.15) {Test};
+  \node[anchor=west, inner sep=0pt, font=\footnotesize\itshape] at (-8.380,-0.400) {One day};
+  \node[anchor=west, inner sep=0pt] at (-8.130,-0.800) {XGB-AE (selected)};
+  \draw[valci] (-1.676,-0.715) -- (4.159,-0.715);
+  \node[valpt] at (1.166,-0.715) {};
+  \draw[tstci] (-1.814,-0.885) -- (0.487,-0.885);
+  \node[tstpt] at (-0.592,-0.885) {};
+  \node[anchor=west, inner sep=0pt] at (-8.130,-1.200) {HGB-AE};
+  \draw[valci] (-2.548,-1.115) -- (3.856,-1.115);
+  \node[valpt] at (0.593,-1.115) {};
+  \draw[tstci] (-1.683,-1.285) -- (-0.014,-1.285);
+  \node[tstpt] at (-0.840,-1.285) {};
+  \node[anchor=west, inner sep=0pt] at (-8.130,-1.600) {XGB-PH};
+  \draw[valci] (-4.115,-1.515) -- (2.254,-1.515);
+  \node[valpt] at (-0.937,-1.515) {};
+  \draw[tstci] (-2.738,-1.685) -- (-0.390,-1.685);
+  \node[tstpt] at (-1.520,-1.685) {};
+  \node[anchor=west, inner sep=0pt, font=\footnotesize\itshape] at (-8.380,-2.000) {Three days};
+  \node[anchor=west, inner sep=0pt] at (-8.130,-2.400) {XGB-AE (selected)};
+  \draw[valci] (-0.355,-2.315) -- (2.774,-2.315);
+  \node[valpt] at (1.195,-2.315) {};
+  \draw[tstci] (-0.909,-2.485) -- (1.152,-2.485);
+  \node[tstpt] at (0.254,-2.485) {};
+  \node[anchor=west, inner sep=0pt] at (-8.130,-2.800) {HGB-AE};
+  \draw[valci] (-1.409,-2.715) -- (2.380,-2.715);
+  \node[valpt] at (0.536,-2.715) {};
+  \draw[tstci] (-0.123,-2.885) -- (0.928,-2.885);
+  \node[tstpt] at (0.384,-2.885) {};
+  \node[anchor=west, inner sep=0pt] at (-8.130,-3.200) {XGB-PH};
+  \draw[valci] (-1.519,-3.115) -- (2.320,-3.115);
+  \node[valpt] at (0.369,-3.115) {};
+  \draw[tstci] (-0.621,-3.285) -- (0.818,-3.285);
+  \node[tstpt] at (0.099,-3.285) {};
+  \node[anchor=west, inner sep=0pt, font=\footnotesize\itshape] at (-8.380,-3.600) {Seven days (exploratory)};
+  \node[anchor=west, inner sep=0pt] at (-8.130,-4.000) {HGB-AE (selected)};
+  \draw[valci] (-0.118,-3.915) -- (2.174,-3.915);
+  \node[valpt] at (0.930,-3.915) {};
+  \draw[tstci] (0.592,-4.085) -- (1.644,-4.085);
+  \node[tstpt] at (1.060,-4.085) {};
+  \node[anchor=west, inner sep=0pt, font=\footnotesize\itshape] at (-8.380,-4.400) {Fourteen days (fixed settings)};
+  \node[anchor=west, inner sep=0pt] at (-8.130,-4.800) {HGB-AE};
+  \draw[valci] (-1.640,-4.715) -- (1.568,-4.715);
+  \node[valpt] at (-0.014,-4.715) {};
+  \draw[tstci] (0.513,-4.885) -- (2.294,-4.885);
+  \node[tstpt] at (1.397,-4.885) {};
+  \draw (-4.480,-5.100) -- (4.480,-5.100);
+  \draw (-4.480,-5.100) -- (-4.480,-5.180) node[below, inner sep=1.5pt] {$-8$};
+  \draw (-3.360,-5.100) -- (-3.360,-5.180) node[below, inner sep=1.5pt] {$-6$};
+  \draw (-2.240,-5.100) -- (-2.240,-5.180) node[below, inner sep=1.5pt] {$-4$};
+  \draw (-1.120,-5.100) -- (-1.120,-5.180) node[below, inner sep=1.5pt] {$-2$};
+  \draw (0.000,-5.100) -- (0.000,-5.180) node[below, inner sep=1.5pt] {$0$};
+  \draw (1.120,-5.100) -- (1.120,-5.180) node[below, inner sep=1.5pt] {$+2$};
+  \draw (2.240,-5.100) -- (2.240,-5.180) node[below, inner sep=1.5pt] {$+4$};
+  \draw (3.360,-5.100) -- (3.360,-5.180) node[below, inner sep=1.5pt] {$+6$};
+  \draw (4.480,-5.100) -- (4.480,-5.180) node[below, inner sep=1.5pt] {$+8$};
+  \node[anchor=north] at (0,-5.550) {Lift in MAE against persistence (\%)};
+\end{tikzpicture}
+\caption{Lift in MAE against persistence with 95\% hotel-bootstrap intervals: the three robust-loss finalists at one and three days, the selected HGB-AE model at seven days (exploratory), and the fixed HGB-AE settings at fourteen days, whose test covers seven observation dates. Squared-error controls are not drawn}
+\label{fig:lift-intervals}
+\end{figure}
+
+\subsection{Lead time, destination, and history mode}
+
+Table~\ref{tab:segments} (Appendix~\ref{app:segments}, p.~\pageref{tab:segments}) breaks the results of the selected models down by destination and by lead time. Several validation intervals excluded zero, for example in Vung Tau and Ho Chi Minh City, but those segments did not keep the same sign or size on the test period: at one day, Da Lat went from $+14.2$\% in validation to $-6.9$\% on test, and at three days every test interval included zero. By history mode, test lifts for cold-start and history-enriched requests were $-0.2$\% [$-2.3$, $+1.7$] and $-1.2$\% [$-3.6$, $+0.9$] at one day, and $+1.5$\% [$+0.1$, $+2.9$] and $+0.2$\% [$-2.1$, $+2.0$] at three days. These breakdowns describe the results and were not used to choose a model for any destination.
+
+\subsection{Further error measures and direction of change}
+\label{sec:results-further}
+
+Appendix~\ref{app:segments}, which begins on page~\pageref{app:segments}, reports further measures. RMSE gives large errors more weight than MAE does. The mean absolute percentage error (MAPE) and its symmetric form (sMAPE) express errors as a share of the price. The coefficient of determination ($R^2$) states how much of the variation in prices across rows a forecast accounts for. Direction accuracy is the share of rows whose direction of change was forecast correctly. These measures are given by horizon, destination, lead time, and review-score group, where the review scores, recorded after the forecast dates, serve only for grouping. All of them were computed from the locked forecasts after the test results had been scored, carry no intervals, and entered no selection.
+
+On these measures, RMSE and MAPE of the selected models were lower than those of persistence at every horizon and in both periods, while sMAPE was higher on test at one and three days and lower at seven and fourteen (Table~\ref{tab:error-measures} on page~\pageref{tab:error-measures}). $R^2$ was already high for persistence, 0.981 on test at one day, because a forecast equal to the current price already reproduces the large price differences between rooms, so $R^2$ is not read as forecasting skill.
+
+For direction, each forecast was turned into a fall, a stable price, or a rise using the same $\pm$2\% band. Persistence always implies a stable price, and a momentum rule carries the latest observed change forward (this rule was not locked for the seven-day test rows). On validation at every horizon, and on test at one, three, and fourteen days, the selected models matched the actual direction more often than momentum did (Table~\ref{tab:direction-accuracy} on page~\pageref{tab:direction-accuracy}). Compared with always answering stable, they were worse at one day in both periods and at fourteen days in validation, and better at three days, at seven days, and at fourteen days on test. The models therefore did better than momentum on direction, but not consistently better than always answering stable. On test, stable rows were recognized about 95\% of the time, the selected model forecast no rise larger than 2\% at one day, and it found fewer than 2\% of the actual rises at three and fourteen days (Table~\ref{tab:direction-confusion} on page~\pageref{tab:direction-confusion}).
+
+\section{Controlled extensions}
+\label{sec:results-extensions}
+
+Three extensions tested ideas that could plausibly improve on the main regression: giving more weight to rows whose price changed, predicting the direction of change directly, and neural networks that read the price sequence. Each had its design, its comparison, and its acceptance conditions fixed before its results were read.
+
+\subsection{Weighting rows with changed prices}
+
+The first extension gave rows with a price change above 2\% a weight of $\alpha$ in the HGB-AE fit, with weight one for all other rows and $\alpha \in \{2, 4, 8\}$. A weighted model had to meet four conditions at once: a lower MAE on changed rows, an MAE on stable rows no higher, no additional false change signals on stable rows, and a lower MAE overall. A \emph{false change signal} is a stable row for which the forecast moves more than 2\% away from the current price. At one, three, and seven days the comparison used out-of-fold predictions, that is, predictions for training rows made by a model that had not been fitted on them. At fourteen days, where no cross-validation was possible, a weight of two was specified in advance and evaluated on validation.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small\setlength{\tabcolsep}{5pt}
+\caption{Change relative to the unweighted fit (MAE in VND; positive values are worse)}
+\label{tab:weighting}
+\begin{tabular}{llrrrrr}
+\toprule
+Horizon & Rows (evaluation) & $\alpha$ & Changed & Stable & All & False signals (count) \\
+\midrule
+1 & 49,493 (out of fold) & 2 & $-5{,}772$ & $+1{,}609$ & $+569$ & $+413$ \\
+ & & 4 & $-10{,}452$ & $+3{,}559$ & $+1{,}585$ & $+821$ \\
+ & & 8 & $-12{,}352$ & $+10{,}252$ & $+7{,}068$ & $+2{,}359$ \\
+3 & 34,294 (out of fold) & 2 & $-3{,}175$ & $+1{,}927$ & $+773$ & $+536$ \\
+ & & 4 & $-9{,}910$ & $+26{,}381$ & $+18{,}172$ & $+4{,}738$ \\
+ & & 8 & $-16{,}046$ & $+48{,}257$ & $+33{,}712$ & $+9{,}978$ \\
+7 (exploratory) & 8,536 (out of fold) & 2 & $-1{,}235$ & $+1{,}795$ & $+887$ & $+28$ \\
+ & & 4 & $-3{,}651$ & $+9{,}157$ & $+5{,}319$ & $+603$ \\
+ & & 8 & $-8{,}922$ & $+34{,}010$ & $+21{,}145$ & $+1{,}801$ \\
+14 (fixed) & 11,795 (validation) & 2 & $-6{,}621$ & $+58{,}168$ & $+35{,}004$ & $+2{,}650$ \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+Table~\ref{tab:weighting} shows the same trade-off at every horizon. Weighting lowered the error on rows whose price changed, but it raised the error on stable rows by more in total, and false change signals increased. No weighted model met the conditions at one, three, or seven days, and neither did the weight fixed in advance for fourteen days. The unweighted fit was kept, and the test period was never opened for a weighted model. This finding is limited to this weighting rule, these weights, and this boosting configuration.
+
+\subsection{Predicting the direction of change}
+
+The second extension predicted three classes: a fall of more than 2\%, a stable price, and a rise of more than 2\%. At one and three days, 22 candidates (logistic regression, histogram gradient boosting, and XGBoost, with and without balanced class weights) were compared by cross-validated macro-F1. The best candidate of each of the three types became a finalist, and XGBoost had the highest validation macro-F1 among them. The comparison reference was whichever had the highest validation macro-F1 among a rule that always answers stable, a momentum rule, and the directions implied by the regression forecasts; at every horizon it was a regression direction. The classifier counted as adding value only if it beat that reference by at least 0.02, with a confidence interval above zero, and found at least some cases of all three classes. At fourteen days no finalists were formed, and settings carried over from the three-day cross-validation were fitted once without tuning; no classifier was evaluated at seven days.
+
+Macro-F1 is the main measure because a rule that always answers stable is right for most rows and would look accurate by simple counting. For each class, precision is the share of the forecasts of that class that were right, and recall is the share of the actual cases of that class that were found; both, with F1, are listed in Appendix~\ref{app:classes} on page~\pageref{app:classes}.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Macro-F1 of the direction classifier and its comparators}
+\label{tab:direction}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrlrr@{}}
+\toprule
+Horizon & Period & Stable & Momentum & Regression direction & Classifier & Difference [95\% interval] \\
+\midrule
+1 & Validation & 0.317 & 0.350 & 0.462 (RF-SE) & 0.459 & $-0.003$ [$-0.018$, $0.012$] \\
+ & Test & 0.284 & 0.310 & 0.448 (RF-SE) & 0.391 & $-0.056$ [$-0.067$, $-0.046$] \\
+3 & Validation & 0.302 & 0.345 & 0.467 (XGB-SE) & 0.476 & $+0.009$ [$-0.006$, $0.024$] \\
+ & Test & 0.262 & 0.305 & 0.464 (XGB-SE) & 0.404 & $-0.060$ [$-0.074$, $-0.047$] \\
+14 (fixed) & Validation & 0.261 & 0.300 & 0.366 (HGB-AE) & 0.467 & $+0.101$ [$0.067$, $0.136$] \\
+ & Test & 0.224 & 0.278 & 0.331 (HGB-AE) & 0.427 & $+0.096$ [$0.069$, $0.123$] \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+At one and three days the classifier did not meet the condition for added value on validation, and on test it scored below the reference that had been locked on validation (Table~\ref{tab:direction} on page~\pageref{tab:direction}). On test it found only 1.8\% and 9.5\% of the rises, against 95.1\% and 91.9\% of the stable prices. Removing the price-history features lowered test macro-F1 to 0.293 and 0.339, which indicates that the retained classifier relied on them. At fourteen days the fixed classifier scored higher than the direction implied by the fixed regression. That result rests on seven test dates and settings borrowed from another horizon, and it is not claimed as an improvement. The application therefore does not take direction signals from a separate classifier.
+
+\subsection{Neural networks}
+
+The third extension compared four neural network designs: one on static inputs, one on the price sequence laid out flat, a long short-term memory network, and a Transformer, each in two sizes and with three training lengths. The sequence held the 14 most recent daily steps. Each candidate was trained with three random seeds, and the reported forecast averaged the three predicted prices. Candidates minimized absolute error on the same log-ratio target as the boosting models. At one and three days, the candidate put forward, called the nominee, was chosen on out-of-fold training predictions. At fourteen days there was no such choice, and a fixed recurrent configuration was applied.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Neural-network nominees (size L is the larger of two): lift against persistence (\%) and MAE difference from HGB-AE (VND, positive favors the network)}
+\label{tab:neural}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrr@{}}
+\toprule
+Horizon & Nominee (epochs) & Validation lift & Test lift & Test difference \\
+\midrule
+1 & Transformer L (20) & $0.79$ [$-5.14$, $6.15$] & $-3.17$ [$-5.39$, $-0.98$] & $-1{,}225$ [$-2{,}167$, $-334$] \\
+3 & LSTM L (30) & $4.34$ [$1.20$, $7.67$] & $-1.34$ [$-2.97$, $0.33$] & $-2{,}425$ [$-4{,}072$, $-979$] \\
+14 (fixed) & LSTM L (30) & $-5.00$ [$-17.13$, $2.13$] & $-0.26$ [$-3.80$, $2.34$] & $-5{,}909$ [$-10{,}667$, $-1{,}641$] \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+No neural network met the conditions for replacing the boosting model. The three-day nominee met every condition on validation, but on test its interval against persistence included zero and its error was higher than that of HGB-AE (Table~\ref{tab:neural}). Two controls help to put these results in context. A network trained with squared error had lifts between $-21$\% and $-58$\% across horizons and periods. A network without the inputs derived from price history stayed close to persistence at one day and had a test lift of $+1.10$\% [$+0.15$, $+2.19$] at three days. These controls were diagnostics fixed in advance rather than candidates for selection, and the study draws no conclusion about which network design suits hotel prices.
+
+\section{Robustness and sensitivity}
+\label{sec:results-robustness}
+
+\subsection{Changed and stable rows}
+
+Table~\ref{tab:strata} splits the test rows according to what the price actually did. Where the price moved by more than 2\%, the selected models had smaller errors than persistence. Where the price stayed within 2\%, persistence had a very small error, and any movement in a forecast added to it. At one and three days, 72.5\% and 62.3\% of test rows kept exactly the same price. Because this split uses the future price, it helps to understand the results but cannot be used to decide in advance which forecasts to trust.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Test MAE by realized price change (VND; selected XGB-AE at one and three days)}
+\label{tab:strata}
+\begin{tabular}{llrrr}
+\toprule
+Horizon & Rows & Share & Persistence MAE & Model MAE \\
+\midrule
+1 & Within $\pm$2\% (60,569) & 74.2\% & 553 & 9,602 \\
+ & Above 2\% (21,101) & 25.8\% & 281,884 & 258,910 \\
+3 & Within $\pm$2\% (42,254) & 64.6\% & 950 & 10,311 \\
+ & Above 2\% (23,117) & 35.4\% & 337,320 & 318,673 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}
+
+On stable test rows, the model forecast a change of more than 2\% in 5.0\% of cases at one day and 5.4\% at three days; this is the false change rate. On changed rows, by contrast, the test lift was $+8.2$\% [$+6.7$, $+9.8$] at one day and $+5.5$\% [$+4.1$, $+7.1$] at three days.
+
+\subsection{Concentration by hotel and date}
+\label{sec:results-concentration}
+
+The small three-day test gain depended heavily on a single hotel, which accounted for 61.4\% of the net reduction in absolute error. Without that hotel the lift was $+0.2$\%, and without the five hotels that contributed most it was $-0.7$\%. The model had a smaller error than persistence for 147 of 298 hotels at three days and for 96 of 303 hotels at one day, which in both cases is fewer than half. Results also varied from day to day. The daily test lift ranged from $-79.9$\% to $+14.9$\% at one day, with 11 of 20 days positive, and from $-5.7$\% to $+17.9$\% at three days, with 9 of 18 days positive. At fourteen days all seven test dates were positive, against three of seven in validation, and the largest hotel accounted for 22.9\% of the net gain.
+
+\subsection{Permuted labels and development results}
+
+As a check of the testing procedure, the selected models were fitted again ten times after the training labels had been shuffled at random, which breaks any real relation between inputs and targets. At one, three, and seven days the actual validation lift was higher than in all ten shuffled runs, and at fourteen days it was not. This check does not demonstrate that no information leaked from the future.
+
+On the earlier development dataset of 146,431 samples (observation dates from 21~August to 4~October), models with absolute-error loss had improvements over persistence of about 14\% at one day and 20\% at three days on validation, and about 21\% and 18\% on a development test period that had been viewed during development. Those improvements did not appear again on the final data. The two datasets differ in period and size, and the reason was not examined. Even within the final dataset the periods differ: one-day rows changing by more than 2\% made up 14.1\% of the out-of-fold training rows and 9.3\% of validation, with persistence MAE of 59,173 and 34,780~VND.
+
+\section{Feature groups of the regression models}
+\label{sec:results-features}
+
+To study which inputs matter, the locked one-day and three-day XGB-AE settings were fitted again after the main evaluation, and they reproduced the stored validation forecasts on every row. The results below describe these fitted models and changed no selection.
+
+SHAP values measure how much each input moved the predictions of a model \cite{lundberg2017}. They were computed with the tree method of XGBoost on 20,000 labelled training rows, on the scale of the log price ratio. Price-history inputs received 92.2\% of the mean absolute attribution at one day and 94.4\% at three days. Room and rate attributes received 7.2\% and 3.6\%, lead time 0.2\% and 1.3\%, and calendar inputs less than 0.1\%. The latest relative price change alone received 82.5\% and 76.2\% (Table~\ref{tab:shap} in Appendix~\ref{app:segments}). These models therefore rely mostly on how the price has just moved. This is a statement about the models and not about why prices move.
+
+Ablation, which here means removing one input group at a time while always keeping destination, history mode, and current price, pointed the same way (Table~\ref{tab:ablation} in Appendix~\ref{app:segments}). Without price history, both models had higher error than persistence, and validation MAE rose by 1,178~VND [$-587$, $+2{,}982$] at one day and 2,245~VND [$+413$, $+4{,}209$] at three days, with only the second interval above zero. The other groups changed validation MAE by less than 250~VND, without a consistent sign. After the test period had been scored, a simple stand-in for competitor prices was also tried: the price relative to the median of at least five other hotels in the same destination for the same check-in date on the previous day, together with the number of those hotels. It changed MAE by less than 100~VND. This trial is exploratory and does not replace the summaries of competing hotels that were not built.
+
+\section{Retrospective decision simulations}
+\label{sec:results-decisions}
+
+Two simulations asked what would have happened if forecasts had been used for decisions during the test period. Their rules were written after the regression test results had been scored, tried on the validation period, and locked before the simulations on the test period were run. They used the refitted XGB-AE models at one and three days and the exploratory seven-day HGB-AE model, which differ from the persistence forecast that the application uses by default. All amounts are listed prices, not prices of real bookings. Appendix~\ref{app:decisions} on page~\pageref{app:decisions} states the rules and lists every branch, that is, every variant of the rules.
+
+For the traveller view, the rule waited only when the lowest forecast at one or three days within the remaining lead time lay more than 2\% below the listed price. Otherwise it booked, and on the check-in date it always booked. Of 9,585 series from 307 hotels, the rule waited in 85 series (0.89\%). A series is \emph{resolved} when the price paid under the rule could be observed; 9,569 series were resolved. A series still waiting when its readings ended counts as \emph{censored} if its check-in date lay beyond the test period (3 series) and as \emph{unresolved} otherwise (13 series). Against booking at the first reading, the mean saving on resolved series was 1,584~VND [178, 4,087], the mean saving as a percentage of the first price 0.034\%, the median zero, and 0.042\% of resolved series paid more. Among the 69 resolved series that had waited, from 35 hotels, the mean saving was 219,615~VND, the median was still zero, and 4 of them paid more.
+
+For comparison, a rule without any model, which used the 7-day mean of the observed price in place of the forecast, waited in 425 series (4.43\%) and resolved 9,528. On the 9,515 series resolved under both rules, the result of the model rule minus that of this rule was $-4{,}230$~VND [$-7{,}019$, $-1{,}709$], so the model rule saved less. This difference was negative in every branch except the 0\% threshold, under which the model rule waited in 68.8\% of series and resolved only 7,523. A second reference, simply waiting until the check-in date, resolved only 729 series, since 6,059 had check-in dates beyond the period and 2,797 no reading on the check-in date, and 25.1\% of those resolved paid more.
+
+For the hotel view, the rule looked at check-in dates marked as holidays, holiday eves, or festivals, and compared the median seven-day forecast of the other hotels in the destination, for the same check-in date, with the recent price change of the hotel itself. High demand was therefore taken from the calendar and not predicted. One \emph{unit} is a hotel, a check-in date, and an observation date. Of 52,544 units, 15,535 met the conditions, and the model raised no alert on them, nor in any branch fixed in advance. The only model alerts came from a supplementary peer group built from review scores recorded at the end of the period (five downward alerts, all confirmed), which cannot support a rate. The accuracy of model-based alerts was therefore not measured. A momentum rule using the latest seven-day change of the peers raised 40 alerts (10 upward and 30 downward) on 15,520 units, of which 29 had enough later peer prices to be checked and 4 were confirmed. With fewer than 30 matched alerts, no success rate is reported. For reference, across 21,628 marked units with later peer prices, whatever the change of the hotel's own price, the median of the peers rose by more than 2\% in 0.7\% and fell by more than 2\% in 9.5\%.
+
+\section{System checks}
+\label{sec:results-system}
+
+Table~\ref{tab:system-checks} collects checks of the collection, data, and serving components against their targets. Response time, data freshness, and retraining time have no pass threshold and are reported as measured. The software tests and speed measurements describe the stated versions in December 2026. The row on data freshness refers to the demonstration, which reads a snapshot built under the locked policy, with data up to a labelled date of 30~November 2026. Under that policy the default forecast repeats the latest observed price, which does not mean that market prices are expected to stay still.
+
+
+
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{0pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{\dimexpr 0.50\textwidth-16pt\relax}>{\raggedright\arraybackslash}p{0.31\textwidth}@{}}
+\caption{Checks of collection, data preparation, and serving}\label{tab:system-checks}\\
+\toprule
+Check & Result & Target or reading \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{Table~\thetable{} (continued)}\\
+\toprule
+Check & Result & Target or reading \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r@{}}{Continued on the next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Technical success per scheduled session & Minimum 93.33\%, median 97.18\% across 289 sessions; all at least 90\%, 288 at least 95\% & Target of at least 90\% per session met; sessions never created are outside this rate \\
+Campaign-wide response & 95.35\% of 940,832 planned readings returned a status; 81.07\% returned a price. With a status by calendar: core 98.14\%, second computer 93.17\%, server 92.23\% (Table~\ref{tab:app-schedule}) & Different formula from the per-session rate \\
+Storage completeness & For 771,884 successful readings, parsed options equal stored options plus removed exact duplicates in every case & Target of 100\% met; does not test whether a page was read completely \\
+Dataset size & 7,030,155 stored observations, including 103,129 sold-out records; 6,838,137 priced offers in the analysis scope & Target of at least 100,000 met \\
+Observation gaps & Largest gap within a monitored series: median 2 days, 95th percentile 8 days (608,908 series) & No target set \\
+Reference readiness & Over the full history, 48.5\% of 33,421 hotel and check-in series with a reference candidate had an approved reference; in each of those 16,212 series the approved candidate appeared in at least 80\% of the readings over at least three sessions, with exactly one matching option in each counted reading & The 80\% requirement applies within a series; no target was set for the share of series \\
+Dataset integrity & Label, split, purge, and past-only lag checks found no violation in 403,899 samples & All required checks passed \\
+Software tests & 879 server tests passed and 25 were skipped (23 need a dedicated database server, 2 need permission to create symbolic links); 47 UI assertions passed. After adding the preview, 396 dashboard and snapshot tests and 79 UI assertions passed; 3 tests were skipped & Functional evidence only; run on 4 and 6~December 2026 \\
+Response time & 95th percentile at most 60.1 ms through the web application, 300 sequential requests per endpoint, no errors & Reported without a threshold; concurrent load and preview requests were not timed \\
+Data freshness & Forecast data end on 30 November 2026 & Delay from collection to display in continuous operation was not measured; the demonstration is retrospective \\
+Preparation time & Checked observation data 1 h 45 min; analytic dataset 16 min; forecast snapshot under 1 s & Part of the time needed to retrain; model fitting comes on top \\
+Model search time & Regression search and evaluation 1 h 59 min; neural networks 2 h 38 min & Whole search campaigns \\
+Refit time & Locked XGB-AE settings, median of three fits: 3.7~s at one day (89,372 rows) and 1.9~s at three days (76,512 rows), after 2.3~s and 2.9~s to read and encode the data & Hosted CPU runtime with two logical processors; excludes search and evaluation \\
+Recovery of interrupted work & A collection worker stopped in the middle of a reading was replaced after its lease expired, and the reading was completed once; all 12 checks passed & Fault injection run in isolation, with a temporary database, simulated pages, and a 5~s lease \\
+Recovery after restarts & 137 of 163 logged restarts of the collection process were followed by a new process that later reported online; for these, the new process was started a median of 5~s after the restart event & Operating log; time to report online was not measured, and completion of interrupted work is not shown \\
+\end{longtable}
+\end{singlespace}
+
+The three collection environments worked at different speeds. Over completed sessions, the median rate was 286 readings per hour on the primary computer (quartiles 265 and 306), 194 on the second computer (184 and 209), and 107 on the server (84 and 113), while the share of readings with a price was similar, from 83.2\% to 83.5\%. These rates describe the process as it was deployed, under different workloads, networks, and website responses, and do not isolate the effect of the hardware. Table~\ref{tab:app-environment} (Appendix~\ref{app:collection}, p.~\pageref{tab:app-environment}) gives sessions, durations, and the rules of assignment.
+
+\section{Answers to the research questions}
+\label{sec:results-answers}
+
+Table~\ref{tab:rq-answers} on page~\pageref{tab:rq-answers} summarizes the answers.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\small
+\caption{Research questions and the answers supported by the evaluation}
+\label{tab:rq-answers}
+\begin{tabularx}{\textwidth}{@{}p{0.07\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+\toprule
+RQ & Answer & Status \\
+\midrule
+1 & Comparable series are formed from a stable room identity and rate conditions for a fixed check-in date, with one daily sample per series. Coverage was 81.07\% of planned readings with a price, and gaps remain. & Answered within stated limits; comparability rests on the matching rules \\
+2 & Tuned XGBoost with absolute-error loss showed no reliable test advantage over persistence at one or three days. Tuned random forest and ridge regression with squared error had higher error than persistence. Results by segment changed between periods. No fitted regressor passed the serving rule, so none is used for default forecasts. The historical median, added after testing, had higher MAE than persistence at all four horizons. & Answered within stated limits for one and three days; longer horizons only partly \\
+3 & In the one-day and three-day regressors, price-history inputs carried over 90\% of the SHAP attribution, and removing them raised error most; removing calendar, lead-time, or room and rate inputs changed error little. Removing history also lowered classifier performance. Inputs on competing hotels and external context were not built. & Answered in part, descriptively \\
+4 & In the primary analysis, the model-based booking rule rarely waited and saved little on average, less than a rule based on the 7-day mean, and the model raised no hotel alert, so the accuracy of its alerts was not measured. High-demand dates came from the calendar, not from a prediction. & Answered in part, descriptively \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+For the first question, the evidence is the matching rules and the counts they produce; a series can still lose its offer, change its conditions, or not be read on some day, and such cases leave gaps. For the second, most prices stayed unchanged over one and three days, and the lower error on changed rows was offset by higher error on unchanged rows. This is a description of the results, and the mechanism behind it was not tested. For the third, SHAP and ablation describe models whose forecasts are not used by default; they depend on the fitted model, on inputs that carry related information, and on the periods used, and they do not show that any input causes price changes. For the fourth, the simulations rest on three weeks of listed prices and on forecasts that the application does not use by default. They give no advice on when to book or how to price, and say nothing about real transactions or revenue.
+
+On the strength of persistence as a reference for short horizons, these results agree with the literature reviewed in Chapter~\ref{ch:related-work} on page~\pageref{ch:related-work}. Gains reported by studies that substitute dates or average prices across channels measure other targets and are not directly comparable.
+
+\subsection{Threats to validity}
+
+Several limits affect how far the results can be generalized. The first group concerns time. The test period covers three weeks in November, and the fourteen-day result only seven observation dates. The intervals based on hotels treat the dates as fixed and do not capture events that affect all hotels on the same day. The seven-day horizon did not meet the main training requirement.
+
+A second group concerns which data enter the evaluation. The matching rules and the gaps in observation decide which series enter the dataset, and the primary population leaves out hotels without training history at a horizon. Bed descriptions were missing from part of the training history (Section~\ref{sec:method-comparability} on page~\pageref{sec:method-comparability}), so offers differing only in beds may share a reference, with an unmeasured effect.
+
+The hotel simulation has limits of its own: it took high-demand dates from the calendar, used all hotels of a destination as peers, and rests on the exploratory seven-day model. The last limit concerns the order of work. Settings and selection rules were locked before the test period was scored and no change of selection based on test results was found, but one early reading of stored results was not recorded, so this statement is limited to what the records show.

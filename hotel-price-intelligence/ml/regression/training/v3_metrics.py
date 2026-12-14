@@ -1,7 +1,6 @@
 # v3 metrics: lift over persistence, hotel-level macro and hotel-cluster bootstrap
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import numpy as np
@@ -117,10 +116,6 @@ class EvalSet:
         return {"incr_lift_vnd": float(d.sum() / den) if den > 0 else None, "ci95_hotel": ci["ci95"],
                 "undefined_bootstrap_denominators": ci["undefined_bootstrap_denominators"]}
 
-    def macro_diff(self, z_a: np.ndarray, z_b: np.ndarray) -> dict[str, Any]:
-        d = self.hotel_mean_log_loss(_finite(z_a, "a")) - self.hotel_mean_log_loss(_finite(z_b, "b"))
-        boot = d[self.idx].mean(1)
-        return {"diff": float(d.mean()), "ci95_hotel": [float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))]}
 
     def breakdown(self, zhat: np.ndarray, column: str) -> list[dict[str, Any]]:
         rows = []
@@ -133,7 +128,3 @@ class EvalSet:
     def exact_unchanged_bias(self, zhat: np.ndarray) -> float | None:
         mask = self.masks["exact_unchanged"]
         return float(np.median(self.price(zhat)[mask] / self.cur[mask] - 1)) if mask.any() else None
-
-
-def is_valid(value: Any) -> bool:
-    return value is not None and isinstance(value, (int, float)) and math.isfinite(float(value))

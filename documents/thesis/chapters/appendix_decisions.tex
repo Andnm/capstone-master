@@ -1,0 +1,60 @@
+\chapter{Rules and Branches of the Decision Simulations}
+\label{app:decisions}
+
+The rules below were locked before the simulations were run; Tables~\ref{tab:booking-sim} and~\ref{tab:alert-sim} list every branch (Section~\ref{sec:results-decisions} on page~\pageref{sec:results-decisions}).
+
+\textbf{Booking timing.} Each price series started at its first test reading with at least one day of lead time. From that reading onward the rule waited only if the smallest one-day or three-day forecast within the remaining lead time was more than 2\% below the current quote. Otherwise it booked at the listed price, and it always booked on the check-in date. The saving was the starting price minus the price paid. A series still waiting when its readings ended was censored if the check-in date lay beyond the test period and unresolved otherwise. The comparison rule used the mean of the series' prices in the previous seven calendar days instead of the forecast and booked when there were none; waiting until the check-in date was a second reference.
+
+\textbf{Hotel alerts.} A unit was a hotel, a check-in date, and an observation date with at least seven days of lead time and seven further days inside the test period. Its peers were all other hotels in the same destination with a price for the same check-in date on that day, and at least five of them had to carry a seven-day forecast. On check-in dates marked as a public holiday, holiday eve, or festival, an upward alert was raised when the median forecast change of the peers exceeded 2\% while the hotel's own price had not risen by more than 2\% over the previous seven days. A downward alert required a median forecast fall of more than 2\% after the hotel's own price had risen by more than 2\%. A momentum rule used the peers' price change over the previous seven days instead. An alert was confirmed when, over at least five peers with a price seven days later, the median of their percentage changes had the forecast direction and exceeded 2\%.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Booking-timing simulation on the test period by branch (saving against booking at the first reading, in VND; the difference is model minus 7-day-mean rule on series resolved under both, with a 95\% hotel-bootstrap interval)}
+\label{tab:booking-sim}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Model rule} & \multicolumn{2}{c}{7-day-mean rule} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Branch & Waits (\%) & Mean saving & Waits (\%) & Mean saving & Difference (series) \\
+\midrule
+2\% (primary) & 0.89 & 1{,}584 & 4.43 & 5{,}815 & $-$4{,}230 [$-$7{,}019, $-$1{,}709] (9{,}515) \\
+0\% & 68.76 & 37{,}751 & 5.76 & 6{,}719 & +29{,}610 [+23{,}287, +37{,}333] (7{,}509) \\
+5\% & 0.67 & 1{,}236 & 2.78 & 4{,}234 & $-$2{,}998 [$-$5{,}762, $-$661] (9{,}548) \\
+One day only & 0.79 & 1{,}246 & 4.43 & 5{,}815 & $-$4{,}569 [$-$7{,}668, $-$1{,}907] (9{,}515) \\
+Open filled$^{a}$ & 0.89 & 1{,}581 & 4.43 & 5{,}282 & $-$3{,}701 [$-$6{,}528, $-$1{,}023] (9{,}585) \\
+10\%$^{b}$ & 0.23 & 453 & 0.95 & 1{,}956 & $-$1{,}505 [$-$3{,}614, $-$80] (9{,}571) \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright All branches use the same 9{,}585 series from 307 hotels; mean savings cover resolved series only. The model rule resolved 9{,}569, 7{,}523, 9{,}572, 9{,}569, 9{,}585, and 9{,}576 series in the order of the rows. The 7-day-mean rule uses the threshold of its branch. $^{a}$Series still open at the end of their readings are priced at the last reading, which uses knowledge available only afterwards. $^{b}$Added after earlier test diagnostics had been read.
+\end{singlespace}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Hotel alert simulation on the test period by branch: units that met the peer, own-change, and calendar conditions, and alerts raised, matched with later peer prices, and confirmed}
+\label{tab:alert-sim}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Model (seven-day forecast)} & \multicolumn{2}{c}{Momentum rule} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Branch & Units & Raised / matched / confirmed & Units & Raised / matched / confirmed \\
+\midrule
+Primary & 15{,}535 & 0 / 0 / 0 & 15{,}520 & 40 / 29 / 4 \\
+At least three peers & 15{,}535 & 0 / 0 / 0 & 15{,}535 & 41 / 31 / 5 \\
+Weekends also marked & 18{,}076 & 0 / 0 / 0 & 18{,}056 & 107 / 71 / 5 \\
+No calendar filter & 33{,}823 & 0 / 0 / 0 & 33{,}798 & 232 / 173 / 7 \\
+Threshold 5\% & 15{,}535 & 0 / 0 / 0 & 15{,}520 & 18 / 6 / 0 \\
+All signal peers read later & 15{,}535 & 0 / 0 / 0 & 15{,}520 & 40 / 0 / 0 \\
+Threshold 10\%$^{b}$ & 15{,}535 & 0 / 0 / 0 & 15{,}520 & 0 / 0 / 0 \\
+Review-score peer group$^{c}$ & 14{,}399 & 5 / 5 / 5 & 14{,}271 & 514 / 421 / 2 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright All branches start from 52{,}544 units, and each rule uses its own peers. On peers common to both in the primary branch (33{,}798 units, 14{,}870 of them marked with later prices), the momentum rule raised 29 matched alerts, 4 confirmed, and the model none, so no difference in confirmation rates is reported. $^{b}$Added after earlier test diagnostics had been read. $^{c}$The dashboard rule (same destination, review score within 0.5, at most 15 hotels) applied to scores recorded at the end of the period; supplementary, since the scores may postdate the signals.
+\end{singlespace}
+\end{table}

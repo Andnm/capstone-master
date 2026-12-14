@@ -54,13 +54,13 @@ def load_cohort_manifest(path: str | Path, *, require_all_cities: bool = True) -
         if unknown_sheets:
             raise ManifestError(
                 f"cohort manifest co sheet khong phai thanh pho trong scope: {unknown_sheets}. "
-                f"Chi chap nhan dung {list(VALID_CITIES)} (the project rules)."
+                f"Chi chap nhan dung {list(VALID_CITIES)} (tai lieu thiet ke muc 2)."
             )
         missing_cities = [city for city in VALID_CITIES if city not in workbook.sheetnames]
         if require_all_cities and missing_cities:
             raise ManifestError(
                 f"cohort manifest THIEU sheet thanh pho: {missing_cities}. Scope de tai co dinh 5 "
-                f"thanh pho (the project rules) - thieu sheet se lam scope dataset am tham co lai."
+                f"thanh pho (tai lieu thiet ke muc 2) - thieu sheet se lam scope dataset am tham co lai."
             )
 
         hotel_city: dict[str, str] = {}

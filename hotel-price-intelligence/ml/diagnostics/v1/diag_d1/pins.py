@@ -36,7 +36,6 @@ SHAP_CITY_MIN_ROWS = 500
 TIMING_REPEATS = 3
 
 PEER_MIN = 5
-PEER_COLUMNS = ("peer_price_ratio", "peer_count")
 
 NEVER_ABLATED = ("inference_mode", "city", "current_price")
 ABLATION_GROUPS = {

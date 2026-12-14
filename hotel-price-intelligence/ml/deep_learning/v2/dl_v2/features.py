@@ -9,7 +9,7 @@ import pandas as pd
 
 from .common import DLInvalid, sha256_json
 from dataset_builder.feature_spec import CATEGORY_DOMAINS
-from training.v3_contract import RATIO_BLOCK_COLUMNS, RATIO_BLOCK_SHA256, add_ratio_block
+from training.v3_contract import RATIO_BLOCK_SHA256, add_ratio_block
 
 BASE_FEATURES = ("inference_mode", "city", "max_occupancy", "room_area_m2", "breakfast_included", "free_cancellation", "current_price", "price_lag_1", "price_lag_3", "price_lag_7",
                  "price_lag_14", "price_rolling_mean_7", "price_rolling_mean_14", "price_rolling_std_7", "price_velocity", "price_min_trailing_14", "price_max_trailing_14",

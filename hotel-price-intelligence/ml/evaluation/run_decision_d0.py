@@ -1,14 +1,4 @@
-"""Runner of DECISION_PROTOCOL v3: the validation run, the count-only TEST eligibility and the single TEST run.
-
-Only non-outcome columns of the dataset are read. Listed prices after an anchor inside the window are the
-outcomes of the simulations, so every run appends to the exposure ledger before and after. Forecasts come only
-from artifacts granted by a verified Phase D run; nothing is fitted here. The TEST run holds an exclusive lock
-next to the ledger, and the reviewer confirmation guards against running by mistake; it is not a signature.
-
-    python run_decision_d0.py validation --dataset-dir <ds> --phase-d-run <phased_run_1> --delivery-manifest <NOTEBOOK_MANIFEST.json>
-        --upstream-run <Regression/run_1> [--research-run <run_1_h7>] --protocol <D0.md> --protocol-sha256 <locked> --ledger <log.md> --out <new dir>
-    python run_decision_d0.py test <same inputs> --eligibility <validation out>/eligibility.json --confirmation <reviewer file>
-"""
+"""Run the decision simulations: validation run, count-only TEST eligibility and the single TEST run."""
 from __future__ import annotations
 
 import argparse

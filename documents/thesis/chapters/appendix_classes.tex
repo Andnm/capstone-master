@@ -1,0 +1,50 @@
+\chapter{Direction Classifier Results by Class}
+\label{app:classes}
+
+Table~\ref{tab:app-classes} in this appendix lists precision, recall, and F1 of the direction classifier selected before the test period was scored. Rows is the number of rows that realized each class and Forecast rows is the number assigned to it. At fourteen days the classifier used settings carried from the three-day search without tuning. No classifier was evaluated at seven days.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Results of the direction classifier by class}
+\label{tab:app-classes}
+\begin{tabular}{llrrrrr}
+\toprule
+Period & Class & Rows & Forecast rows & Precision (\%) & Recall (\%) & F1 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{One day}} \\
+Validation & Fall & 3{,}992 & 1{,}482 & 47.2 & 17.5 & 0.256 \\
+ & Stable & 73{,}452 & 79{,}006 & 91.9 & 98.8 & 0.952 \\
+ & Rise & 3{,}541 & 497 & 68.8 & 9.7 & 0.169 \\
+ & All (macro) & 80{,}985 & & & & 0.459 \\
+\addlinespace
+Test & Fall & 11{,}018 & 4{,}978 & 47.8 & 21.6 & 0.298 \\
+ & Stable & 60{,}569 & 75{,}942 & 75.8 & 95.1 & 0.844 \\
+ & Rise & 10{,}083 & 750 & 24.0 & 1.8 & 0.033 \\
+ & All (macro) & 81{,}670 & & & & 0.391 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Three days}} \\
+Validation & Fall & 6{,}002 & 2{,}078 & 48.1 & 16.7 & 0.248 \\
+ & Stable & 53{,}820 & 61{,}465 & 85.4 & 97.5 & 0.910 \\
+ & Rise & 5{,}209 & 1{,}488 & 60.8 & 17.4 & 0.270 \\
+ & All (macro) & 65{,}031 & & & & 0.476 \\
+\addlinespace
+Test & Fall & 12{,}339 & 4{,}698 & 51.9 & 19.8 & 0.286 \\
+ & Stable & 42{,}254 & 57{,}879 & 67.1 & 91.9 & 0.775 \\
+ & Rise & 10{,}778 & 2{,}794 & 36.6 & 9.5 & 0.151 \\
+ & All (macro) & 65{,}371 & & & & 0.404 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Fourteen days (fixed settings)}} \\
+Validation & Fall & 2{,}200 & 2{,}272 & 37.8 & 39.0 & 0.384 \\
+ & Stable & 7{,}578 & 8{,}699 & 71.5 & 82.1 & 0.764 \\
+ & Rise & 2{,}017 & 824 & 43.3 & 17.7 & 0.251 \\
+ & All (macro) & 11{,}795 & & & & 0.467 \\
+\addlinespace
+Test & Fall & 4{,}319 & 2{,}462 & 47.4 & 27.0 & 0.344 \\
+ & Stable & 6{,}432 & 8{,}646 & 55.9 & 75.2 & 0.641 \\
+ & Rise & 1{,}968 & 1{,}611 & 32.9 & 26.9 & 0.296 \\
+ & All (macro) & 12{,}719 & & & & 0.427 \\
+\bottomrule
+\end{tabular}
+\end{singlespace}
+\end{table}

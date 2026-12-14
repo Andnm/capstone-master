@@ -73,12 +73,6 @@ def price_from_z(current: np.ndarray, zhat: np.ndarray, *, label: str = "predict
     return price
 
 
-def cosine_lr(epoch_index: int, epochs: int, lr: float, eta_min: float) -> float:
-    import math
-
-    return eta_min + (lr - eta_min) * (1 + math.cos(math.pi * epoch_index / epochs)) / 2
-
-
 @torch.no_grad()
 def predict_z(model: torch.nn.Module, data: DataArrays, device: torch.device, *, batch_size: int = 4096) -> np.ndarray:
     data = validate_arrays(data, "predict")

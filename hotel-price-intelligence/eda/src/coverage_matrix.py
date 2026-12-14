@@ -28,7 +28,6 @@ _DIC = ("DATA_DICTIONARY.md",)
 _LIFECYCLE = "test_wave_a_dry_run.py::test_dry_run_lifecycle_day_du_thanh_cong"
 _VALUES = "test_wave_a_dry_run.py::test_dry_run_gia_tri_bang_khop_fixture_biet_truoc"
 _COLLISION = "test_wave_a_dry_run.py::test_dry_run_collision_tables_tren_fixture_2_nguon"
-_E2E = "test_wave_a_dry_run.py::test_run_wave_a_end_to_end_nbclient_that_tren_notebook_01_that"
 _DUP_METRICS = ("test_metrics_file17.py::test_duplicate_series_summary_cong_thuc_va_mau_so_n_groups_bang_observation_tru_observation_du",
                 "test_metrics_file17.py::test_duplicate_series_price_spread_summary_tuyet_doi_va_doi_xung_tuong_doi",
                 "test_metrics_file17.py::test_duplicate_series_audit_selection_xac_dinh_khong_phu_thuoc_thu_tu_dong_va_chi_nhom_khac_gia",
@@ -155,7 +154,7 @@ _ROWS: list[dict] = [
       T("canonical_series_turnover_by_series_main", "canonical_series_turnover_joint_main", "canonical_series_turnover_by_observed_days",
         "canonical_series_max_gap_distribution", "canonical_series_median_gap_distribution", "canonical_series_turnover_sample_main")
       + F("series_turnover_distributions"), "canonical series", "MAIN", "toan bo canonical series MAIN co gia; sample chi audit",
-      ("test_sql_aggregates.py::test_series_turnover_fixture_review_d0_d1_d5", "test_sql_aggregates.py::test_series_turnover_joint_khop_sample_va_tong_series",
+      ("test_sql_aggregates.py::test_series_turnover_fixture_d0_d1_d5", "test_sql_aggregates.py::test_series_turnover_joint_khop_sample_va_tong_series",
        "test_metrics.py::test_turnover_by_observed_days_dem_reappearance_dung", "test_metrics.py::test_median_gap_distribution_dung_toan_bo_population")),
     R("7.5", "3. **Parser completeness:** chỉ kết luận parser missing khi item success/available nhưng payload vi",
       ("missingness_available_observations", "missingness_by_item_status_sold_out"), T("missingness_available_observations", "missingness_by_item_status_sold_out"),
@@ -308,7 +307,7 @@ _ROWS: list[dict] = [
     R("7.10", "Notebook 01 không dùng từ `unavailable`, `alias` hoặc `ambiguous` cho phần còn lại; ba status này chỉ",
       ("reference_status_evidence_summary",), T("reference_status_evidence_summary", "reference_exact_key_coverage_main"), "n/a", "REFERENCE EVIDENCE", "n/a",
       ("test_wave_a_dry_run.py::test_bang_reference_khong_dung_status_unavailable_alias_ambiguous",)),
-    R("7.10", "Tái hiện và kiểm tra bảng bắt buộc đã ghi trong `the project rules`:",
+    R("7.10", "Tái hiện và kiểm tra bảng bắt buộc đã ghi trong tài liệu thiết kế:",
       ("reference_series_exists_observation_coverage_raw_legacy_bucket", "metrics.series_with_approved_reference_coverage"),
       T("reference_series_exists_coverage_raw_legacy_bucket", "reference_series_exists_coverage_raw") + _REPORT, "observation -> bucket legacy 0-3", "RAW",
       "observation RAW khong sold-out trong bucket", ("test_report.py::test_report_7_10_so_sanh_bang_lich_su_va_danh_dau_lech_qua_0_5pp",

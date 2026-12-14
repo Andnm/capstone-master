@@ -1,0 +1,42 @@
+\chapter{Conclusion and Future Work}
+\label{ch:conclusion}
+
+This chapter answers the research questions in brief, states the contributions and the limitations, and lists the work that remains.
+
+\section{Answers to the research questions}
+\label{sec:concl-answers}
+
+The first question asked how prices could be collected over months while keeping the compared offers comparable. It is answered within stated limits. The search settings were fixed, the observation date and the check-in date were kept apart, and one reference offer was fixed for each property and check-in date using only what had been seen at that time. Later readings were matched to it exactly or through an alias rule, and a day without a match stayed a gap (Section~\ref{sec:method-comparability} on page~\pageref{sec:method-comparability}). Of 940,832 planned readings, 897,090 (95.35\%) returned a status and 762,713 (81.07\%) a price. Of 627,659 priced readings of pairs with a reference, 517,441 (82.4\%) were matched. The limit is that offers which differ in ways the rules do not capture can still be joined.
+
+The second question asked how much tuned regression models improve on persistence and simple baselines. It is answered within stated limits for one and three days and only partly for longer horizons. On the test period, the selected XGBoost model with absolute-error loss had a lift over persistence of $-1.06$\% at one day and $+0.45$\% at three days, with both intervals including zero, so no reliable difference from keeping the current price was found. The comparison models trained with squared error, including random forest and ridge regression, had higher error than persistence (Section~\ref{sec:results-main} on page~\pageref{sec:results-main}). The historical-median baseline, added after testing, had higher MAE than persistence at all four horizons. No history mode passed the serving rule on validation, so the application uses the current price as its default forecast at one and three days. The fixed fourteen-day settings and the exploratory seven-day model had small positive test lifts, $+2.50$\% and $+1.89$\%, on short windows. Persistence itself met the target of 80\% accuracy within 20\%, with 98.00\% and 95.61\% of the one-day and three-day test rows.
+
+Most prices did not move: 72.5\% and 62.3\% of those test rows kept exactly the same price. The selected models reduced error on rows that moved by more than 2\% and added error on rows that did not (Section~\ref{sec:results-robustness} on page~\pageref{sec:results-robustness}). Why the balance comes out in this way was not tested.
+
+The third question asked which groups of inputs drive the forecast. It is answered in part and descriptively. In the one-day and three-day regression models, the price-history inputs carried over 90\% of the SHAP attribution, and removing them raised the error most (Section~\ref{sec:results-features} on page~\pageref{sec:results-features}). That result describes what those fitted models relied on; the summaries of competing hotels and the external-context inputs were not built.
+
+The fourth question asked whether the forecasts support decisions. It is also answered in part and descriptively (Section~\ref{sec:results-decisions} on page~\pageref{sec:results-decisions}). In the primary analysis, a booking rule driven by the model waited in only 0.89\% of 9,585 test series and saved on average 0.034\% of the first price on resolved series, less than a simple rule using the 7-day mean, and the model raised no hotel alert. In the hotel simulation, high-demand periods were taken from the calendar rather than predicted. Both simulations also use model outputs that the application does not use as its default forecast, and they give no booking or pricing advice.
+
+\section{Contributions}
+\label{sec:concl-contributions}
+
+The first contribution is a working collection system that stored 7,030,155 observations from 18 August to 30 November 2026, including 103,129 sold-out records, and kept sold-out results, properties that could not be booked, and technical errors apart. The second is a procedure that turns repeated readings into forecasting data, with two dates for each observation, a reference offer chosen without later information, time periods separated by gaps, and inputs known at the forecast date. Checks of labels, periods, gaps, and lagged inputs found no violation in 403,899 samples. The third is an evaluation on past data with reference methods applied to identical rows and with unfavorable results reported. It showed that the 80\% accuracy target can be met by an unchanged price and that gains seen on an earlier development dataset did not appear again. The fourth is a prototype with traveller and hotelier views built on stored snapshots, with a preview that places model estimates beside the current price.
+
+\section{Limitations}
+\label{sec:concl-limitations}
+
+Several parts of the intended system and analysis are incomplete (Section~\ref{sec:intro-scope} on page~\pageref{sec:intro-scope}). No fitted regression model is used for default forecasts, two groups of inputs are missing, and the application is limited in the horizons it forecasts, in how comparable hotels are chosen, in its alerts, and in its booking guidance.
+
+Three controlled extensions did not change the choice at one and three days (Section~\ref{sec:results-extensions} on page~\pageref{sec:results-extensions}): giving more weight to rows with changed prices lowered error on those rows but raised it by more in total on stable rows, the direction classifier did not meet its condition for added value, and the neural networks did not meet the conditions for replacing the boosted model.
+
+The longer horizons are covered only in part. Seven days is exploratory, with 25 of the 28 required training dates, and the fourteen-day settings were not tuned and were tested on seven observation dates.
+
+The decision simulations are limited as well. In the primary simulations, the booking rule rarely waited and saved less on average than a rule based on the 7-day mean. The model-based hotel rule raised no alert in the primary analysis, so the accuracy of its alerts was not estimated there. The preview also signalled a wait for 10.4\% of pairs on 30~November against 2.3\% of validation rows, over different units and periods, for a reason that was not examined.
+
+The results concern prices listed for one-night stays for two adults, in Vietnam Dong, on one platform in five destinations, with test observation dates from 10 to 30 November. Gaps in the readings and unmatched offers shape which series enter the dataset. Some monitored properties showed prices but contributed no sample, because no single offer stayed comparable under the rules, so the dataset may favor properties whose offers are shown consistently; this was not measured. Not every property in the dataset has a complete record (Section~\ref{sec:method-coverage} on page~\pageref{sec:method-coverage}), and bed descriptions are missing from part of the training history. Nothing follows about prices actually paid, occupancy, other sales channels, or other seasons.
+
+Testing of the software was also limited. The web interfaces had no automated end-to-end test in a browser, response time was not measured under many users at once, and no user study was carried out.
+
+\newpage\section{Future work}
+\label{sec:concl-future}
+
+The most direct next step is an evaluation on a later period that has played no part in any choice, with model settings, selection rules, and populations fixed before its prices are read; a model would supply the default forecast only if it passed the serving rule. A longer collection period would give the seven-day horizon enough training dates and allow tuning at fourteen days. The same period could test decision rules with a predicted demand signal in place of the calendar and check the wait signals of the preview against later prices. Inputs on competing hotels and external context could be tested once each value carries the time at which it became available, and missing room attributes could be completed. It remains open whether information known at the forecast date can tell which prices will move and which will not, and whether the views help their users, which a study with users could examine.

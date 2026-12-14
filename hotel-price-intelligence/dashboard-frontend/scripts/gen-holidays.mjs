@@ -36,8 +36,8 @@ export function render(csvText) {
   rows.sort((a, b) => a[0].localeCompare(b[0]) || a[2].localeCompare(b[2], "vi"));
   const sha = createHash("sha256").update(text, "utf8").digest("hex");
   return [
-    "// SINH bởi scripts/gen-holidays.mjs từ data/vn_holidays.csv. Không sửa tay.",
-    `export const HOLIDAY_SOURCE_SHA256 = "${sha}"; // nội dung CSV, xuống dòng LF`,
+    "// Generated holiday table of the dashboard calendar",
+    `export const HOLIDAY_SOURCE_SHA256 = "${sha}";`,
     "export type HolidayRow = readonly [date: string, city: string | null, name: string, provisional: boolean];",
     "export const HOLIDAYS: readonly HolidayRow[] = [",
     ...rows.map((row) => `  ${JSON.stringify(row)},`),

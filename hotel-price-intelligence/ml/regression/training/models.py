@@ -18,10 +18,6 @@ def xgboost_available() -> bool:
     return importlib.util.find_spec("xgboost") is not None
 
 
-def shap_available() -> bool:
-    return importlib.util.find_spec("shap") is not None
-
-
 def make_ridge(alpha: float, features: list[str]) -> Pipeline:
     cats = categorical_in(features)
     nums = [c for c in features if c not in cats]

@@ -9,18 +9,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterator
 
-import mysql.connector
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 BACKEND_DIR = REPO_ROOT / "hotel-price-intelligence" / "backend"
 DEFAULT_POINTER_PATH = REPO_ROOT / "outputs" / "warehouse" / "warehouse_current.json"
-
-READ_ONLY_ERRNO = 1792
-
-
-class ReadOnlyEnforcementError(RuntimeError):
-    pass
 
 
 class SnapshotVerificationError(RuntimeError):
@@ -55,24 +48,6 @@ def enforce_read_only_session(conn) -> None:
         cursor.execute("SET SESSION TRANSACTION READ ONLY")
     finally:
         cursor.close()
-
-
-def verify_read_only_enforced(conn, *, probe_table: str = "hotels", probe_column: str = "city") -> None:
-    cursor = conn.cursor()
-    try:
-        cursor.execute(f"UPDATE `{probe_table}` SET `{probe_column}` = `{probe_column}` WHERE 1 = 0")
-    except mysql.connector.Error as exc:
-        if exc.errno != READ_ONLY_ERRNO:
-            raise ReadOnlyEnforcementError(
-                f"UPDATE bi chan nhung KHONG phai do READ ONLY (errno={exc.errno}, ky vong "
-                f"{READ_ONLY_ERRNO}): {exc}"
-            ) from exc
-        return
-    finally:
-        cursor.close()
-    raise ReadOnlyEnforcementError(
-        "SET SESSION TRANSACTION READ ONLY KHONG chan duoc UPDATE - ranh gioi an toan hong, dung ngay."
-    )
 
 
 @dataclass(frozen=True)

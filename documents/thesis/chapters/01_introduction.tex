@@ -1,0 +1,93 @@
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Background and motivation}
+\label{sec:intro-background}
+
+A hotel room rate shown on an online travel agency is a quote for one particular stay. The quote is defined by the property, the arrival date, the number of nights, the number of guests, and the conditions of sale, such as whether breakfast is included and whether the booking can be cancelled free of charge. The quote for one arrival date can change as that date comes closer, and research on listed rates compares quotes made shortly before arrival with earlier quotes for the same date \cite{guizzardi2024}. Booking records have also been used to relate the price paid to how many days in advance a room was booked \cite{bigne2021}. A single search, however, shows only today's price. It does not show whether the price of a comparable room has been rising or falling.
+
+Two kinds of user are affected by this. A hotel without a rate-monitoring service may check the prices of nearby competitors by hand and set its own rate from that one snapshot. A traveller sees the price of a stay today but not how it has moved recently. This study sets out to give both of them two things: repeated readings of the price of the same stay, and a short forecast of that price whose limits are stated openly. Both rest on price records built from Booking.com listings in five destinations: Hanoi, Ho Chi Minh City, Da Lat, Vung Tau, and Phu Quoc. Whether such information actually improves their decisions is a separate question that the study does not answer.
+
+\section{Problem statement}
+\label{sec:intro-problem}
+
+The task can be stated simply. Using only the readings available on a given day, estimate the price that Booking.com will show for the same room offer and the same arrival date 1, 3, 7, and 14 days later. The number of days ahead is called the forecast horizon. For example, a price read on 1~October for a stay on 20~October is used to forecast, at a horizon of three days, the price of that same stay as it will be shown on 4~October.
+
+The example looks simple, but three difficulties stand in the way of producing and judging such a forecast. The first is that successive readings have to describe the same product. One search returns several offers for a property, which differ in room size, beds, meals, or cancellation terms. A series made of the cheapest offer on each day may move only because a different product has become the cheapest. The study therefore needs a rule that picks one offer to follow for each property and arrival date, using no information from the future, and that records a gap when that offer does not appear.
+
+Second, every price carries two dates: the day on which it was read and the day of arrival. The two vary independently, and the number of days between them is called the lead time. A forecast with a horizon of $h$ days refers to a reading of the same arrival date taken $h$ days later. A past forecast can be checked only if that later reading actually exists.
+
+Third, prices often stay the same over short periods. In the training data of this study, 81.8\% of prices were exactly the same one day later, and 52.6\% were exactly the same fourteen days later (Table~\ref{tab:train-change} on page~\pageref{tab:train-change}). The simplest possible forecast, called \emph{persistence} in this thesis, just repeats the current price. On the final test period, persistence was within 20\% of the later price in 98.00\% of the one-day cases and 95.61\% of the three-day cases (Section~\ref{sec:results-main} on page~\pageref{sec:results-main}), above the accuracy target of 80\%. Being close to the true price is therefore not enough to show that a forecasting model is useful. A model has to be judged by how much it reduces the error compared with persistence on exactly the same cases.
+
+\section{Research gap and objectives}
+\label{sec:intro-gap}
+
+The study started from a gap with four parts: observing the same arrival date repeatedly over time, keeping the compared rooms and rate conditions comparable, supporting the decisions of independent hotels, and taking account of public holidays and events specific to Vietnam. The literature review in Chapter~\ref{ch:related-work} on page~\pageref{ch:related-work} narrows the research claim. Among the studies reviewed there, none follows one matched room offer for a fixed arrival date across many hotels and then tests forecasts one to fourteen days ahead against persistence on a later period. The other two parts of the gap are addressed more modestly: the study built a prototype screen for hotel decisions, and it used Vietnamese public holidays and local events as inputs to the models without measuring their separate effect.
+
+The main objective was to build a web-based system that monitors Booking.com room rates in the five destinations, forecasts the listed rate 1, 3, 7, and 14 days ahead with a selected regression model, and shows the forecasts in one view for hotels and one view for travellers. A regression model is a model that predicts a number, here a price. Table~\ref{tab:deliverables} on page~\pageref{tab:deliverables} breaks this objective into five parts and states the result of each.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Objectives of the study and their results}
+\label{tab:deliverables}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Objective & Result in this thesis \\
+\midrule
+A price dataset collected over time, with at least 100,000 price observations from five cities, a data dictionary, and a quality report & Threshold met: 6,838,137 priced offers in the analysis scope, from 7,030,155 stored observations including sold-out records. A versioned dataset for analysis was produced with a data dictionary; quality results in Chapter~\ref{ch:data-methodology} on page~\pageref{ch:data-methodology} and Chapter~\ref{ch:results} on page~\pageref{ch:results} \\
+\addlinespace
+Regression forecasts at 1, 3, 7, and 14 days, compared with persistence and simple baselines, with tuned random forest and XGBoost models and at least one model used for default forecasts & Partly met: tuned at one and three days, fixed settings at fourteen, exploratory at seven; historical-median baseline added after testing; no fitted model is used for default forecasts \\
+\addlinespace
+A comparison of results by city, review-score group, and lead time, with an analysis of which inputs the models rely on & Partly met: results by segment (Appendix~\ref{app:segments}, back matter, p.~\pageref{app:segments}); the input analysis covers one and three days only, over the input groups that were built \\
+\addlinespace
+A working system with a web service, a collection program, a screen for the operator, and a product dashboard & Met as a prototype whose dashboard reads stored data and offers a preview of model estimates (Section~\ref{sec:intro-scope} on page~\pageref{sec:intro-scope}) \\
+\addlinespace
+Two retrospective decision simulations, one for the hotel view and one for the traveller view & Met as descriptive simulations on the test period, within the limits stated in Section~\ref{sec:results-decisions} on page~\pageref{sec:results-decisions} \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\section{Research questions}
+\label{sec:intro-questions}
+
+The study addresses four research questions. Table~\ref{tab:rq-status} on page~\pageref{tab:rq-status} lists each question with the status of its answer. Table~\ref{tab:rq-evidence} on page~\pageref{tab:rq-evidence} sets out what evidence each question needs, and Section~\ref{sec:results-answers} on page~\pageref{sec:results-answers} gives the answers and their limits.
+
+Some words in these questions have a technical meaning. A \emph{feature}, or input, is a piece of information given to a model, and a feature group is a set of related inputs. SHAP attribution is a way of measuring how strongly a fitted model relies on each input. Ablation means fitting the model again without one group and measuring how much the error changes.
+
+The study also compared several training objectives, the weighting of rows, further model families including neural networks, and a model that predicts only the direction of a price change. These comparisons add context to the second question and are not separate research questions.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Research questions and the status of their answers}
+\label{tab:rq-status}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+No. & Research question & Status of the answer \\
+\midrule
+1 & How can a crawling pipeline collect Booking.com rates continuously over months while guaranteeing that consecutive observations of the same hotel and check-in date describe a comparable room and rate plan? & Answered within stated limits; comparability rests on the matching rules \\
+\addlinespace
+2 & How much do tuned Random Forest and XGBoost regressors improve on persistence and simple statistical baselines, and how does performance vary with lead time, city and horizon? & Answered within stated limits for one and three days; longer horizons only partly \\
+\addlinespace
+3 & Which feature groups drive the forecast, measured by SHAP attribution and by ablation over five groups: calendar, lead time, price history, competing hotels, and external context? & Answered in part, descriptively; the groups for competing hotels and external context were not built \\
+\addlinespace
+4 & To what extent do the forecasts support decisions, measured for hoteliers as detected pricing-position deviations during predicted high-demand periods, and for consumers as the listed-price difference between following the timing signal and acting immediately? & Answered in part, descriptively; high-demand periods were taken from the calendar and not predicted \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\section{Scope and contributions}
+\label{sec:intro-scope}
+
+The study covers prices listed on Booking.com for properties in the five destinations. The list of monitored properties held 355 properties, and 354 from 3~September, when one property was removed from the monitoring list after its listing link became unusable. Every reading asked for one room, for one night, for two adults and no children, with prices in Vietnam Dong (VND). Collection ran from 18~August to 30~November 2026. The system offers no booking or payment, has no link to hotel management software, and was not tested with users. The results concern prices as listed on the platform. They say nothing about prices actually paid or about how many rooms were sold.
+
+The thesis contributes four things: a collection system that reads fixed arrival dates repeatedly; a procedure that turns these readings into comparable data ordered in time; an evaluation of forecasts on past data against persistence that also reports the unfavorable results; and a prototype with the hotel view and the traveller view (Section~\ref{sec:concl-contributions} on page~\pageref{sec:concl-contributions}).
+
+The delivered work has the following boundaries, which the later chapters explain. No fitted regression model passed the validation rule, fixed before testing, for use in default forecasts. The application therefore uses the latest observed price at one and three days. Longer horizons are only partly covered. The seven-day analysis is exploratory, because only 25 of the 28 training dates it required were available, and the fourteen-day models used fixed settings, because tuning them in time order needed more training dates than existed.
+
+Among the baselines, ridge regression served as the linear one, and the historical-median baseline was computed only after the test results had been scored and played no part in any choice. Summaries of competing properties, weather forecasts, and tourist arrivals were not built as model inputs, and review scores and amenities were not used. The analysis of which inputs matter covers only the one-day and three-day regression models.
+
+In the decision simulations, high-demand dates came from the calendar and not from a demand forecast, the main comparison group held all hotels of a destination, and the hotel view used the exploratory seven-day model. In the application, the forecast for a group of comparable hotels covers one and three days only, the number of reviews does not enter the choice of those hotels, no alert is tied to holidays, and booking guidance is limited to statements of price direction for model forecasts and a trial signal in the model preview.

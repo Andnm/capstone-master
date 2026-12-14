@@ -13,7 +13,7 @@ export const ENDPOINT_ROOTS = {
 export function render(typesPath) {
   const shapes = shapesFor(typesPath, Object.values(ENDPOINT_ROOTS));
   const schema = Object.fromEntries(Object.entries(ENDPOINT_ROOTS).map(([endpoint, root]) => [endpoint, shapes[root]]));
-  return `// GENERATED bởi scripts/gen-validate-schema.mjs từ types.ts — KHÔNG sửa tay. Kiểm độ tươi: \`npm run test:ui\` hoặc \`node scripts/gen-validate-schema.mjs --check\`.
+  return `// Generated runtime schema of the API response types
 import type { Shape } from "./validate";
 
 export const SCHEMA: Record<string, Shape> = ${JSON.stringify(schema, null, 1)};

@@ -245,10 +245,6 @@ def _vn_date(iso_utc: Optional[str]) -> str:
     return moment.strftime("%d/%m/%Y")
 
 
-def _triple(values: list[float]) -> list[float]:
-    return [round(100.0 * v, 4) for v in values]
-
-
 def _compset_rules() -> list[S.RuleInfo]:
     return [
         S.RuleInfo(name="position_alert", description=labels.render("rule_position_alert", threshold=labels.fmt_plain(rules.POSITION_ALERT_PCT)), threshold=rules.POSITION_ALERT_PCT),

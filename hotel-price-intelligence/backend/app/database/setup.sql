@@ -306,7 +306,6 @@ CREATE TABLE tourism_stats (
   PRIMARY KEY (city, stat_month)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
 CREATE TABLE anomaly_signal_configs (
   config_sha256   CHAR(64) PRIMARY KEY,
   method_version  VARCHAR(20) NOT NULL,

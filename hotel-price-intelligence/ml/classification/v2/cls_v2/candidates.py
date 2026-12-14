@@ -175,11 +175,6 @@ def predict_validated(estimator: Any, cfg: dict[str, Any], x_pred: np.ndarray) -
     return validate_probabilities(estimator.predict_proba(x_pred), len(x_pred), tolerance=float(cfg["run"]["probability_tolerance"]))
 
 
-def fit_predict_proba(candidate: Candidate, cfg: dict[str, Any], x_fit: np.ndarray, y_fit: np.ndarray, x_pred: np.ndarray) -> tuple[np.ndarray, dict[str, Any]]:
-    estimator, device = fit_estimator(candidate, cfg, x_fit, y_fit)
-    return predict_validated(estimator, cfg, x_pred), device
-
-
 def probe_device(cfg: dict[str, Any]) -> dict[str, Any]:
     requested = str(cfg["run"]["device"])
     if requested != "cuda":

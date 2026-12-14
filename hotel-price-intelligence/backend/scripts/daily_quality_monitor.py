@@ -223,7 +223,7 @@ def monitor(source_code: str, run_id: int | None) -> dict:
         coverage_status = "warn"
         coverage_note = (
             "So hotel khac run completed gan nhat truoc do - kiem tra upload nham file hoac "
-            "attrition/cohort thay doi chua duoc ghi nhan (vd giong Mac Valley, xem the project rules)."
+            "attrition/cohort thay doi chua duoc ghi nhan (vd giong Mac Valley, xem tai lieu thiet ke muc 2)."
         )
     gates["hotel_coverage"] = {
         "status": coverage_status,
@@ -275,7 +275,7 @@ def monitor(source_code: str, run_id: int | None) -> dict:
         notes.append(
             "Cac link tren co >=3 ngay crawl lien tiep xac nhan dead_link (probe 2 lan) - can nguoi "
             "van hanh xem xet thu cong va quyet dinh co doi hotels.booking_status khong. Khong tu "
-            "dong retire (xem the project rules)."
+            "dong retire (xem tai lieu thiet ke muc 4.5)."
         )
     if legacy_unverified_dead_link_list:
         notes.append(

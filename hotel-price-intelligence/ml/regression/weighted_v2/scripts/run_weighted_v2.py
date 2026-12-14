@@ -1,11 +1,4 @@
-"""weighted_v2 (WL-PROTO-v5): HGB-L1 trong so su kien, h1/h3 CV (h14 `not_evaluated`), tren dataset official + run hoi quy v4 da xac minh.
-
-    python run_weighted_v2.py --dataset-dir <ds_20261201_off2> --regression-run-dir <.../Regression/run_1> --mode official --run-id wl_run_1 --lineage lineage.json --journal-root <Drive/_journal>
-
-Thu tu: xac minh dataset + lineage + moi truong -> upstream CAU TRUC (khong doc Parquet) -> tung horizon: [journal: check pin upstream -> restore/AuditRequired/chay] -> TRAIN -> TUNE-LOCK -> validation
-(noi dung hgb_pure sau TUNE-LOCK) -> EVAL-LOCK -> [chi C1/C2] TEST. Ma thoat: 0 ok, 1 loi luc chay, 2 tham so/run ton tai/journal, 3 dataset/lineage/upstream, 4 moi truong lech, 5 can audit (journal).
-Moi horizon failed/FAILED_REPRODUCIBILITY => ma thoat 1 (bao cao van duoc giu). `smoke`: dataset KHAC dataset official ghim; run-id `smoke_*`; khong phai ket qua.
-"""
+"""Event-weighted HGB-L1 with h1/h3 cross-validation on the official dataset and a verified regression v4 run."""
 from __future__ import annotations
 
 import argparse

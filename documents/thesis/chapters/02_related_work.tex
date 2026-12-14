@@ -1,0 +1,92 @@
+\chapter{Background and Related Work}
+\label{ch:related-work}
+
+This chapter reviews earlier work behind four choices made in the study: what a listed price actually measures, how prices can be followed over time, which forecasting methods are worth testing a few days ahead, and how forecasts should be compared fairly. The review is selective and does not try to cover every study in the field. It ends with a comparison of study designs and with the combination that this thesis examines.
+
+\section{Listed rates, lead time, and comparability}
+\label{sec:related-comparability}
+
+A listed rate is the price that a booking platform shows for one specific search: a property, an arrival date, a number of nights, and a number of guests. It is not the same as the price a guest finally paid, and it says nothing about how many rooms are wanted or occupied. One search can also return several offers for the same property that differ in room size, beds, meals, or cancellation terms. If the cheapest price on the page goes down, the hotel may have lowered a price, or a different and cheaper product may simply have appeared. A study of how prices move therefore has to say exactly which offer it follows.
+
+The relation between price and booking lead time, that is, how many days before arrival a room is booked, has been studied with records of completed bookings. Bigné et al.\ analyze 39,363 bookings at 1,085 hotels in Spain made through four sales channels, and they estimate statistically how booking earlier relates to the price paid \cite{bigne2021}. Records of this kind show what was bought and at what price. They cannot show how the price of an offer that nobody bought moved over time, which is exactly what a person who has not yet booked wants to know.
+
+Listed prices do not have this limitation, because they can be read whether or not anyone books. Guizzardi et al.\ start from 100 hotels in Milan listed on Booking.com and analyze six of them with fairly complete records \cite{guizzardi2024}. They compare prices quoted shortly before arrival with prices quoted about two weeks earlier for the same arrival date. When no price was recorded on the preferred day, they use a nearby day instead, and they use the best available rate, treating the offers behind it as otherwise alike. These rules are reasonable for describing how hotels adjust prices. For a forecast that will be checked against the price on one exact later date, however, replacing that date or the offer changes what is being predicted. The present study therefore leaves the later price missing when the required date or a matching offer is absent.
+
+Averaging is another way to obtain a series without holes. In a study of room rates in Hong Kong, discussed again in Section~\ref{sec:related-forecasting} on page~\pageref{sec:related-forecasting}, each price is the average of the quotes returned by several booking channels, and the authors note that this average is not the nightly rate of any particular room type \cite{zheng2020}. The choice of unit thus decides whether a forecast refers to an offer that someone could actually book or to a summary of several offers. Following one matched offer, as this thesis does, has a cost: the series stops when that offer is no longer shown.
+
+\section{Longitudinal monitoring of web prices}
+\label{sec:related-monitoring}
+
+One search shows prices at one moment only. A history of prices can be built only by reading the same pages again and again \cite{cavallo2015}. A large example outside the hotel sector shows what such collection can and cannot deliver. Cavallo collected online supermarket prices every day from one retailer in each of five countries between 2007 and 2010, covering more than 80,000 products, and compared the result with two traditional sources: the records behind official consumer price indexes and the sales data from shop scanners \cite{cavallo2015}. The daily online prices were free of two distortions of those sources, but they came from few sellers and showed nothing about quantities sold.
+
+The two distortions matter for this thesis, because both concern how often prices appear to change. First, scanner data average the prices of a week, so a single price change in the middle of a week can look like two smaller changes. Second, when a product is temporarily missing, price index data fill the gap with the average change of related products, which raises the measured frequency of changes and lowers their size \cite{cavallo2015}. This bears directly on forecasting, because how often a hotel price stays the same largely decides how hard it is to beat a forecast that simply keeps the current price. The present study therefore neither averages across offers nor fills in missing readings.
+
+Repeated collection also produces gaps of its own. A page may fail to load, the website may change its layout, or an offer may sell out or disappear. The series that stay complete may differ from those that break off, so a study should report how complete its data are before it reports how accurate its forecasts are.
+
+Reading public pages automatically also raises a question of access. The Robots Exclusion Protocol is an internet standard by which the owner of a website can state which parts automated programs are asked not to visit; the standard itself says that these rules are not a form of access authorization \cite{koster2022}. Whatever such rules allow, the collection in this study is kept narrow: it reads only what an ordinary search displays, without a user account and without personal data. The narrow scope also limits the conclusions: a displayed price says nothing about the number of rooms sold or the amount finally paid, so the results are read as statements about listed prices only.
+
+\section{Short-horizon forecasting}
+\label{sec:related-forecasting}
+
+\subsection{Reference forecasts and decision evaluations}
+
+The simplest forecast of a series is that its next value equals the last one observed. This is often called the naive or persistence method \cite[Ch.~5]{hyndman2021}. For a hotel room, it predicts that the listed price for the same room and the same conditions will stay as it is today. It needs no training at all. Any forecasting model therefore has to show that it does better than this method, on the same offers, the same prediction dates, and the same target dates.
+
+One study of hotel room rates uses such a naive forecast among its references. Zheng et al.\ forecast the room rates of 235 hotels in Hong Kong, read from an online travel agency every day between October 2019 and June 2020 \cite{zheng2020}. Each reading priced a one-night stay seven days ahead, averaged over booking channels, and the data were split into one series per hotel and day of the week. The 1,089 series with all 34 weekly observations were kept, and the last seven weeks were used for testing. A long short-term memory network, a kind of neural network for sequences, had a lower mean absolute percentage error than three other methods, including a naive forecast, on every day of the week: on average between 3.86\% and 4.68\%, against 5.98\% to 7.77\% for the naive method. The authors name as limits the single lead time, the short period, the single destination, and the averaged price. Each point in such a series refers to a different arrival date at the same distance ahead. The present study instead follows one fixed arrival date as it comes closer, which is what a person watching a particular stay sees.
+
+A forecast can also be judged by the decisions it supports. A traveller who follows a listed offer for a fixed stay may ask whether to book now or to wait. A forecast can be close to the later price on average and still suggest a wait that turns out badly. The decision simulation in this thesis therefore compares the price obtained by following a waiting rule with the first price observed for the same stay.
+
+\subsection{Model families}
+
+Several families of models are candidates for this kind of forecast. A decision tree predicts a value by asking a sequence of yes-or-no questions about the inputs. Random forests average the answers of many different trees, and XGBoost builds trees one after another, each correcting part of the error left by the earlier ones \cite{breiman2001,chen2016}. These tree-based models take their inputs as a table, in which past prices appear as extra columns, for example the price three days earlier. Neural networks are another family. Long short-term memory networks read a sequence step by step and keep a memory of earlier steps, and Transformers let each step of a sequence look at the other steps directly \cite{hochreiter1997,vaswani2017}. These papers explain how the methods work; they do not show how well they perform on price histories with many missing days.
+
+Published comparisons give no reason to expect neural networks to be better by default. Grinsztajn et al.\ compared tree-based models with neural networks on 45 table-shaped datasets. In their medium-sized benchmark, with at most 10,000 training examples, the tree-based models stayed ahead \cite{grinsztajn2022}. That benchmark deliberately left out time series. Zeng et al.\ compared Transformer designs with very simple linear models on nine datasets for forecasting far ahead, and the simple models were as good or better on many of them. On a series of exchange rates, simply repeating the last value beat all the Transformer designs, by about 45\% according to the authors, though not by the same amount at every horizon or error measure \cite{zeng2023}. Neither result applies directly to daily hotel prices one to fourteen days ahead, since one study excludes time series and the other looks much further ahead. Both, however, support comparing every model with simple reference methods on the actual data of the problem.
+
+\subsection{Loss functions and unchanged prices}
+
+A model learns by reducing a measure of its mistakes, called the loss function. The choice of loss decides what the model tries to predict. With squared error, which penalizes large mistakes very heavily, the best forecast is the average of the possible future values. With absolute error, which penalizes mistakes in proportion to their size, the best forecast is the median, the middle value \cite{gneiting2011}. For hotel prices that usually do not move, this difference has a direct consequence. If a rise and a fall each have a probability below one half, then ``no change'' is a middle value, and keeping the current price already minimizes the expected absolute error. A model trained with absolute error can improve on persistence only in situations where a rise or a fall is more likely than not. A model trained with squared error, in contrast, moves away from the current price whenever the expected change is not zero.
+
+When one kind of outcome, here ``no change'', dominates the data, the problem is called imbalanced. One approach is to change the training data before fitting. SMOGN, a method proposed by Branco et al., reduces the number of common cases and creates artificial examples of rare ones, and its reported benefit differed from one type of model to another \cite{branco2017}. Another approach is to give rare cases a larger weight in the loss. Either way changes what the model tries to minimize, so an improvement on rare cases has to be reported together with the effect on all cases. A model that predicts only the direction of a change faces a similar difficulty: when most prices are unchanged, a rule that always answers ``unchanged'' looks accurate, so results are needed for each direction separately.
+
+\subsection{Attribution and ablation}
+
+Two techniques help to see what a fitted model relies on. SHAP assigns to each input a share of a particular prediction, compared with an average reference prediction, following a stated method of explanation \cite[Sec.~4]{lundberg2017}. It describes how the model behaves; it does not show what causes prices to change. Ablation removes a group of inputs, fits the model again, and measures how much the forecast error changes under the same time-ordered testing. With either technique, the result holds only for the particular model and set of inputs studied, because inputs that are related to each other can carry the same information.
+
+\section{Temporal validation and uncertainty}
+\label{sec:related-validation}
+
+To judge a forecast fairly, the data used to make it must come from before the moment of prediction. A common way to arrange this is a rolling origin: the point from which forecasts are made moves forward in time, and the model only ever learns from the past, either from all of it or from a window of recent data \cite[Ch.~5]{hyndman2021}. Guidance on forecast evaluation also warns that preparing the data with information from later periods, or comparing with weak reference methods, can make results look better than they are \cite{hewamalage2023}. Horizons longer than one day add a further condition. Separating training and test data by prediction date is not enough, because the later price used to check a late training example may already fall inside the test period. Leaving a gap at least as long as the horizon between the two periods prevents this overlap.
+
+The choice of measure also matters when prices rarely move. One popular measure is the share of forecasts within a fixed percentage of the true price. Every unchanged price counts as a success for persistence, so a very high share can be reached without any model. Reporting this share next to the same share for persistence, together with the average size of the error and the reduction in error compared with persistence, keeps the comparison visible.
+
+Finally, repeated prices from one hotel are not independent of each other, because they share its location, mix of rooms, and way of setting prices. Treating them as independent can make the results look much more certain than they are. One remedy studied for this problem is a bootstrap that repeatedly resamples whole groups and measures how much the result varies \cite{cameron2007}. The present evaluation resamples whole hotels, so that all rows of one hotel stay together (Section~\ref{sec:method-evaluation} on page~\pageref{sec:method-evaluation}). The resulting ranges treat the observation dates as given and do not reflect events that affect all hotels on the same day. The evaluation therefore also reports how far a gain depends on individual hotels.
+
+\section{Comparison of study designs and research gap}
+\label{sec:related-synthesis}
+
+Table~\ref{tab:related-study-designs} on page~\pageref{tab:related-study-designs} places the three hotel price studies discussed above next to the design of this thesis. The studies differ in which price they observe, in what one series consists of, and in how a result is judged, so their figures cannot be compared directly.
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Design of related empirical price studies and of this thesis}
+\label{tab:related-study-designs}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Study & Price and context & Unit and horizon & Evaluation and reference & Limit for the present question \\
+\midrule
+Bigné et al.\ \cite{bigne2021} & Bookings at 1,085 Spanish hotels through four channels & A booking and its lead time & Regression of price on advance booking, by channel & No later quotes for offers that were not bought \\
+\addlinespace
+Guizzardi et al.\ \cite{guizzardi2024} & Booking.com listings, six Milan hotels from a panel of 100 & Best available rate for an arrival date, near arrival and about two weeks before & Statistical analysis of price adjustment & Nearby lead times replace missing observations \\
+\addlinespace
+Zheng et al.\ \cite{zheng2020} & Online travel agency quotes for 235 Hong Kong hotels & Average rate per weekday series, seven days ahead & Last seven weekly points; naive, ARIMA, and support vector regression & Averaged price; complete series only; one lead time \\
+\addlinespace
+This thesis & Booking.com listings in five Vietnamese destinations & Matched room-and-rate offer for a fixed check-in date; one to fourteen days & Chronological periods separated by gaps; persistence on identical rows & Listed quotes only; coverage depends on offers being shown again \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\enlargethispage{-4\baselineskip}Several design choices of this thesis follow from this reading. One series follows one matched offer, and gaps stay gaps instead of being filled or averaged. Persistence is the main reference, applied to exactly the same rows as each model; the main measure is the average absolute error, and the headline comparison is how much a model reduces that error. Weighting of rows and a separate model for the direction of change are tested as controlled comparisons that also report their side effects on unchanged prices. Uncertainty is estimated by resampling hotels, and the completeness of the data is reported before accuracy. Finally, forecast error is measured separately from any signal shown to a user, which avoids claiming a practical benefit that the evaluation has not measured.
+
+Among the studies reviewed here, none follows one matched offer for a fixed arrival date across many hotels and then tests a forecast of that price one to fourteen days ahead against persistence on a later period. This thesis examines that combination for five Vietnamese destinations. The statement concerns only the studies reviewed here and does not claim that no such work exists elsewhere.

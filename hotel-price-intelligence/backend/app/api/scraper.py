@@ -66,6 +66,7 @@ async def upload_hotel_list(
     save_artifacts: bool = Form(False),
     trigger_type: Literal['manual', 'scheduled'] = Form('manual'),
 ):
+    """Queue a crawl run and its items; a separate worker processes them, the API never drives the browser."""
     safe_name = _validate_excel_filename(file.filename or '')
     dates = [d.strip() for d in checkin_dates.split(',') if d.strip()]
     if not dates:

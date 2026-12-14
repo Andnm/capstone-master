@@ -11,16 +11,15 @@ import numpy as np
 import pandas as pd
 import torch
 
-from . import claims, metrics, selection
+from . import metrics, selection
 from .artifact import PREPROCESS_FILE, WEIGHTS_FILE, UnitStore, load_weights, model_shapes, validate_preprocess
 from .common import DLFailed, DLInvalid, sha256_file, sha256_json
 from .config import candidate_by_id, candidate_table, cv_pin
 from .data import HorizonData
-from .features import BASE_FEATURES, StaticParts, StaticScaler, assemble_static, build_static_parts, fit_scaler, vocab
-from .ids import ids_ordered_sha256, ids_sha256, row_ids
+from .features import StaticParts, StaticScaler, assemble_static, fit_scaler, vocab
+from .ids import ids_ordered_sha256, ids_sha256
 from .models import build_model, n_parameters
-from .sequences import build_windows
-from .trainer import DataArrays, FitTimeout, fit_predict, predict_z, price_from_z
+from .trainer import DataArrays, fit_predict, predict_z, price_from_z
 from training.cv import PurgedExpandingWindowSplit
 
 S_HIST_SOURCES = frozenset({"price_lag_1", "price_lag_3", "price_lag_7", "price_lag_14", "price_rolling_mean_7", "price_rolling_mean_14", "price_rolling_std_7", "price_min_trailing_14",
@@ -33,10 +32,6 @@ class IncompleteRun(DLFailed):
 
 
 class BudgetExceeded(IncompleteRun):
-    pass
-
-
-class CommittedTestInvalid(IncompleteRun):
     pass
 
 

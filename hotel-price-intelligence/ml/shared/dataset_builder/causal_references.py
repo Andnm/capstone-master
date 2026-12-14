@@ -4,7 +4,7 @@ from __future__ import annotations
 import datetime as dt
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterable
+from typing import Any, Callable
 
 from . import env  # noqa: F401
 from .db import analyze_tables, execute, executemany, fetch_all, utc_now
@@ -12,11 +12,6 @@ from .db import analyze_tables, execute, executemany, fetch_all, utc_now
 from app.warehouse.canonicalize import EMPTY_ROOM_KEY, canonical_series_id  # noqa: E402
 
 ATTRIBUTE_MAX_SEMANTICS = "python-codepoint-max (khac MAX() collation cua MySQL; chi anh huong anchor/bed/area)"
-
-EVIDENCE_COLUMNS = (
-    "item_id", "source_code", "source_item_id", "hotel_id", "checkin_date", "room_key", "rate_key",
-    "room_type_raw", "room_type_norm", "max_occupancy", "bed_config", "room_area", "breakfast_included", "free_cancellation",
-)
 
 
 @dataclass

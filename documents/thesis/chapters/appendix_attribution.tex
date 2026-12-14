@@ -1,0 +1,63 @@
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Ten largest inputs by mean absolute SHAP value in the locked XGB-AE models (share of the total, \%)}
+\label{tab:shap}
+\begin{tabular}{@{}rlrlr@{}}
+\toprule
+Rank & One day & Share & Three days & Share \\
+\midrule
+1 & Latest relative price change & 82.5 & Latest relative price change & 76.2 \\
+2 & Price relative to its 30-day mean & 7.5 & Price relative to its 30-day mean & 16.4 \\
+3 & Displayed discount & 6.6 & Displayed discount & 2.9 \\
+4 & 7-day standard deviation & 1.5 & Lead time & 1.3 \\
+5 & Current price & 0.4 & Days since the last price change & 0.6 \\
+6 & Maximum occupancy & 0.3 & Destination & 0.6 \\
+7 & Price one day earlier & 0.3 & 7-day standard deviation & 0.5 \\
+8 & Floor area & 0.2 & Breakfast term & 0.5 \\
+9 & Lead time & 0.2 & Price three days earlier & 0.3 \\
+10 & Days since the last price change & 0.2 & Maximum occupancy & 0.2 \\
+\midrule
+ & Price history (14 inputs) & 92.2 & Price history (14 inputs) & 94.4 \\
+ & Room and rate (6) & 7.2 & Room and rate (6) & 3.6 \\
+ & Lead time (3) & 0.2 & Lead time (3) & 1.3 \\
+ & Calendar (10) & 0.0 & Calendar (10) & 0.1 \\
+ & Destination, history mode, current price (3) & 0.4 & Destination, history mode, current price (3) & 0.6 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright Each model was explained on 20,000 labelled training rows drawn with a fixed seed, on the log price-ratio scale. The displayed discount was missing in 36\% and 35\% of these rows. The latest relative price change was the largest input in every destination at both horizons.
+\end{singlespace}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{singlespace}\footnotesize
+\caption{Change in MAE when one input group is removed or the peer proxy is added (VND, with 95\% hotel-bootstrap intervals; positive values mean higher error)}
+\label{tab:ablation}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Horizon & Change to the inputs & Training folds & Validation \\
+\midrule
+1 day & Calendar removed & $+66$ [$+18$, $+116$] & $+3$ [$0$, $+6$] \\
+ & Lead time removed & $+71$ [$+5$, $+137$] & $+43$ [$-14$, $+117$] \\
+ & Price history removed & $+10{,}530$ [$+7{,}975$, $+13{,}172$] & $+1{,}178$ [$-587$, $+2{,}982$] \\
+ & Room and rate removed & $+187$ [$-3$, $+425$] & $+242$ [$+49$, $+497$] \\
+ & Peer proxy added & $+97$ [$+9$, $+199$] & $+3$ [$-1$, $+9$] \\
+\midrule
+3 days & Calendar removed & $-11$ [$-19$, $-3$] & $-49$ [$-73$, $-28$] \\
+ & Lead time removed & $+13$ [$-5$, $+31$] & $-88$ [$-131$, $-44$] \\
+ & Price history removed & $+12{,}327$ [$+8{,}912$, $+15{,}848$] & $+2{,}245$ [$+413$, $+4{,}209$] \\
+ & Room and rate removed & $-71$ [$-333$, $+126$] & $+40$ [$-210$, $+334$] \\
+ & Peer proxy added & $+28$ [$-186$, $+223$] & $-47$ [$-84$, $-6$] \\
+\midrule
+\multicolumn{2}{@{}l}{MAE with all inputs: one day} & 48,950 & 34,056 \\
+\multicolumn{2}{@{}l}{MAE with all inputs: three days} & 72,973 & 65,136 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright Training folds are the purged folds within the training period (49,506 rows at one day and 34,312 at three days); validation has 80,985 and 65,031 rows. The peer ratio was missing for 9--11\% of rows.
+\end{singlespace}
+\end{table}

@@ -107,9 +107,6 @@ export const forecastMeaning = (checkIn: string, horizons: number[], dataAsOf: s
     : `Ước lượng thay đổi của giá niêm yết cho ngày nhận phòng ${longDate(checkIn)}, quan sát sau ${marks}.`;
 };
 
-export const directionText = (direction: Direction): string =>
-  direction === "up" ? "Giá niêm yết có thể tăng" : direction === "down" ? "Giá niêm yết có thể giảm" : "Giá niêm yết ít biến động";
-
 export const directionPlain = (direction: Direction): string => (direction === "up" ? "Có thể tăng" : direction === "down" ? "Có thể giảm" : "Ít biến động");
 
 export const directionShort = (direction: Direction): string => (direction === "stable" ? `${directionPlain(direction)} (±2%)` : directionPlain(direction));

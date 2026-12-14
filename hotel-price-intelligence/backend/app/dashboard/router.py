@@ -5,7 +5,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Query, Request
 
-from . import labels, preview_service, service
+from . import preview_service, service
 from . import schemas as S
 from .service import ApiError
 from .store import SnapshotStore

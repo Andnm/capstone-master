@@ -81,9 +81,6 @@ def split_selection_policy(evaluation_horizons: Any = HORIZONS) -> dict[str, Any
     }
 
 
-DEFAULT_REQUIRED_LABEL_SPLITS = {"h1": ["train", "validation", "test"]}
-
-
 def reference_quality_gate(*, min_runs: int, min_coverage: float) -> dict[str, Any]:
     return {
         "min_runs": int(min_runs),
@@ -158,12 +155,6 @@ def config_sha256(config: dict[str, Any]) -> str:
 def default_registry_sha256() -> str:
     from app.scraper.anomaly_registry_lib import DEFAULT_REGISTRY_PATH, registry_file_sha256
     return registry_file_sha256(DEFAULT_REGISTRY_PATH.read_bytes())
-
-
-def default_registry_sha256_for(path) -> str:
-    from pathlib import Path
-    from app.scraper.anomaly_registry_lib import registry_file_sha256
-    return registry_file_sha256(Path(path).read_bytes())
 
 
 def verify_config_projection(config: dict[str, Any], row: dict[str, Any]) -> list[str]:

@@ -80,7 +80,7 @@ def _require_rowcount(cursor, expected: int, context: str) -> None:
     if cursor.rowcount != expected:
         raise RegistryError(
             f"{context}: mong {expected} dong bi anh huong, thuc te {cursor.rowcount} - "
-            f"dung, khong tiep tuc (defense-in-depth rowcount check, discuss)."
+            f"dung, khong tiep tuc (defense-in-depth rowcount check)."
         )
 
 

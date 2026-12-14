@@ -1,7 +1,4 @@
-"""Xac minh doc lap mot run classification_v2 (khong doc dataset/nhan).
-
-    python verify_classification_run.py --run-dir <.../ds_20261201_off2/cls_run_1> [--journal-root <.../Classification/_journal>]   (thoat 0 = dat)
-"""
+"""Independently verify a classification v2 run without reading the dataset or labels."""
 from __future__ import annotations
 
 import argparse

@@ -1,15 +1,14 @@
-# Resumable fit-unit artifacts, weight checkpoints and run completion verification
+# Resumable fit-unit artifacts, weight checkpoints and the run completion marker
 from __future__ import annotations
 
 import json
-import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any, Mapping
 
 import numpy as np
 import torch
 
-from .common import DLFailed, DLInvalid, atomic_write_json, canonical_json, sha256_file, sha256_json, utc_now
+from .common import DLInvalid, atomic_write_json, canonical_json, sha256_file, sha256_json, utc_now
 
 UNIT_FILE = "unit.json"
 PRED_FILE = "pred_price.npy"
@@ -204,21 +203,6 @@ class UnitStore:
         return body
 
 
-def _contained(run_dir: Path, rel: str) -> Path:
-    pure = PurePosixPath(rel)
-    if not rel or pure.is_absolute() or ".." in pure.parts or "\\" in rel or ":" in rel:
-        raise DLInvalid(f"duong dan COMPLETE khong an toan: {rel!r}")
-    p = run_dir.joinpath(*pure.parts)
-    cur = run_dir
-    for part in pure.parts:
-        cur = cur / part
-        if cur.is_symlink() or (hasattr(cur, "is_junction") and cur.is_junction()):
-            raise DLInvalid(f"duong dan COMPLETE di qua symlink/junction: {rel}")
-    if run_dir.resolve() not in p.resolve().parents and p.resolve() != run_dir.resolve():
-        raise DLInvalid(f"duong dan COMPLETE ra ngoai run_dir: {rel}")
-    return p
-
-
 def write_complete(run_dir: Path | str, files: list[Path | str], *, extra: Mapping[str, Any]) -> str:
     run_dir = Path(run_dir)
     if "semantic_status" not in extra:
@@ -233,66 +217,3 @@ def write_complete(run_dir: Path | str, files: list[Path | str], *, extra: Mappi
         raise DLInvalid("write_complete: semantic complete can extra.stage hop le va extra.identity")
     body = {"status": "complete", "files": listing, "extra": dict(extra), "at_utc": utc_now()}
     return atomic_write_json(run_dir / "COMPLETE", body)
-
-
-def archive_complete(run_dir: Path | str) -> Path | None:
-    run_dir = Path(run_dir)
-    src = run_dir / "COMPLETE"
-    if not src.is_file():
-        return None
-    dst = run_dir / f"COMPLETE.prev.{utc_now().replace(':', '')}.json"
-    os.replace(src, dst)
-    return dst
-
-
-def required_run_files(horizon: int, stage: str) -> list[str]:
-    h = int(horizon)
-    common = [f"h{h}_report.json", f"h{h}_cv_scores.json", f"h{h}_evaluation_validation.parquet", "EVAL_LOCK.json", "TRAIN_STATUS.json", "config_resolved.json", "environment_resolved.json",
-              "feature_lineage.json", "vocab.json", "RUN_IDENTITY.json"]
-    if STAGES[stage] >= 2:
-        common += ["TEST_EXPOSURE.json", f"h{h}_evaluation_test.parquet", f"h{h}_test_block.json", f"h{h}_test_receipt.json"]
-    return common
-
-
-def verify_complete(run_dir: Path | str, *, expected_identity: Mapping[str, Any] | None = None, required_stage: str | None = None, horizon: int | None = None) -> dict[str, Any]:
-    run_dir = Path(run_dir)
-    path = run_dir / "COMPLETE"
-    if not path.is_file():
-        raise DLFailed("COMPLETE thieu")
-    try:
-        body = json.loads(path.read_text(encoding="utf-8"))
-    except ValueError as exc:
-        raise DLInvalid(f"COMPLETE hong: {exc}") from exc
-    if body.get("status") != "complete":
-        raise DLFailed("COMPLETE: status khong phai complete")
-    files = body.get("files")
-    if not isinstance(files, dict) or not files:
-        raise DLInvalid("COMPLETE: files rong/thieu (khong co tep nao duoc xac nhan)")
-    extra = body.get("extra")
-    if not isinstance(extra, dict) or "semantic_status" not in extra:
-        raise DLInvalid("COMPLETE: thieu extra.semantic_status")
-    if extra["semantic_status"] != "complete":
-        raise DLFailed(f"COMPLETE hop le ve byte nhung semantic_status={extra['semantic_status']} (khong la cache thanh cong)")
-    stage = extra.get("stage")
-    if stage not in STAGES or not isinstance(extra.get("identity"), dict):
-        raise DLInvalid("COMPLETE: thieu/khong hop le extra.stage hoac extra.identity")
-    for rel, sha in files.items():
-        p = _contained(run_dir, rel)
-        if not p.is_file() or sha256_file(p) != sha:
-            raise DLFailed(f"COMPLETE: tep {rel} thieu/sai bam")
-    h = horizon if horizon is not None else extra["identity"].get("horizon")
-    if h is None:
-        raise DLInvalid("COMPLETE: thieu horizon")
-    missing = [r for r in required_run_files(int(h), stage) if r not in files]
-    if missing:
-        raise DLInvalid(f"COMPLETE: thieu artifact bat buoc cho stage {stage}: {missing}")
-    if required_stage is not None:
-        if required_stage not in STAGES:
-            raise DLInvalid(f"stage yeu cau khong biet: {required_stage}")
-        if STAGES[stage] < STAGES[required_stage]:
-            raise DLFailed(f"COMPLETE o stage {stage} < yeu cau {required_stage}: phai tiep tuc stage con thieu")
-    if expected_identity is not None:
-        diff = sorted(k for k in expected_identity if extra["identity"].get(k) != expected_identity[k])
-        if diff:
-            raise DLInvalid(f"COMPLETE: identity khac expected o cac khoa {diff}")
-    return body

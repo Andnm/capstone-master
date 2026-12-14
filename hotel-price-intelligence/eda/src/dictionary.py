@@ -54,7 +54,7 @@ _FIELDS: dict[str, dict[str, str]] = {
     "weekday_number": _d("Thu trong tuan cua check-in theo MySQL WEEKDAY(): 0=Thu Hai ... 6=Chu Nhat.", source="checkin_date", grain="thu", unit="0-6",
                          usage=_FEATURE_OK, leakage=_DATE_LEAK),
     "weekday": _d("Ten thu (tieng Anh) cua ngay check-in.", source="checkin_date", grain="thu", unit="text", usage=_FEATURE_OK, leakage=_DATE_LEAK),
-    "is_weekend_fri_sat": _d("Check-in la Thu Sau hoac Thu Bay (quy uoc the project rules 'thu 6, 7', KHONG phai Thu Bay/Chu Nhat).", source="checkin_date",
+    "is_weekend_fri_sat": _d("Check-in la Thu Sau hoac Thu Bay (quy uoc tai lieu thiet ke muc 5.1 'thu 6, 7', KHONG phai Thu Bay/Chu Nhat).", source="checkin_date",
                              grain="thu", unit="boolean (0/1)", allowed="0/1", usage=_FEATURE_OK, leakage=_DATE_LEAK),
     "lead_time_bucket": _d("Bucket lead time (ngay giua ngay quan sat/crawl VN va check-in): 0, 1-3, 4-7, 8-14, 15-30, 31-60, 61+ ('(invalid)' neu lead_time am - khong ky vong).",
                            source="price_observations.lead_time hoac DATEDIFF(checkin_date, vn_crawl_date)", grain="observation/item", unit="bucket (ngay)",
@@ -106,7 +106,7 @@ _FIELDS: dict[str, dict[str, str]] = {
                        allowed="structural_expected/class_dependent/structural_not_requested/unexpected_if_missing", scope="MAIN"),
     "save_artifacts": _d("Run co yeu cau luu HTML/screenshot hay khong.", source="crawl_runs.save_artifacts", grain="run/item", unit="boolean",
                          allowed="TRUE/FALSE", scope="MAIN"),
-    "is_sold_out": _d("Observation la sentinel sold-out (khong co gia; the project rules).", source="price_observations.is_sold_out", grain="observation",
+    "is_sold_out": _d("Observation la sentinel sold-out (khong co gia; tai lieu thiet ke muc 4.5).", source="price_observations.is_sold_out", grain="observation",
                       unit="boolean", structural="TRUE => price_per_night PHAI NULL (sentinel demand, khong phai gia 0)", scope="MAIN"),
     "time_diff_bucket": _d("Bucket chenh lech thoi gian (phut) giua 2 nguon: 0-5, 6-15, 16-60, 61+ (bien lien tuc, quy uoc floor).", source="derived", grain="pair",
                            allowed="0-5,6-15,16-60,61+", scope="RAW"),
@@ -210,7 +210,7 @@ _FIELDS: dict[str, dict[str, str]] = {
     "observed_finish_b": _d("item.finished_at cua item B (UTC).", source="crawl_run_items.finished_at", grain="item pair", unit="datetime", tz="UTC", scope="RAW"),
     "status_a": _d("Trang thai terminal cua item nguon A.", source="crawl_run_items.status", grain="item pair", allowed="5 status terminal", scope="RAW"),
     "status_b": _d("Trang thai terminal cua item nguon B.", source="crawl_run_items.status", grain="item pair", allowed="5 status terminal", scope="RAW"),
-    "currency_concordant": _d("2 nguon cung tien te - LUON TRUE vi price_observations khong luu currency (ep VND qua URL).", source="the project rules", grain="shared canonical option pair",
+    "currency_concordant": _d("2 nguon cung tien te - LUON TRUE vi price_observations khong luu currency (ep VND qua URL).", source="tai lieu thiet ke muc 4.3", grain="shared canonical option pair",
                               unit="boolean", scope="RAW"),
     "breakfast_included_concordant": _d("breakfast_included cua 2 nguon khop (NULL-safe). Thuoc tinh nay nam trong canonical_rate_key nen concordance cua shared "
                                         "canonical option-pair la structural audit (khong phai bang chung doc lap).",
@@ -230,7 +230,7 @@ _FIELDS: dict[str, dict[str, str]] = {
     "taxes_fees_abs_diff": _d("|taxes_fees A - taxes_fees B|, chi co gia tri khi ca hai ben present.", source="price_observations.taxes_fees",
                               grain="shared canonical option pair", unit="VND", structural="NULL neu it nhat mot ben NULL", scope="RAW"),
     "currency_concordance_rate": _d("Ty le shared canonical option-pairs cung tien te = luon 100% vi currency khong luu (ep VND qua URL). Mau so: n_option_pairs.",
-                                    source="the project rules", grain="shared canonical option pair", unit="ty le (0-1)", scope="RAW"),
+                                    source="tai lieu thiet ke muc 4.3", grain="shared canonical option pair", unit="ty le (0-1)", scope="RAW"),
     "breakfast_included_concordance_rate": _d(
         "Ty le shared canonical option-pairs co breakfast_included khop (NULL-safe). STRUCTURAL: thuoc tinh nam trong canonical_rate_key nen ~100% theo dinh nghia, "
         "khong phai xac nhan doc lap giua 2 parser. Mau so: n_option_pairs.",
@@ -355,7 +355,7 @@ _FIELDS: dict[str, dict[str, str]] = {
     "canonical_key_role": _d("Field co nam trong canonical key hay khong: room_identity_key (ten phong, suc chua, giuong, dien tich), rate_plan_key (breakfast, free_cancellation, "
                              "cancellation_policy) hoac none. NULL o field trong key doi ngu nghia key.", source="app.scraper.reference (room_identity_payload/rate_plan_key)",
                              grain="field", allowed="room_identity_key/rate_plan_key/none", scope="MAIN/CONFIG"),
-    "rationale": _d("Ly do gan lop NULL cho field (dua tren hop dong du lieu the project rules / hanh vi Booking).", source="null_taxonomy.py", grain="field", scope="CONFIG"),
+    "rationale": _d("Ly do gan lop NULL cho field (dua tren hop dong du lieu tai lieu thiet ke muc 4.3 / hanh vi Booking).", source="null_taxonomy.py", grain="field", scope="CONFIG"),
     "source_overrides": _d("Ngoai le lop NULL theo nguon (`source=lop`), `none` neu khong co.", source="null_taxonomy.py", grain="field", scope="CONFIG"),
     "sources_counted": _d("Cac nguon con bi rang buoc `required_contract` cho field (cong vao mau so).", source="derived", grain="field", scope="MAIN"),
     "sources_exempt": _d("Cac nguon duoc mien tru (ngoai le da khai bao trong registry) - bi loai khoi mau so cua finding required.", source="derived", grain="field", scope="MAIN"),
@@ -482,7 +482,3 @@ def describe(column: str) -> dict[str, str] | None:
         if match:
             return build(match)
     return None
-
-
-def explicit_fields() -> dict[str, dict[str, str]]:
-    return dict(_FIELDS)

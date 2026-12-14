@@ -29,10 +29,6 @@ class ManifestError(RuntimeError):
     pass
 
 
-def step_index(step: str) -> int:
-    return LAST_COMPLETED_VALUES.index(step)
-
-
 def previous_step(step: str) -> str:
     return LAST_COMPLETED_VALUES[LAST_COMPLETED_VALUES.index(step) - 1]
 
@@ -40,10 +36,6 @@ def previous_step(step: str) -> str:
 def next_step(last_completed: str) -> str | None:
     index = LAST_COMPLETED_VALUES.index(last_completed)
     return LAST_COMPLETED_VALUES[index + 1] if index + 1 < len(LAST_COMPLETED_VALUES) else None
-
-
-def steps_from(step: str) -> tuple[str, ...]:
-    return STEPS[STEPS.index(step):]
 
 
 def resolve_pinned_thresholds(conn, batch_id: str) -> dict[str, Any]:

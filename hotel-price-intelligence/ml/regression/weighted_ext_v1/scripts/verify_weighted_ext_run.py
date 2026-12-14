@@ -1,7 +1,4 @@
-"""Xac minh doc lap mot run weighted_ext_v1 (khong doc dataset/nhan).
-
-    python verify_weighted_ext_run.py --run-dir <.../ds_20261201_off2/wx_run_1> [--journal-root <.../Weighted/_journal>]   (thoat 0 = dat)
-"""
+"""Independently verify a weighted extension run without reading the dataset or labels."""
 from __future__ import annotations
 
 import argparse
