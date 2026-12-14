@@ -6,7 +6,7 @@ Mỗi ứng dụng có thư mục `src/`, build, tiến trình và trang chủ `
 Mọi số liệu là **bản chụp hồi cứu**: không phải giá hiện tại, không phải khuyến nghị đặt phòng/định giá, không phải trang đặt phòng. Mặc định dịch vụ đọc
 snapshot `v2` (dữ liệu tới 30/11/2026, **chỉ giữ nguyên giá quan sát gần nhất**, không có mô hình học máy), đúng luật phục vụ đã khóa. Snapshot `v1` dựng từ mô hình
 thử nghiệm (dữ liệu tới 04/10/2026) không còn dùng; thư mục snapshot khác có thể chọn bằng `DASHBOARD_SERVING_ROOT`.
-Mức diễn đạt và giới hạn do `lib/labels.ts` + backend `labels.py` quy định (chính sách nhãn trong thread
+Mức diễn đạt và giới hạn do [`lib/labels.ts`](lib/labels.ts) và [`labels.py`](../backend/app/dashboard/labels.py) của backend quy định.
 
 ## Chạy
 
