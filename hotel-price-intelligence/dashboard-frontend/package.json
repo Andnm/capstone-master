@@ -1,0 +1,41 @@
+{
+  "name": "dashboard-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["hotelier", "customer"],
+  "scripts": {
+    "dev": "npm run dev:hotelier",
+    "dev:hotelier": "npm run dev --workspace hotelier",
+    "dev:customer": "npm run dev --workspace customer",
+    "build": "npm run build --workspaces",
+    "build:hotelier": "npm run build --workspace hotelier",
+    "build:customer": "npm run build --workspace customer",
+    "start": "npm run start:hotelier",
+    "start:hotelier": "npm run start --workspace hotelier",
+    "start:customer": "npm run start --workspace customer",
+    "lint": "eslint",
+    "check:labels": "node scripts/check-ui-labels.mjs",
+    "test:ui": "node scripts/ui-pure-tests.mjs",
+    "gen:schema": "node scripts/gen-validate-schema.mjs",
+    "gen:holidays": "node scripts/gen-holidays.mjs"
+  },
+  "dependencies": {
+    "dayjs": "^1.11.21",
+    "lucide-react": "^1.28.0",
+    "next": "16.2.12",
+    "react": "19.2.4",
+    "react-day-picker": "^10.0.1",
+    "react-dom": "19.2.4",
+    "recharts": "^3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.12",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

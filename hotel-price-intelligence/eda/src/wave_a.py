@@ -26,6 +26,7 @@ import contracts
 import coverage_matrix
 import db
 import holidays
+import manifest_resolution
 import metrics
 import null_taxonomy
 import protocol_schedule as ps
@@ -37,10 +38,18 @@ EDA_DIR = Path(__file__).resolve().parents[1]
 HPI_DIR = REPO_ROOT / "hotel-price-intelligence"
 
 VN_HOLIDAYS_CSV = HPI_DIR / "data" / "vn_holidays.csv"
-OWNERSHIP_MANIFEST_PATH = HPI_DIR / "data" / "warehouse" / "ownership_manifest_20260916.json"
-COHORT_HISTORY_PATH = HPI_DIR / "data" / "warehouse" / "cohort_history_20260916.json"
-SOURCE_MANIFEST_PATH = HPI_DIR / "data" / "warehouse" / "source_manifest_20260916.json"
+WAREHOUSE_MANIFEST_DIR = HPI_DIR / "data" / "warehouse"
 PLAN_AUTHORITY_PATH = HPI_DIR / "EDA_CURATED_PLAN.md"
+
+
+def resolve_wave_a_manifests(pointer_path: Path | None, *, ownership: Path | None = None, cohort: Path | None = None, source: Path | None = None,
+                             kinds: tuple[str, ...] = ("ownership", "cohort", "source"),
+                             manifest_dir: Path = WAREHOUSE_MANIFEST_DIR, pointer: dict[str, Any] | None = None) -> dict[str, Path]:
+    pointer = pointer if pointer is not None else db.load_pointer(pointer_path or db.DEFAULT_POINTER_PATH)
+    db._ensure_backend_importable()
+    fns = manifest_resolution.default_identity_fns(REPO_ROOT)
+    return manifest_resolution.resolve_manifest_paths(
+        pointer, manifest_dir, fns, explicit={"ownership": ownership, "cohort": cohort, "source": source}, kinds=kinds)
 
 EDA_GUARDED_PATHS = (
     "hotel-price-intelligence/eda/src",
@@ -85,11 +94,14 @@ COLLECTED_METRIC_IDS: frozenset[str] = frozenset(_PLAIN_METRICS) | frozenset(_SP
 
 
 def collect_wave_a_data(
-    *, pointer_path: Path | None = None, ownership_manifest_path: Path = OWNERSHIP_MANIFEST_PATH,
-    cohort_history_path: Path = COHORT_HISTORY_PATH, cohort_history_base_dir: Path = REPO_ROOT,
+    *, pointer_path: Path | None = None, ownership_manifest_path: Path | None = None,
+    cohort_history_path: Path | None = None, cohort_history_base_dir: Path = REPO_ROOT,
     vn_holidays_csv: Path = VN_HOLIDAYS_CSV,
 ) -> dict[str, Any]:
     _started = time.monotonic()
+    _paths = resolve_wave_a_manifests(pointer_path, ownership=ownership_manifest_path, cohort=cohort_history_path,
+                                      kinds=("ownership", "cohort"))
+    ownership_manifest_path, cohort_history_path = _paths["ownership"], _paths["cohort"]
     data: dict[str, Any] = {}
     metrics_out: dict[str, "pd.DataFrame"] = {}
     seconds: dict[str, float] = {}
@@ -290,11 +302,16 @@ def _cohort_workbook_versions(cohort_history_path: Path, *, base_dir: Path) -> l
 def build_input_manifest(
     data: dict[str, Any], *, notebook_source_path: Path,
     warehouse_validation_report_path: Path | None = None,
-    ownership_manifest_path: Path = OWNERSHIP_MANIFEST_PATH, cohort_history_path: Path = COHORT_HISTORY_PATH,
-    cohort_history_base_dir: Path = REPO_ROOT, source_manifest_path: Path = SOURCE_MANIFEST_PATH,
+    ownership_manifest_path: Path | None = None, cohort_history_path: Path | None = None,
+    cohort_history_base_dir: Path = REPO_ROOT, source_manifest_path: Path | None = None,
 ) -> dict[str, Any]:
     snapshot: db.WarehouseSnapshot = data["snapshot"]
     m = data["m"]
+    _identity = {"ownership_manifest_sha256": snapshot.ownership_manifest_sha256, "cohort_manifest_sha256": snapshot.cohort_manifest_sha256,
+                 "source_manifest_sha256": snapshot.source_manifest_sha256}
+    _paths = resolve_wave_a_manifests(None, ownership=ownership_manifest_path, cohort=cohort_history_path, source=source_manifest_path,
+                                      pointer=_identity)
+    ownership_manifest_path, cohort_history_path, source_manifest_path = _paths["ownership"], _paths["cohort"], _paths["source"]
     if warehouse_validation_report_path is None:
         warehouse_validation_report_path = HPI_DIR / "data" / "warehouse" / "reports" / f"{snapshot.batch_id}.json"
     warehouse_report = json.loads(warehouse_validation_report_path.read_text(encoding="utf-8"))
